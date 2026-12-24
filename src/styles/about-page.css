@@ -1,0 +1,443 @@
+/* ==========================================================================
+   SUB ROSA — About & Safety Centre (Desktop Website Layout .ab-*)
+   ========================================================================== */
+
+
+.ab-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.ab-doc-nav {
+  position: sticky;
+  inset-block-start: calc(var(--topbar-height) + var(--space-4));
+  max-block-size: calc(100dvh - var(--topbar-height) - var(--space-8));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+}
+
+.ab-main-col [id^="sec-"],
+.ab-main-col [id="ab-team"] {
+  scroll-margin-top: calc(var(--topbar-height) + 20px);
+}
+
+.ab-loop-btn {
+  margin-top: 8px;
+  min-block-size: 34px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ab-loop-btn.is-on {
+  background: var(--color-btn-primary-bg);
+  border-color: var(--color-btn-primary-bg);
+  color: var(--color-btn-primary-text);
+}
+
+.ab-doc-link {
+  display: block;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.ab-doc-link:hover,
+.ab-doc-link.is-active {
+  background: var(--color-teal-soft);
+  color: var(--color-teal-deep);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ab-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+/* Website Hero Banner — Frosted Ceramic Glass */
+.ab-hero {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  color: #0F172A;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+}
+
+.ab-hero__title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.ab-hero__sub {
+  color: var(--color-text-secondary);
+  font-size: var(--text-base);
+  margin-top: 6px;
+  max-inline-size: 68ch;
+}
+
+.ab-hero__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.ab-jump-pill {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular);
+  color: #0F172A;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.ab-jump-pill:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: var(--glass-border-strong);
+  color: #0071E3;
+  text-decoration: none;
+}
+
+/* Standard Website Section Card — Frosted Ceramic Glass */
+.ab-card {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: var(--space-6);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+}
+
+.ab-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-navy-900);
+  margin-block-end: var(--space-3);
+}
+
+/* Colored Icon Badges */
+.ab-ico {
+  flex-shrink: 0;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.ab-ico--teal { background: var(--color-tint-teal); color: var(--color-teal-deep); }
+.ab-ico--blue { background: var(--color-tint-sky); color: var(--color-info); }
+.ab-ico--purple { background: var(--color-tint-lavender); color: var(--color-ai); }
+.ab-ico--amber { background: var(--color-tint-amber); color: var(--color-warning); }
+.ab-ico--green { background: var(--color-tint-green); color: var(--color-success); }
+.ab-ico--red { background: var(--color-tint-red); color: var(--color-critical); }
+
+/* 4x2 Desktop Key Features Grid */
+.ab-feat-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.ab-feat-card {
+  padding: var(--space-4);
+  border-radius: var(--radius-nested);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.ab-feat-card:hover {
+  border-color: var(--color-teal-muted);
+  background: var(--color-bg-hover);
+}
+
+/* Horizontal Desktop Flowcharts */
+.ab-flow {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.ab-flow-step {
+  flex: 1 1 150px;
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+}
+
+.ab-flow-step strong {
+  font-size: var(--text-sm);
+  color: var(--color-navy-900);
+}
+
+.ab-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--color-teal-muted);
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding-inline: 2px;
+}
+
+/* System Architecture Branching */
+.ab-arch {
+  display: grid;
+  grid-template-columns: 110px auto 140px auto 140px auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ab-arch-node {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.ab-arch-stack {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Provenance Rows */
+.ab-prov-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ab-prov-row {
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-subtle);
+  font-size: var(--text-sm);
+}
+
+.ab-prov-pill {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  color: #0F172A;
+  font-weight: 700;
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.ab-prov--patient { background: rgba(0, 113, 227, 0.10); color: #005BB5; border: 1px solid rgba(0, 113, 227, 0.22); }
+.ab-prov--extracted { background: rgba(15, 23, 42, 0.06); color: #334155; border: 1px solid rgba(15, 23, 42, 0.11); }
+.ab-prov--evidence { background: rgba(0, 113, 227, 0.08); color: #005BB5; border: 1px solid rgba(0, 113, 227, 0.18); }
+.ab-prov--ai { background: rgba(217, 119, 6, 0.12); color: #B45309; border: 1px solid rgba(217, 119, 6, 0.26); }
+.ab-prov--clinician { background: rgba(5, 150, 105, 0.11); color: #047857; border: 1px solid rgba(5, 150, 105, 0.24); }
+
+/* Team & MVGR Showcase — Frosted Ceramic Glass */
+.ab-team-showcase {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  color: #0F172A;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: var(--space-8);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+}
+
+.ab-team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-block: var(--space-6);
+}
+
+.ab-member-card {
+  background: var(--glass-well-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ab-member-avatar-wrap {
+  position: relative;
+  inline-size: 82px;
+  block-size: 82px;
+}
+
+.ab-member-avatar {
+  inline-size: 82px;
+  block-size: 82px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid var(--glass-border-strong);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0F172A;
+  overflow: hidden;
+}
+
+.ab-member-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ab-photo-edit-btn {
+  position: absolute;
+  inset-inline-end: -2px;
+  inset-block-end: -2px;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  background: #0071E3;
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ab-member-name {
+  background: var(--surface-track);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.ab-member-role {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.ab-ending-bar {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.ab-mvgr-panel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+}
+
+.ab-mvgr-thumb {
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-track);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ab-mvgr-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 1080px) {
+  .ab-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ab-doc-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .ab-feat-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ab-arch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ab-arch .ab-arrow {
+    transform: rotate(90deg);
+  }
+  .ab-team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ab-feat-grid-4,
+  .ab-team-grid,
+  .ab-prov-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,201 @@
+/* ==========================================================================
+   SUB ROSA Design System Tokens — Daylight Apple Liquid Glass
+   Calm clinical light canvas • Translucent frosted glass • Soft refraction
+   ========================================================================== */
+
+:root,
+:root[data-theme="dark"],
+:root[data-theme="system"],
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* 1. Core Daylight Liquid Glass Tokens */
+  --canvas-bg: #F3F6FA;
+  --glass-chrome-bg: rgba(255, 255, 255, 0.58);
+  --glass-card-bg: rgba(255, 255, 255, 0.78);
+  --glass-well-bg: rgba(241, 245, 249, 0.74);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-border-strong: rgba(15, 23, 42, 0.14);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  --glass-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+  --glass-shadow-floating: 0 14px 40px rgba(15, 23, 42, 0.10);
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --clinical-blue: #0071E3;
+  --clinical-blue-hover: #005BB5;
+  --clinical-heart: #E11D48;
+  --clinical-normal: #059669;
+  --clinical-warn: #D97706;
+  --clinical-sos: #DC2626;
+
+  /* 2. Mapped Surface Tokens (compatibility aliases) */
+  --bg-obsidian: var(--canvas-bg);
+  --surface-chrome: var(--glass-chrome-bg);
+  --surface-card: var(--glass-card-bg);
+  --surface-elevated: rgba(255, 255, 255, 0.90);
+  --surface-track: rgba(15, 23, 42, 0.08);
+
+  --color-bg-app: var(--canvas-bg);
+  --color-bg-chrome: var(--glass-chrome-bg);
+  --color-bg-canvas: var(--glass-card-bg);
+  --color-bg-subtle: var(--glass-well-bg);
+  --color-bg-secondary: var(--glass-well-bg);
+  --color-bg-muted: rgba(226, 232, 240, 0.72);
+  --color-bg-hover: rgba(15, 23, 42, 0.045);
+
+  /* 3. Crisp Hairline Borders */
+  --color-border: var(--glass-border);
+  --color-border-subtle: rgba(15, 23, 42, 0.055);
+  --color-border-strong: var(--glass-border-strong);
+  --color-border-glass: rgba(255, 255, 255, 0.72);
+
+  /* 4. Typography Inks */
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-disabled: #94A3B8;
+  --color-text-inverse: #FFFFFF;
+
+  /* 5. Clinical Accents & Semantic Status */
+  --accent-emerald: var(--clinical-normal);
+  --accent-emerald-hover: #047857;
+  --accent-cyan: var(--clinical-blue);
+  --accent-cyan-hover: var(--clinical-blue-hover);
+  --accent-pulse: var(--clinical-heart);
+  --accent-warning: var(--clinical-warn);
+  --accent-sos: var(--clinical-sos);
+  --accent-violet: var(--clinical-blue);
+
+  /* Primary Button & Active Segmented Toggle */
+  --color-btn-primary-bg: var(--clinical-blue);
+  --color-btn-primary-hover: var(--clinical-blue-hover);
+  --color-btn-primary-text: #FFFFFF;
+
+  /* Compatibility Aliases */
+  --color-navy-900: var(--text-primary);
+  --color-navy-800: #1E293B;
+  --color-navy-700: #334155;
+  --color-teal-deep: var(--clinical-blue);
+  --color-teal-muted: var(--text-secondary);
+  --color-teal-hover: var(--clinical-blue-hover);
+  --color-teal-700: var(--clinical-blue);
+  --color-teal-600: var(--clinical-blue);
+  --color-teal-500: #3B82F6;
+  --color-teal-100: rgba(0, 113, 227, 0.10);
+  --color-teal-soft: rgba(0, 113, 227, 0.08);
+
+  /* Semantic Status Colors */
+  --color-success: var(--clinical-normal);
+  --color-warning: var(--clinical-warn);
+  --color-critical: var(--clinical-sos);
+  --color-danger: var(--clinical-sos);
+  --color-coral-600: var(--clinical-heart);
+  --color-info: var(--clinical-blue);
+  --color-ai: var(--clinical-blue);
+
+  /* Soft Daylight Tinted Surfaces */
+  --color-tint-teal: rgba(0, 113, 227, 0.08);
+  --color-tint-teal-border: rgba(0, 113, 227, 0.18);
+  --color-tint-green: rgba(5, 150, 105, 0.09);
+  --color-tint-green-border: rgba(5, 150, 105, 0.20);
+  --color-tint-sky: rgba(0, 113, 227, 0.08);
+  --color-tint-sky-border: rgba(0, 113, 227, 0.18);
+  --color-tint-amber: rgba(217, 119, 6, 0.10);
+  --color-tint-amber-border: rgba(217, 119, 6, 0.24);
+  --color-tint-red: rgba(220, 38, 38, 0.09);
+  --color-tint-red-border: rgba(220, 38, 38, 0.22);
+  --color-tint-pulse: rgba(225, 29, 72, 0.09);
+  --color-tint-pulse-border: rgba(225, 29, 72, 0.22);
+  --color-tint-lavender: rgba(15, 23, 42, 0.05);
+  --color-tint-lavender-border: rgba(15, 23, 42, 0.10);
+
+  /* Skeleton Tokens */
+  --skeleton-tone: rgba(15, 23, 42, 0.06);
+  --skeleton-highlight: rgba(255, 255, 255, 0.72);
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.8125rem;   /* 13px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-md: 1rem;        /* 16px */
+  --text-lg: 1.3125rem;   /* 21px */
+  --text-xl: 1.75rem;     /* 28px */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  /* 8-Point Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Corner Radii */
+  --radius-sm: 8px;
+  --radius-nested: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-pill: 999px;
+
+  /* Soft Daylight Glass Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: var(--glass-shadow);
+  --shadow-md: var(--glass-shadow-floating);
+
+  --glow-emerald: none;
+  --glow-cyan: none;
+  --glow-pulse: none;
+  --glow-sos: none;
+
+  /* Layout Dimensions */
+  --sidebar-width: 248px;
+  --sidebar-collapsed-width: 76px;
+  --topbar-height: 68px;
+
+  /* Motion */
+  --transition-fast: 140ms ease;
+  --transition-base: 200ms ease;
+
+  /* Native UI Integration */
+  accent-color: var(--clinical-blue);
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+/* High Contrast Override */
+:root[data-contrast="high"] {
+  --color-border: rgba(15, 23, 42, 0.22);
+  --color-border-subtle: rgba(15, 23, 42, 0.14);
+  --color-border-strong: rgba(15, 23, 42, 0.32);
+  --color-text-secondary: #1E293B;
+  --color-text-muted: #334155;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: rgba(15, 23, 42, 0.22);
+    --color-text-secondary: #1E293B;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --skeleton-tone: GrayText;
+    --skeleton-highlight: GrayText;
+  }
+}

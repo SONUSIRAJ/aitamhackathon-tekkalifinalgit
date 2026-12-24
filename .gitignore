@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.sqlite
+*.zip
+__pycache__/
+*.pyc
+.venv/
+.venv-win/
+venv/
+__MACOSX/
+_snapshots/
+backend/runtime_data/
+node_modules/
+.DS_Store
