@@ -1,7 +1,7 @@
 import { escapeHtml, runWithButtonLoading, showToast } from '../utils/dom.js';
 import { renderProvenanceBadge } from './ProvenanceBadge.js';
 import { renderSafetyBanner } from './SafetyBanner.js';
-import { renderHealthTrendsCardShell, bindHealthTrendsCard } from './HealthTrendsCard.js?v=20';
+import { renderHealthTrendsCardShell, bindHealthTrendsCard } from './HealthTrendsCard.js?v=25';
 import { openModal, closeModal } from './Modal.js';
 import { apiClient } from '../services/apiClient.js';
 
@@ -81,11 +81,10 @@ export function renderActiveScheduleVitalsSection(state) {
       <div class="card-header" style="margin-block-end:var(--space-4);">
         <div>
           <h2 id="ov-active-heading" class="card-title" style="font-size:var(--text-lg);">Your Active Schedule &amp; Vitals</h2>
-          <p class="card-subtitle">Live upcoming appointments, medicine reminders, blood glucose, and recent Pulse Scan readings.</p>
+          <p class="card-subtitle">Live upcoming appointments, medicine reminders, and recent Pulse Scan readings.</p>
         </div>
         <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;">
           <button type="button" class="btn btn--primary btn--sm" id="dash-add-apt-btn" ${!isAuth ? 'disabled title="Sign in to manage appointments"' : ''}>+ Add Appointment</button>
-          <button type="button" class="btn btn--secondary btn--sm" id="dash-add-glucose-btn" ${!isAuth ? 'disabled title="Sign in to record readings"' : ''}>Record Glucose</button>
         </div>
       </div>
 
@@ -134,23 +133,7 @@ export function renderActiveScheduleVitalsSection(state) {
         </div>
       </div>
 
-      <div class="grid-4" style="margin-block-end:var(--space-4);">
-        <div class="sub-panel" style="padding:var(--space-3);">
-          <div class="card-subtitle">Daily Blood Glucose</div>
-          <div class="num-tabular" style="font-size:var(--text-lg);font-weight:600;color:var(--color-teal-deep);margin-block:4px;">
-            ${latestGlucose ? `${escapeHtml(String(latestGlucose.display_value))} ${escapeHtml(latestGlucose.unit)}` : 'No reading yet'}
-          </div>
-          <div class="card-subtitle num-tabular">
-            ${
-              latestGlucose
-                ? `${escapeHtml(GLUCOSE_CONTEXT_LABELS[latestGlucose.context] || latestGlucose.context)} • ${dailyAvgMgDl !== null ? `${dailyAvgMgDl} mg/dL today avg` : `${todayReadings.length} today`}`
-                : glucoseTarget
-                  ? `Target: ${glucoseTarget.fasting_min_mg_dl || '—'}–${glucoseTarget.fasting_max_mg_dl || '—'} mg/dL`
-                  : 'No reading recorded yet.'
-            }
-          </div>
-        </div>
-
+      <div class="grid-3" style="margin-block-end:var(--space-4);">
         <div class="sub-panel" style="padding:var(--space-3);">
           <div class="card-subtitle">Contactless Heart Rate</div>
           <div class="num-tabular" style="font-size:var(--text-lg);font-weight:600;color:var(--accent-pulse);margin-block:4px;">
@@ -181,42 +164,6 @@ export function renderActiveScheduleVitalsSection(state) {
           <div class="card-subtitle">${pastApts.length} past check-up${pastApts.length === 1 ? '' : 's'} logged</div>
         </div>
       </div>
-
-      ${
-        glucoseReadings.length
-          ? `<details>
-              <summary style="cursor:pointer;font-size:var(--text-sm);font-weight:600;color:var(--accent-cyan);">
-                View Glucose History &amp; Contexts (<span class="num-tabular">${glucoseReadings.length}</span>)
-              </summary>
-              <div class="data-table-wrap" style="margin-block-start:var(--space-3);">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Value</th>
-                      <th scope="col">Context</th>
-                      <th scope="col">Time</th>
-                      <th scope="col">Source</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${glucoseReadings
-                      .slice(0, 8)
-                      .map(
-                        (g) => `
-                      <tr>
-                        <td style="font-weight:600;">${escapeHtml(String(g.display_value))} ${escapeHtml(g.unit)}</td>
-                        <td>${escapeHtml(GLUCOSE_CONTEXT_LABELS[g.context] || g.context)}</td>
-                        <td>${escapeHtml(String(g.measured_at).replace('T', ' ').slice(0, 16))}</td>
-                        <td>${escapeHtml(g.source)}</td>
-                      </tr>`
-                      )
-                      .join('')}
-                  </tbody>
-                </table>
-              </div>
-            </details>`
-          : ''
-      }
 
       ${
         activity.length

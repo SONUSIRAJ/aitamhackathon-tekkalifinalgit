@@ -386,22 +386,28 @@
   white-space: nowrap;
 }
 
-/* Floating Curved Apple Liquid Glass Top Navigation Island */
+/* Minimal Floating Icon-Only Top Bar (no outer pill capsule background) */
 .topbar {
   position: fixed;
   inset-block-start: 12px;
   inset-inline-start: calc(var(--sidebar-width) + 28px);
   inset-inline-end: 16px;
   z-index: 25;
-  min-block-size: 62px;
+  min-block-size: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 8px 12px 8px 14px;
+  padding: 4px 2px;
   background: transparent;
   border: 0;
   overflow: visible;
+  pointer-events: none;
+}
+
+.topbar__left,
+.topbar__right {
+  pointer-events: auto;
 }
 
 .app-shell.is-collapsed .topbar {
@@ -409,26 +415,10 @@
 }
 
 .topbar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: rgba(255, 255, 255, 0.56);
-  backdrop-filter: blur(28px) saturate(195%);
-  -webkit-backdrop-filter: blur(28px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 9999px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.05),
-    0 0 0 1px rgba(15, 23, 42, 0.06),
-    0 12px 32px rgba(15, 23, 42, 0.08);
-  pointer-events: none;
+  content: none;
 }
 
 /* Scroll-scrubbed topbar reveal during the #/profile heartbeat intro (opacity & transform ONLY) */
-.topbar.is-intro-scrub::before,
-.topbar.is-intro-scrub .breadcrumbs,
 .topbar.is-intro-scrub .topbar__right {
   opacity: var(--topbar-reveal, 1);
   transform: translateY(var(--topbar-offset, 0px));
@@ -441,7 +431,6 @@
 }
 
 .topbar.is-intro-hidden,
-.topbar.is-intro-hidden .breadcrumbs,
 .topbar.is-intro-hidden .topbar__right {
   pointer-events: none;
 }
@@ -506,16 +495,70 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-2);
-  flex: 1 1 auto;
+  gap: 8px;
+  flex: 0 0 auto;
   min-inline-size: 0;
+}
+
+.global-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.global-search-wrap > .icon-btn {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  box-shadow: var(--glass-specular), 0 4px 14px rgba(15, 23, 42, 0.07);
+  color: #0F172A;
+}
+
+.global-search-wrap > .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: var(--glass-border-strong);
+  color: #0F172A;
+}
+
+.search-popover {
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  inline-size: min(340px, calc(100dvw - 24px));
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 18px 42px rgba(15, 23, 42, 0.14);
+  z-index: 60;
+}
+
+.search-popover[hidden] {
+  display: none !important;
 }
 
 .global-search {
   position: relative;
-  flex: 1 1 240px;
-  min-inline-size: 220px;
-  max-inline-size: 420px;
+  width: 100%;
+}
+
+.search-dropdown--inline {
+  position: static;
+  margin-block-start: 8px;
+  inline-size: 100%;
+  box-shadow: none;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: rgba(255, 255, 255, 0.72);
 }
 
 .global-search__input {
@@ -655,14 +698,16 @@ select.field__select.topbar__lang option {
   block-size: 38px;
   border-radius: 9999px;
   border: 1px solid var(--glass-border);
-  background: rgba(255, 255, 255, 0.68);
-  box-shadow: var(--glass-specular), 0 2px 8px rgba(15, 23, 42, 0.04);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  box-shadow: var(--glass-specular), 0 4px 14px rgba(15, 23, 42, 0.07);
   color: #0F172A;
 }
 
 .topbar__right > .icon-btn:hover,
 .topbar__right > .profile-menu-wrap > .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   border-color: var(--glass-border-strong);
   color: #0F172A;
 }
@@ -1175,15 +1220,14 @@ select.field__select.topbar__lang option {
 }
 
 @media (max-width: 640px) {
-  .global-search {
-    display: none;
+  .topbar__right {
+    gap: 6px;
   }
 
-  .topbar__cta-label {
-    display: none;
-  }
-
-  .topbar__right > a.btn--secondary {
-    padding-inline: 10px;
+  .search-popover {
+    position: fixed;
+    inset-block-start: 66px;
+    inset-inline: 12px;
+    inline-size: auto;
   }
 }

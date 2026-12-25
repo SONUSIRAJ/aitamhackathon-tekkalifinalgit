@@ -181,19 +181,21 @@ def api_delete_memory(memory_id: str, user: Dict[str, str] = Depends(get_current
 
 
 @router.get("/conversations")
-def api_list_conversations(patient_id: str = DEFAULT_PATIENT_ID, user: Dict[str, str] = Depends(get_current_user)) -> dict:
-    check_patient_access(user, patient_id, mode="read")
-    return {"conversations": list_conversations(user["sub"], patient_id)}
+def api_list_conversations(patient_id: Optional[str] = None, user: Dict[str, str] = Depends(get_current_user)) -> dict:
+    resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
+    check_patient_access(user, resolved_pid, mode="read")
+    return {"conversations": list_conversations(user["sub"], resolved_pid)}
 
 
 @router.post("/conversations")
 def api_create_conversation(
     title: str = "New Health Conversation",
-    patient_id: str = DEFAULT_PATIENT_ID,
+    patient_id: Optional[str] = None,
     user: Dict[str, str] = Depends(get_current_user),
 ) -> dict:
-    check_patient_access(user, patient_id, mode="read")
-    return {"conversation": create_conversation(user["sub"], patient_id, title)}
+    resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
+    check_patient_access(user, resolved_pid, mode="read")
+    return {"conversation": create_conversation(user["sub"], resolved_pid, title)}
 
 
 @router.get("/conversations/{conversation_id}")
@@ -260,12 +262,13 @@ def api_delete_conversation(conversation_id: str, user: Dict[str, str] = Depends
 
 @router.delete("/conversations")
 def api_clear_all_conversations(
-    patient_id: str = DEFAULT_PATIENT_ID,
+    patient_id: Optional[str] = None,
     user: Dict[str, str] = Depends(get_current_user),
 ) -> dict:
-    check_patient_access(user, patient_id, mode="write")
-    count = clear_all_conversations(user["sub"], patient_id)
-    log_audit(user["sub"], user["role"], "clear_all_conversations", "conversations", patient_id, patient_id, "allowed")
+    resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
+    check_patient_access(user, resolved_pid, mode="write")
+    count = clear_all_conversations(user["sub"], resolved_pid)
+    log_audit(user["sub"], user["role"], "clear_all_conversations", "conversations", resolved_pid, resolved_pid, "allowed")
     return {"deleted_count": count}
 
 

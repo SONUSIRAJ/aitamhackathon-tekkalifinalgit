@@ -601,7 +601,21 @@ export function renderTodaySummaryCardHtml({ session }) {
           Emergency Contact: <strong style="color:var(--sw-ink);">${escapeHtml(contactSummary)}</strong>
         </div>
 
-        <div class="sw-sim-row">
+        <div class="sw-sim-row" style="align-items:center;">
+          <input type="text"
+                 id="sw-test-msg-input"
+                 class="field__input"
+                 style="max-inline-size:220px;min-block-size:34px;padding:4px 10px;font-size:var(--text-xs);"
+                 maxlength="16"
+                 value="SUB ROSA TEST"
+                 aria-label="Test call alert text for smartwatch (max 16 chars)"
+                 placeholder="Call text (max 16 chars)">
+          <button type="button" class="btn btn--primary btn--sm" data-sw-action="test-message">
+            Send Test Message
+          </button>
+          <button type="button" class="btn btn--secondary btn--sm" data-sw-action="test-call-alert">
+            Send Test Call Alert
+          </button>
           <button type="button" class="btn btn--secondary btn--sm" data-sw-action="sim-hr-spike">
             Simulate HR Spike (142 BPM)
           </button>

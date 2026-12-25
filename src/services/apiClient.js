@@ -530,7 +530,7 @@ class ApiClient {
   }
 
   createConversation(title = 'New Health Conversation') {
-    return this.request(`/conversations?title=${encodeURIComponent(title)}`, { method: 'POST' });
+    return this.request(this.withPatientId(`/conversations?title=${encodeURIComponent(title)}`), { method: 'POST' });
   }
 
   getConversation(id) {
@@ -551,7 +551,7 @@ class ApiClient {
   }
 
   clearAllConversations() {
-    return this.request('/conversations', { method: 'DELETE' });
+    return this.request(this.withPatientId('/conversations'), { method: 'DELETE' });
   }
 
   // Prescription Scanner API

@@ -2,7 +2,7 @@ import { escapeHtml, icon, renderSkeletonCards, runWithButtonLoading, showToast 
 import { getInitials } from '../utils/format.js';
 import { apiClient } from '../services/apiClient.js';
 import { closeModal, openModal } from '../components/Modal.js';
-import { renderActiveScheduleVitalsSection, bindActiveScheduleVitalsSection } from '../components/ActiveScheduleVitalsSection.js?v=20';
+import { renderActiveScheduleVitalsSection, bindActiveScheduleVitalsSection } from '../components/ActiveScheduleVitalsSection.js?v=25';
 import { renderHeartIntroStage, bindHeartIntroStage } from '../components/HeartIntroStage.js?v=22';
 
 let calYear = new Date().getFullYear();
@@ -188,7 +188,7 @@ export function renderPatientProfilePage(state) {
         </div>
       </section>
 
-      <!-- 2. THREE-COLUMN ROW: CALENDAR | TODAY'S SCHEDULE | BLOOD SUGAR & CONTACTLESS HEART RATE -->
+      <!-- 2. THREE-COLUMN ROW: CALENDAR | TODAY'S SCHEDULE | CONTACTLESS HEART RATE -->
       <div class="mp-row-3">
         <!-- Calendar -->
         <section class="mp-card" aria-labelledby="mp-cal-heading">
@@ -250,42 +250,14 @@ export function renderPatientProfilePage(state) {
           </div>
         </section>
 
-        <!-- Blood Sugar + Contactless Heart Rate -->
+        <!-- Contactless Heart Rate -->
         <div class="mp-stack">
-          <section class="mp-card" aria-labelledby="mp-sugar-heading">
-            <div class="mp-card__head">
-              <h2 id="mp-sugar-heading" class="mp-card__title">
-                ${icon('drop', 'ui-ico', 17)}
-                Blood Sugar
-              </h2>
-              <button type="button" class="btn btn--tertiary btn--sm" id="mp-sugar-trend-btn">
-                ${icon('trendingUp', 'ui-ico', 14)}
-                Trend
-              </button>
-            </div>
-            <div class="mp-vital-box">
-              <div>
-                <div class="num-tabular" style="font-size:var(--text-sm);font-weight:600;">
-                  ${latestGlucose ? `${escapeHtml(String(latestGlucose.display_value))} ${escapeHtml(latestGlucose.unit)}` : 'No reading yet'}
-                </div>
-                <div class="card-subtitle num-tabular">
-                  ${latestGlucose ? `${escapeHtml(String(latestGlucose.context).replace(/_/g, ' '))} • ${escapeHtml(String(latestGlucose.measured_at).replace('T', ' ').slice(0, 16))}` : 'Add your blood sugar reading'}
-                </div>
-              </div>
-              <button type="button" class="btn btn--secondary btn--sm" id="mp-add-sugar-btn">+ Add Reading</button>
-            </div>
-          </section>
-
           <section class="mp-card" aria-labelledby="mp-hr-heading">
             <div class="mp-card__head">
               <h2 id="mp-hr-heading" class="mp-card__title">
                 ${icon('heart', 'ui-ico', 17)}
                 Contactless Heart Rate
               </h2>
-              <button type="button" class="btn btn--tertiary btn--sm" id="mp-hr-trend-btn">
-                ${icon('trendingUp', 'ui-ico', 14)}
-                Trend
-              </button>
             </div>
             <div class="mp-vital-box">
               <div>
@@ -422,7 +394,7 @@ export function renderPatientProfilePage(state) {
         </section>
       </div>
 
-      <!-- 5. ACTIVE SCHEDULE, VITALS, GLUCOSE HISTORY, ACTIVITY & KEY HEALTH TRENDS -->
+      <!-- 5. ACTIVE SCHEDULE, VITALS, ACTIVITY & KEY HEALTH METRICS -->
       ${renderActiveScheduleVitalsSection(state)}
     </div>
     </div>

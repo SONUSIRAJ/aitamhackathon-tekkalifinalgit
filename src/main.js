@@ -1,7 +1,7 @@
 import { store } from './services/store.js';
 import { initPwa } from './pwa.js';
 import { renderSidebarMarkup, bindSidebarEvents } from './components/Sidebar.js?v=22';
-import { renderTopHeader } from './components/TopHeader.js?v=21';
+import { renderTopHeader } from './components/TopHeader.js?v=23';
 import { openEmergencySosModal } from './components/SosModal.js';
 import { checkDueMedicineReminders } from './services/reminderEngine.js';
 import { showToast, icon } from './utils/dom.js';
@@ -16,10 +16,10 @@ import {
   resetMotionState,
   setProfileLandingMode,
   setSidebarTransitioning
-} from './utils/motion.js?v=22';
+} from './utils/motion.js?v=24';
 import { scrollToProfileContent, syncHeartIntroGreeting } from './components/HeartIntroStage.js?v=22';
 
-import { renderPatientProfilePage, bindPatientProfilePage, bindPatientProfileContent } from './pages/PatientProfilePage.js?v=22';
+import { renderPatientProfilePage, bindPatientProfilePage, bindPatientProfileContent } from './pages/PatientProfilePage.js?v=25';
 import { renderAboutSubRosaPage, bindAboutSubRosaPage } from './pages/AboutSubRosaPage.js?v=20';
 import { renderHealthRecordsPage, bindHealthRecordsPage } from './pages/HealthRecordsPage.js';
 import { renderMedicalDocumentsPage, bindMedicalDocumentsPage } from './pages/MedicalDocumentsPage.js';

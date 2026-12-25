@@ -57,6 +57,20 @@ function closeProfilePopover({ returnFocus = false } = {}) {
   }
 }
 
+function closeSearchPopover({ returnFocus = false } = {}) {
+  const btn = document.getElementById('global-search-toggle');
+  const popover = document.getElementById('global-search-popover');
+  const resultsBox = document.getElementById('global-search-results');
+  if (resultsBox) resultsBox.hidden = true;
+  if (!popover || !btn) return;
+  const wasOpen = !popover.hidden;
+  popover.hidden = true;
+  btn.setAttribute('aria-expanded', 'false');
+  if (wasOpen && returnFocus) {
+    btn.focus({ preventScroll: true });
+  }
+}
+
 function openAccountModal(store) {
   if (!store) return;
   const s = store.getState();
@@ -91,15 +105,14 @@ function ensureGlobalMenuListeners() {
   globalMenuListenersBound = true;
 
   document.addEventListener('click', (e) => {
-    const topbar = document.getElementById('topbar');
-    const resultsBox = document.getElementById('global-search-results');
+    const searchWrap = document.querySelector('.global-search-wrap');
     const wrap = document.querySelector('.profile-menu-wrap');
     const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-    const inTopbar = topbar && (path.length ? path.includes(topbar) : topbar.contains(e.target));
+    const inSearchWrap = searchWrap && (path.length ? path.includes(searchWrap) : searchWrap.contains(e.target));
     const inProfileWrap = wrap && (path.length ? path.includes(wrap) : wrap.contains(e.target));
 
-    if (resultsBox && !inTopbar) {
-      resultsBox.hidden = true;
+    if (!inSearchWrap) {
+      closeSearchPopover();
     }
     if (!inProfileWrap) {
       closeProfilePopover();
@@ -114,16 +127,17 @@ function ensureGlobalMenuListeners() {
       const hadFocusInside = Boolean(wrap?.contains(document.activeElement));
       closeProfilePopover({ returnFocus: hadFocusInside });
     }
-    const resultsBox = document.getElementById('global-search-results');
-    if (resultsBox && !resultsBox.hidden) {
-      resultsBox.hidden = true;
+    const searchPopover = document.getElementById('global-search-popover');
+    if (searchPopover && !searchPopover.hidden) {
+      const searchWrap = document.querySelector('.global-search-wrap');
+      const hadFocusInside = Boolean(searchWrap?.contains(document.activeElement));
+      closeSearchPopover({ returnFocus: hadFocusInside });
     }
   });
 
   window.addEventListener('hashchange', () => {
     closeProfilePopover();
-    const resultsBox = document.getElementById('global-search-results');
-    if (resultsBox) resultsBox.hidden = true;
+    closeSearchPopover();
   });
 }
 
@@ -139,8 +153,6 @@ export function renderTopHeader(state, meta, onOpenMobileMenu, store = null) {
   ensureGlobalMenuListeners();
 
   const t = getUiCopy(state.preferredLanguage);
-  const sectionLabel = meta.sectionKey ? t[meta.sectionKey] : meta.section;
-  const titleLabel = meta.titleKey ? t[meta.titleKey] : meta.title;
   const unreadCount = state.notifications.filter((n) => !n.read).length;
   const activeUser = state.role === 'clinician' ? state.clinicianUser : state.patient;
   const watchMeta = getWatchPillMeta(getWatchStatusSnapshot());
@@ -158,31 +170,26 @@ export function renderTopHeader(state, meta, onOpenMobileMenu, store = null) {
   const patientId = state.patientId || state.patient?.id || '';
   const avatarInitials = getInitials(displayName);
 
-  const cta =
-    state.role === 'clinician'
-      ? { label: 'Open Clinical Review', route: 'clinical-review', icon: 'clinical' }
-      : { label: 'Upload Report', route: 'documents', icon: 'upload' };
-
   topbar.innerHTML = `
     <div class="topbar__left">
       <button type="button" class="mobile-menu-btn" id="mobile-menu-open" aria-label="${state.sidebarCollapsed ? 'Open navigation sidebar' : 'Close navigation sidebar'}" aria-expanded="${!state.sidebarCollapsed}" aria-controls="sidebar">
         ${icon('menu', 'nav-link__icon')}
       </button>
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <span class="breadcrumbs__prefix">SUB ROSA</span>
-        <span class="breadcrumbs__prefix" aria-hidden="true">/</span>
-        <span class="breadcrumbs__prefix">${escapeHtml(sectionLabel)}</span>
-        <span class="breadcrumbs__prefix" aria-hidden="true">/</span>
-        <span class="breadcrumbs__current">${escapeHtml(titleLabel)}</span>
-      </nav>
     </div>
 
     <div class="topbar__right">
-      <div class="global-search">
-        ${icon('search', 'global-search__icon')}
-        <label for="global-search-input" class="sr-only">Search records, documents, and pages</label>
-        <input id="global-search-input" class="global-search__input" type="search" placeholder="Search docs, symptoms, pages..." autocomplete="off">
-        <div id="global-search-results" class="search-dropdown" hidden></div>
+      <div class="global-search-wrap">
+        <button type="button" class="icon-btn" id="global-search-toggle" aria-label="Search records, documents, and pages" aria-expanded="false" aria-controls="global-search-popover" title="Search">
+          ${icon('search', 'ui-ico', 18)}
+        </button>
+        <div id="global-search-popover" class="search-popover" hidden>
+          <div class="global-search">
+            ${icon('search', 'global-search__icon')}
+            <label for="global-search-input" class="sr-only">Search records, documents, and pages</label>
+            <input id="global-search-input" class="global-search__input" type="search" placeholder="Search docs, symptoms, pages..." autocomplete="off">
+          </div>
+          <div id="global-search-results" class="search-dropdown search-dropdown--inline" hidden></div>
+        </div>
       </div>
 
       <a href="#/smartwatch"
@@ -197,26 +204,14 @@ export function renderTopHeader(state, meta, onOpenMobileMenu, store = null) {
         <span class="topbar-watch-pill__dot" aria-hidden="true"></span>
       </a>
 
-      <a href="#/notifications" class="icon-btn" aria-label="Notifications (${unreadCount} unread)">
+      <a href="#/notifications" class="icon-btn" aria-label="Notifications (${unreadCount} unread)" title="Notifications">
         ${icon('bell', 'ui-ico', 18)}
         ${unreadCount > 0 ? '<span class="icon-btn__dot" aria-hidden="true"></span>' : ''}
       </a>
 
-      <label for="header-lang-select" class="sr-only">Preferred language</label>
-      <select id="header-lang-select" class="field__select topbar__lang" aria-label="Language">
-        <option value="en" ${state.preferredLanguage === 'en' ? 'selected' : ''}>EN</option>
-        <option value="hi" ${state.preferredLanguage === 'hi' ? 'selected' : ''}>HI</option>
-        <option value="te" ${state.preferredLanguage === 'te' ? 'selected' : ''}>TE</option>
-      </select>
-
-      <button type="button" class="btn btn--danger btn--sm" id="header-sos-btn" aria-label="Emergency SOS">
+      <button type="button" class="btn btn--danger btn--sm" id="header-sos-btn" aria-label="Emergency SOS" title="Emergency SOS">
         SOS
       </button>
-
-      <a href="#/${cta.route}" class="btn btn--secondary btn--sm">
-        ${icon(cta.icon, 'ui-ico', 16)}
-        <span class="topbar__cta-label">${escapeHtml(cta.label)}</span>
-      </a>
 
       <div class="profile-menu-wrap">
         <button type="button" class="icon-btn" id="profile-menu-btn" aria-label="Account menu for ${escapeHtml(displayName)}" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu-dropdown" title="${escapeHtml(displayName)}">
@@ -255,12 +250,26 @@ export function renderTopHeader(state, meta, onOpenMobileMenu, store = null) {
   topbar.querySelector('#header-sos-btn')?.addEventListener('click', () => {
     window.dispatchEvent(new CustomEvent('subrosa:open-sos'));
   });
-  topbar.querySelector('#header-lang-select')?.addEventListener('change', (e) => {
-    window.dispatchEvent(new CustomEvent('subrosa:language-change', { detail: e.target.value }));
-  });
 
+  const searchToggle = topbar.querySelector('#global-search-toggle');
+  const searchPopover = topbar.querySelector('#global-search-popover');
   const searchInput = topbar.querySelector('#global-search-input');
   const resultsBox = topbar.querySelector('#global-search-results');
+
+  if (searchToggle && searchPopover && searchInput) {
+    searchToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeProfilePopover();
+      const willOpen = searchPopover.hidden;
+      searchPopover.hidden = !willOpen;
+      searchToggle.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        requestAnimationFrame(() => searchInput.focus());
+      } else if (resultsBox) {
+        resultsBox.hidden = true;
+      }
+    });
+  }
   if (searchInput && resultsBox) {
     const runSearch = () => {
       const q = searchInput.value.trim().toLowerCase();
@@ -324,7 +333,7 @@ export function renderTopHeader(state, meta, onOpenMobileMenu, store = null) {
       resultsBox.querySelectorAll('[data-jump-route]').forEach((btn) => {
         btn.addEventListener('click', () => {
           window.location.hash = `#/${btn.getAttribute('data-jump-route')}`;
-          resultsBox.hidden = true;
+          closeSearchPopover();
           searchInput.value = '';
         });
       });
@@ -338,7 +347,7 @@ export function renderTopHeader(state, meta, onOpenMobileMenu, store = null) {
   if (profileBtn && profileDropdown) {
     profileBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (resultsBox) resultsBox.hidden = true;
+      closeSearchPopover();
       const willOpen = profileDropdown.hidden;
       profileDropdown.hidden = !willOpen;
       profileBtn.setAttribute('aria-expanded', String(willOpen));

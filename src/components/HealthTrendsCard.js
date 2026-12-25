@@ -146,7 +146,6 @@ function buildOfflineMetrics(state) {
 
   const latestVal = (pts) => (pts.length ? pts[pts.length - 1].value : null);
   return {
-    blood_glucose: { id: 'blood_glucose', title: 'Blood Glucose', unit: 'mg/dL', points: glucosePts, trend: { status: 'insufficient_data', latest_value: latestVal(glucosePts) } },
     blood_pressure: { id: 'blood_pressure', title: 'Blood Pressure (Systolic / Diastolic)', unit: 'mmHg', points: bpPts, trend: { status: 'insufficient_data', latest_value: latestVal(bpPts) } },
     weight_bmi: { id: 'weight_bmi', title: 'Weight & BMI', unit: 'kg', points: weightPts, trend: { status: 'insufficient_data', latest_value: latestVal(weightPts) } },
     cholesterol: { id: 'cholesterol', title: 'Cholesterol (LDL / Total)', unit: 'mg/dL', points: [], trend: { status: 'insufficient_data', latest_value: null } },
@@ -166,7 +165,7 @@ export function renderHealthTrendsCardShell(state) {
         </div>
       </div>
       <div id="htc-trends-body">
-        ${renderSkeletonCards(1, 'Loading health trends')}
+        ${renderSkeletonCards(1, 'Loading health metrics')}
       </div>
     </section>
   `;
@@ -181,10 +180,13 @@ export async function bindHealthTrendsCard(root, store) {
   const t = getUiCopy(state.preferredLanguage);
 
   let currentRange = '3M';
-  let activeMetricKey = 'blood_glucose';
+  let activeMetricKey = 'blood_pressure';
 
-  function renderMetrics(metrics) {
-    const activeMetric = metrics[activeMetricKey] || metrics.blood_glucose || { title: 'Metric', points: [], trend: {} };
+  function renderMetrics(rawMetrics) {
+    const metrics = Object.fromEntries(
+      Object.entries(rawMetrics || {}).filter(([key]) => key !== 'blood_glucose')
+    );
+    const activeMetric = metrics[activeMetricKey] || metrics.blood_pressure || Object.values(metrics)[0] || { title: 'Metric', points: [], trend: {} };
     const cleanPoints = deduplicateChartPoints(activeMetric.points || []);
 
     host.innerHTML = `

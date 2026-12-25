@@ -1206,32 +1206,33 @@ export function animatePageEnter(root, routeKey) {
       initPinnedHorizontalShowcase(gsap, ScrollTrigger, root);
     }
 
-    // 5. Scroll-scrubbed depth on lower cards & tables (always opacity: 1 — zero stuck-invisible!)
-    belowFold.forEach((card) => {
+    // 5. Smooth GSAP fade + glide-up reveal on lower cards & sections after scrolling
+    belowFold.forEach((card, idx) => {
       if (ScrollTrigger) {
         gsap.fromTo(
           card,
-          { scale: 0.985, y: 18, opacity: 1, transformOrigin: 'center top' },
+          { opacity: 0, y: 28, scale: 0.975, transformOrigin: 'center top' },
           {
-            scale: 1,
-            y: 0,
             opacity: 1,
-            ease: 'none',
+            y: 0,
+            scale: 1,
+            duration: 0.72,
+            delay: Math.min(idx % 3, 2) * 0.06,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: card,
               scroller: scrollerEl,
-              start: 'top bottom+=10',
-              end: 'top 70%',
-              scrub: 0.7,
-              invalidateOnRefresh: true
+              start: 'top 90%',
+              once: true
             }
           }
         );
       } else {
         gsap.fromTo(
           card,
-          { y: 14, opacity: 1 },
-          { y: 0, opacity: 1, duration: 0.36, ease: 'power3.out', clearProps: 'transform' }
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity' }
         );
       }
     });
@@ -1294,24 +1295,26 @@ export function refreshPageMotion(root, routeKey) {
 
     const cards = collectTopLevelCards(root);
     const viewportThreshold = (window.innerHeight || 800) * 0.92;
-    for (const card of cards) {
+    for (let idx = 0; idx < cards.length; idx++) {
+      const card = cards[idx];
       if (isPinnedShowcase(card)) continue;
       if (card.getBoundingClientRect().top >= viewportThreshold && ScrollTrigger) {
         gsap.fromTo(
           card,
-          { scale: 0.985, y: 18, opacity: 1, transformOrigin: 'center top' },
+          { opacity: 0, y: 28, scale: 0.975, transformOrigin: 'center top' },
           {
-            scale: 1,
-            y: 0,
             opacity: 1,
-            ease: 'none',
+            y: 0,
+            scale: 1,
+            duration: 0.72,
+            delay: Math.min(idx % 3, 2) * 0.06,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: card,
               scroller: scrollerEl,
-              start: 'top bottom+=10',
-              end: 'top 70%',
-              scrub: 0.7,
-              invalidateOnRefresh: true
+              start: 'top 90%',
+              once: true
             }
           }
         );

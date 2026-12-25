@@ -991,7 +991,7 @@ def query_assistant(payload: AssistantQuery, request: Request, user: Dict[str, s
         state = _load_workspace_payload(patient_id, user["role"])
         patient_chunks = rag_service.search_patient_knowledge(patient_id, payload.message, limit=3)
         knowledge_chunks = medical_knowledge_rag.search(payload.message, limit=4, approved_only=True)
-        rag_chunks = merge_rag_chunks(patient_chunks, knowledge_chunks, max_patient=3, max_knowledge=3, min_score=0.45)
+        rag_chunks = merge_rag_chunks(patient_chunks, knowledge_chunks, max_patient=3, max_knowledge=3, min_score=0.45, query=payload.message)
         memories = list_memories(user["sub"], patient_id)
 
     result = assistant_adapter.respond(payload.message, payload.language, state, rag_chunks, memories, history=history, model=payload.model)
@@ -1038,7 +1038,7 @@ def stream_assistant(payload: AssistantQuery, request: Request, user: Dict[str, 
         state = _load_workspace_payload(patient_id, user["role"])
         patient_chunks = rag_service.search_patient_knowledge(patient_id, payload.message, limit=3)
         knowledge_chunks = medical_knowledge_rag.search(payload.message, limit=4, approved_only=True)
-        rag_chunks = merge_rag_chunks(patient_chunks, knowledge_chunks, max_patient=3, max_knowledge=3, min_score=0.45)
+        rag_chunks = merge_rag_chunks(patient_chunks, knowledge_chunks, max_patient=3, max_knowledge=3, min_score=0.45, query=payload.message)
         memories = list_memories(user["sub"], patient_id)
 
     append_message(user["sub"], conv_id, "user", payload.message, payload.language, provenance="patient_provided")
@@ -1047,15 +1047,17 @@ def stream_assistant(payload: AssistantQuery, request: Request, user: Dict[str, 
     )
 
     def event_stream():
+        rag_active = not getattr(settings, "chat_only_mode", False)
         if refusal is not None:
             append_message(user["sub"], conv_id, "assistant", str(refusal["reply"]), payload.language, provenance=str(refusal["provenance"]), citations=[])
-            yield f"data: {json.dumps({'type': 'meta', 'conversation_id': conv_id, 'citations': [], 'pending_action': None, 'meta': {}})}\n\n"
+            yield f"data: {json.dumps({'type': 'meta', 'conversation_id': conv_id, 'citations': [], 'provenance': refusal['provenance'], 'rag_active': refusal.get('rag_active', rag_active), 'pending_action': None, 'meta': {}})}\n\n"
             yield f"data: {json.dumps({'type': 'delta', 'delta': refusal['reply']})}\n\n"
-            yield f"data: {json.dumps({'type': 'done', 'conversation_id': conv_id, 'reply': refusal['reply'], 'fallback_used': False, 'pending_action': None, 'meta': {}})}\n\n"
+            yield f"data: {json.dumps({'type': 'done', 'conversation_id': conv_id, 'reply': refusal['reply'], 'provenance': refusal['provenance'], 'rag_active': refusal.get('rag_active', rag_active), 'fallback_used': False, 'pending_action': None, 'meta': {}})}\n\n"
             return
 
         assert req_obj is not None and stream_iter is not None
-        yield f"data: {json.dumps({'type': 'meta', 'request_id': req_obj.request_id, 'conversation_id': conv_id, 'citations': citations, 'pending_action': None, 'meta': {}})}\n\n"
+        prov = "evidence_supported" if citations else "ai_suggested"
+        yield f"data: {json.dumps({'type': 'meta', 'request_id': req_obj.request_id, 'conversation_id': conv_id, 'citations': citations, 'provenance': prov, 'rag_active': rag_active, 'pending_action': None, 'meta': {}})}\n\n"
         collected: list[str] = []
         try:
             for chunk in stream_iter:
@@ -1063,16 +1065,21 @@ def stream_assistant(payload: AssistantQuery, request: Request, user: Dict[str, 
                     collected.append(chunk.delta)
                     yield f"data: {json.dumps({'type': 'delta', 'request_id': chunk.request_id, 'delta': chunk.delta})}\n\n"
                 if chunk.done:
+                    raw_reply = "".join(collected).strip()
                     full_reply = assistant_adapter._validate_generated_reply(
-                        "".join(collected).strip(),
+                        raw_reply,
                         payload.language,
                         citations,
                         payload.message,
                     )
-                    prov = "evidence_supported" if citations else "ai_suggested"
+                    if full_reply != raw_reply:
+                        if full_reply.startswith(raw_reply):
+                            yield f"data: {json.dumps({'type': 'delta', 'request_id': chunk.request_id, 'delta': full_reply[len(raw_reply):]})}\n\n"
+                        elif full_reply.endswith(raw_reply):
+                            yield f"data: {json.dumps({'type': 'delta', 'request_id': chunk.request_id, 'delta': '\n\n' + full_reply[:len(full_reply) - len(raw_reply)].strip()})}\n\n"
                     if full_reply:
                         append_message(user["sub"], conv_id, "assistant", full_reply, payload.language, provenance=prov, citations=citations)
-                    yield f"data: {json.dumps({'type': 'done', 'request_id': chunk.request_id, 'conversation_id': conv_id, 'reply': full_reply, 'telemetry': chunk.telemetry, 'citations': citations, 'pending_action': None, 'meta': {}})}\n\n"
+                    yield f"data: {json.dumps({'type': 'done', 'request_id': chunk.request_id, 'conversation_id': conv_id, 'reply': full_reply, 'provenance': prov, 'rag_active': rag_active, 'telemetry': chunk.telemetry, 'citations': citations, 'pending_action': None, 'meta': {}})}\n\n"
         except AIProviderError as exc:
             yield f"data: {json.dumps({'type': 'error', 'request_id': req_obj.request_id, 'code': exc.code, 'message': exc.user_message})}\n\n"
 

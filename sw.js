@@ -1,4 +1,4 @@
-const CACHE_NAME = 'subrosa-pwa-v22';
+const CACHE_NAME = 'subrosa-pwa-v29';
 
 const APP_SHELL_ASSETS = [
   '/',
@@ -10,7 +10,7 @@ const APP_SHELL_ASSETS = [
   '/public/icons/apple-touch-icon.png',
   '/src/styles/tokens.css?v=20',
   '/src/styles/base.css?v=20',
-  '/src/styles/layout.css?v=21',
+  '/src/styles/layout.css?v=23',
   '/src/styles/heart-intro.css?v=22',
   '/src/styles/auth-page.css?v=20',
   '/src/styles/components.css?v=20',
@@ -26,15 +26,15 @@ const APP_SHELL_ASSETS = [
   '/src/utils/i18n.js',
   '/src/utils/format.js',
   '/src/utils/dom.js',
-  '/src/utils/motion.js?v=22',
+  '/src/utils/motion.js?v=24',
   '/src/components/HeartIntroStage.js?v=22',
-  '/src/components/ActiveScheduleVitalsSection.js?v=20',
-  '/src/components/HealthTrendsCard.js?v=20',
+  '/src/components/ActiveScheduleVitalsSection.js?v=25',
+  '/src/components/HealthTrendsCard.js?v=25',
   '/src/components/Sidebar.js?v=22',
-  '/src/components/TopHeader.js?v=21',
+  '/src/components/TopHeader.js?v=23',
   '/src/pages/AboutSubRosaPage.js?v=20',
-  '/src/pages/PatientProfilePage.js?v=22',
-  '/src/main.js?v=22',
+  '/src/pages/PatientProfilePage.js?v=25',
+  '/src/main.js?v=25',
 ];
 
 self.addEventListener('install', (event) => {

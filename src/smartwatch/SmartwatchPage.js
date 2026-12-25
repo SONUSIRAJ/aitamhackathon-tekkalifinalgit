@@ -1375,6 +1375,29 @@ export function bindSmartwatchPage(root) {
           bpmForDemo: 42
         });
         break;
+      case 'test-message': {
+        if (watchController.getState().status !== 'connected') {
+          showToast('Connect your smartwatch first to send a test call alert.');
+          break;
+        }
+        const msgInput = shell.querySelector('#sw-test-msg-input');
+        const text = (msgInput?.value || '').trim() || 'SUB ROSA TEST';
+        watchController
+          .sendCallAlert(text)
+          .then(() => showToast(`Test call signal sent to watch: "${text.toUpperCase().slice(0, 16)}" (use Red/Green button to dismiss).`))
+          .catch((err) => showToast(`Failed to send test call signal: ${err?.message || 'watch control channel unavailable'}`));
+        break;
+      }
+      case 'test-call-alert':
+        if (watchController.getState().status !== 'connected') {
+          showToast('Connect your smartwatch first to send a test call alert.');
+          break;
+        }
+        watchController
+          .sendCallAlert('SUB ROSA TEST')
+          .then(() => showToast('Test call alert sent to watch (Call mode 0x41 / 0x00).'))
+          .catch((err) => showToast(`Failed to send test call alert: ${err?.message || 'watch control channel unavailable'}`));
+        break;
       case 'clear-packet-log':
         watchController.clearPacketLog();
         break;

@@ -205,6 +205,90 @@ def _chunk_label(chunk: Dict[str, Any]) -> str:
     return str(chunk.get("title") or chunk.get("file_name") or chunk.get("source_id") or chunk.get("document_id") or "Document")
 
 
+_RAG_STOPWORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "have", "what", "when",
+    "where", "which", "would", "could", "should", "about", "does", "did", "was",
+    "were", "are", "been", "being", "will", "can", "into", "over", "after", "before",
+    "your", "you", "our", "their", "his", "her", "report", "reports", "record", "records",
+    "result", "results", "level", "levels", "value", "values", "test", "tests", "lab",
+    "labs", "panel", "show", "tell", "give", "find", "check", "please", "normal", "range",
+    "ranges", "latest", "recent", "uploaded", "document", "documents", "file", "pdf",
+    "data", "mean", "means", "explain", "summarize", "summary", "my", "me", "is", "on",
+    "in", "of", "to", "a", "an", "at", "by", "or", "if", "it", "be", "as",
+}
+_MEDICAL_SYNONYM_GROUPS = (
+    {"hb", "hemoglobin", "haemoglobin"},
+    {"anemia", "anaemia"},
+    {"sugar", "glucose", "glycemic", "hba1c", "a1c"},
+    {"cholesterol", "lipid", "lipids", "ldl", "hdl", "triglyceride", "triglycerides"},
+    {"rx", "prescription", "prescribed", "medicine", "medicines", "medication", "medications", "drug", "tablet", "tab"},
+    {"bp", "hypertension", "pressure"},
+    {"iron", "ferritin", "ferrous"},
+    {"asthma", "salbutamol", "inhaler"},
+    {"cbc", "hemogram", "haemogram"},
+)
+_HIGH_CONF_SEMANTIC_SCORE = 0.65
+
+
+def _extract_rag_keywords(text: str) -> set[str]:
+    tokens = re.findall(r"[a-z0-9]+", (text or "").lower())
+    out: set[str] = set()
+    for tok in tokens:
+        if tok in _RAG_STOPWORDS:
+            continue
+        if len(tok) >= 3 or tok in {"hb", "bp", "fe", "t3", "t4", "b1", "b6", "b9", "b12"}:
+            norm = tok.replace("haem", "hem").replace("anaem", "anem")
+            out.add(norm)
+    return out
+
+
+def is_chunk_relevant(chunk: Dict[str, Any], query: str = "", *, min_score: float = 0.45) -> bool:
+    """
+    Filter noisy low/mid-band semantic matches while keeping:
+    - High-confidence semantic matches (score >= 0.65)
+    - Lexical fallback hits above 0.15
+    - Cross-lingual non-ASCII queries (Hindi/Telugu) above min_score
+    - Mid-band semantic matches (min_score < score < 0.65) with keyword/synonym overlap
+    """
+    text = str(chunk.get("text") or "").strip()
+    if not text:
+        return False
+    score = chunk.get("score")
+    if score is None:
+        return True
+    try:
+        num_score = float(score)
+    except (TypeError, ValueError):
+        return True
+
+    if chunk.get("embed_model") == "lexical_fallback":
+        return num_score > min(min_score, 0.15)
+    if num_score <= min_score:
+        return False
+    if not query or not query.strip():
+        return True
+    if num_score >= _HIGH_CONF_SEMANTIC_SCORE:
+        return True
+    if any(ord(ch) > 127 for ch in query):
+        return True
+
+    q_words = _extract_rag_keywords(query)
+    if not q_words:
+        return True
+    doc_text = f"{_chunk_label(chunk)} {text}"
+    d_words = _extract_rag_keywords(doc_text)
+    if q_words & d_words:
+        return True
+    for qw in q_words:
+        if len(qw) >= 5 and any(dw.startswith(qw[:5]) or qw.startswith(dw[:5]) for dw in d_words if len(dw) >= 5):
+            return True
+    for group in _MEDICAL_SYNONYM_GROUPS:
+        norm_grp = {g.replace("haem", "hem").replace("anaem", "anem") for g in group}
+        if (q_words & norm_grp) and (d_words & norm_grp):
+            return True
+    return False
+
+
 def merge_rag_chunks(
     patient_chunks: Optional[List[Dict[str, Any]]],
     knowledge_chunks: Optional[List[Dict[str, Any]]],
@@ -212,6 +296,7 @@ def merge_rag_chunks(
     max_patient: int = 3,
     max_knowledge: int = 3,
     min_score: float = 0.05,
+    query: str = "",
 ) -> List[Dict[str, Any]]:
     """
     Balance, filter, normalize, and deduplicate patient and approved medical chunks
@@ -223,14 +308,8 @@ def merge_rag_chunks(
             text = str(raw.get("text") or "").strip()
             if not text:
                 continue
-            score = raw.get("score")
-            if score is not None and min_score > 0.0:
-                cutoff = min(min_score, 0.15) if raw.get("embed_model") == "lexical_fallback" else min_score
-                try:
-                    if float(score) <= cutoff:
-                        continue
-                except (TypeError, ValueError):
-                    pass
+            if min_score > 0.0 and not is_chunk_relevant(raw, query=query, min_score=min_score):
+                continue
             normalized = dict(raw)
             normalized.setdefault("source_type", source_type)
             normalized.setdefault("file_name", _chunk_label(normalized))
@@ -654,6 +733,7 @@ class MedicalKnowledgeRAG:
             max_patient=limit,
             max_knowledge=limit,
             min_score=0.45,
+            query=query,
         )
 
         citation_parts = []
