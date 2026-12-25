@@ -1,4 +1,4 @@
-# Homepage Design Specification — SUB ROSA
+# Homepage Design Specification — Inochi
 
 **Date:** 2026-12-16  
 **File:** `src/pages/DashboardPage.js`
@@ -13,4 +13,4 @@
 4. **Quick Actions (Exactly 4):** `Upload Medical Report`, `Describe Symptoms`, `Health Assessment`, `View Medical Records`.
 5. **Health Assistant Entry:** `"Have a question about your health records?"` with direct navigation to `#/assistant` and `#/help`.
 6. **Recent Activity:** Latest 3–4 patient-facing events with date, status, and provenance badge (no internal OCR/server logs).
-7. **Minimal Footer (`#app-footer`):** SUB ROSA identity, clinical caution notice, and links to About, Privacy, and Help & Safety.
+7. **Minimal Footer (`#app-footer`):** Inochi identity, clinical caution notice, and links to About, Privacy, and Help & Safety.

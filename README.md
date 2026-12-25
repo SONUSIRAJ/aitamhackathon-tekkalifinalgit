@@ -1,7 +1,7 @@
-# Medical AI Project 2.0 — SUB ROSA Integrated Platform
+# Inochi — Detect to Protect
 
-This is the complete integrated project combining:
-1. **Main Project (`SUB ROSA v1.0`)** — Existing dashboard, master patient profile, medical records, AI health assistant, clinical review, prescription & lab scanners, nutrition AI, SQLite DB, and Qdrant RAG.
+This is the complete integrated Inochi (Detect to Protect) platform combining:
+1. **Main Project (`Inochi v1.0`)** — Existing dashboard, master patient profile, medical records, AI health assistant, clinical review, prescription & lab scanners, nutrition AI, SQLite DB, and Qdrant RAG.
 2. **Updated Touchless HR (`Pulse Studio v2`)** — Integrated into `#/rppg-scanner` ("Pulse Scan") with MediaPipe WASM 1.4.0, ORT WebGPU WASM, `face_landmarker.task`, editable React/Vite `studio/` source, `cameraSelect.js`, `signalProcessor.js`, updated DSP/HRV/FFT/ROI modules, and `GET/POST /api/rppg/measurements`.
 
 ## Quick Start

@@ -32,11 +32,25 @@ async def lifespan(_app: FastAPI):
         sync_rag_with_sqlite()
     except Exception as exc:
         _logger.warning("RAG startup sync skipped: %s", exc)
+    if getattr(settings, "ollama_warmup_on_startup", True) and settings.app_env.lower() not in {"test", "testing"}:
+        import threading
+
+        def _bg_warmup() -> None:
+            try:
+                from app.ai.provider_manager import ai_manager
+                from app.ai.providers.ollama_provider import OllamaProvider
+
+                include_chat = isinstance(ai_manager._primary, OllamaProvider)
+                ai_manager._ollama.warmup(include_chat=include_chat, include_embed=not settings.chat_only_mode)
+            except Exception as exc:
+                _logger.debug("Ollama startup warmup skipped: %s", exc)
+
+        threading.Thread(target=_bg_warmup, name="ollama-warmup", daemon=True).start()
     yield
 
 
 app = FastAPI(
-    title="SUB ROSA Healthcare Innovation API",
+    title="Inochi — Detect to Protect API",
     version="0.4.0",
     description="Unified Master Patient Profile, Clinical Review, rPPG, Qdrant RAG, and Local Ollama AI backend.",
     lifespan=lifespan,
@@ -56,7 +70,12 @@ app.add_middleware(
 @app.middleware("http")
 async def disable_dev_static_cache(request: Request, call_next):
     response = await call_next(request)
-    if settings.app_env != "production" and not request.url.path.startswith("/api/"):
+    path = request.url.path.lower()
+    if path.endswith((".wasm", ".task")):
+        # Large immutable MediaPipe/ONNX binaries should be cached by the browser
+        # so slow tunnels/reloads do not re-download ~18 MB on every page load.
+        response.headers["Cache-Control"] = "public, max-age=604800, immutable"
+    elif settings.app_env != "production" and not path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store, max-age=0"
     return response
 

@@ -58,7 +58,7 @@ async def create_grok_voice_session(
     memory_block = "\n".join(f"- [{m['category']}] {m['memory']}" for m in memories[:20]) or "None saved yet."
 
     system_instructions = (
-        "You are the SUB ROSA Multilingual Healthcare Support Assistant.\n"
+        "You are the Inochi Multilingual Healthcare Support Assistant.\n"
         "LANGUAGE: Automatically detect English, Hindi, Telugu, or mixed-language speech and reply naturally in the user's language.\n"
         "SAFETY: Never diagnose diseases or prescribe medication. Always distinguish patient-provided facts, extracted document text, and clinician-confirmed findings.\n"
         f"AUTHORIZED USER MEMORIES:\n{memory_block}"
@@ -116,13 +116,21 @@ def search_patient_rag(
     enforce_rate_limit(request, limit=60, window_seconds=60)
     patient_id = resolve_patient_id_for_user(user, payload.patient_id, DEFAULT_PATIENT_ID)
     check_patient_access(user, patient_id, mode="read")
-    patient_chunks = rag_service.search_patient_knowledge(patient_id, payload.query, limit=payload.limit)
+    q_vec = None
+    if payload.query and payload.query.strip():
+        try:
+            from app.services.rag import embed_text
+
+            q_vec = embed_text(payload.query)
+        except Exception:
+            q_vec = None
+    patient_chunks = rag_service.search_patient_knowledge(patient_id, payload.query, limit=payload.limit, query_vector=q_vec)
     for c in patient_chunks:
         c.setdefault("source_type", "patient_document")
 
     knowledge_chunks = []
     if getattr(payload, "include_knowledge", True):
-        raw_k = medical_knowledge_rag.search(payload.query, limit=payload.limit, approved_only=True)
+        raw_k = medical_knowledge_rag.search(payload.query, limit=payload.limit, approved_only=True, query_vector=q_vec)
         for kc in raw_k:
             knowledge_chunks.append(
                 {
@@ -137,7 +145,8 @@ def search_patient_rag(
         knowledge_chunks,
         max_patient=payload.limit,
         max_knowledge=payload.limit,
-        min_score=0.0,
+        min_score=0.45,
+        query=payload.query,
     )
     log_audit(user["sub"], user["role"], "rag_search", "qdrant_knowledge", patient_id, patient_id, "allowed")
     return {

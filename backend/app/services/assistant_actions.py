@@ -1,4 +1,4 @@
-"""Controlled Backend Action Registry, Multi-Turn Planner & Approval Engine for SUB ROSA."""
+"""Controlled Backend Action Registry, Multi-Turn Planner & Approval Engine for Inochi."""
 
 from __future__ import annotations
 

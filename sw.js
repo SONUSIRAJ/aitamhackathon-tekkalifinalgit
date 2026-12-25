@@ -1,4 +1,4 @@
-const CACHE_NAME = 'subrosa-pwa-v29';
+const CACHE_NAME = 'subrosa-pwa-v50';
 
 const APP_SHELL_ASSETS = [
   '/',
@@ -8,18 +8,18 @@ const APP_SHELL_ASSETS = [
   '/public/icons/icon-192.png',
   '/public/icons/icon-512.png',
   '/public/icons/apple-touch-icon.png',
-  '/src/styles/tokens.css?v=20',
+  '/src/styles/tokens.css?v=21',
   '/src/styles/base.css?v=20',
-  '/src/styles/layout.css?v=23',
-  '/src/styles/heart-intro.css?v=22',
-  '/src/styles/auth-page.css?v=20',
-  '/src/styles/components.css?v=20',
-  '/src/styles/profile-page.css?v=20',
+  '/src/styles/layout.css?v=26',
+  '/src/styles/heart-intro.css?v=24',
+  '/src/styles/auth-page.css?v=21',
+  '/src/styles/components.css?v=21',
+  '/src/styles/profile-page.css?v=27',
   '/src/styles/records-page.css?v=20',
   '/src/styles/settings-page.css?v=20',
   '/src/styles/about-page.css?v=20',
-  '/src/styles/assistant-page.css?v=20',
-  '/src/styles/overview-page.css?v=20',
+  '/src/styles/assistant-page.css?v=22',
+  '/src/styles/overview-page.css?v=21',
   '/src/styles/calorie-calculator.css?v=20',
   '/src/styles/follow-up-page.css?v=20',
   '/src/smartwatch/smartwatch.css?v=20',
@@ -27,14 +27,15 @@ const APP_SHELL_ASSETS = [
   '/src/utils/format.js',
   '/src/utils/dom.js',
   '/src/utils/motion.js?v=24',
-  '/src/components/HeartIntroStage.js?v=22',
+  '/src/components/HeartIntroStage.js?v=23',
   '/src/components/ActiveScheduleVitalsSection.js?v=25',
-  '/src/components/HealthTrendsCard.js?v=25',
-  '/src/components/Sidebar.js?v=22',
-  '/src/components/TopHeader.js?v=23',
-  '/src/pages/AboutSubRosaPage.js?v=20',
-  '/src/pages/PatientProfilePage.js?v=25',
-  '/src/main.js?v=25',
+  '/src/components/HealthTrendsCard.js?v=27',
+  '/src/components/Sidebar.js?v=23',
+  '/src/components/TopHeader.js?v=27',
+  '/src/pages/AboutSubRosaPage.js?v=21',
+  '/src/pages/PatientProfilePage.js?v=28',
+  '/src/pages/MedicalDocumentsPage.js?v=30',
+  '/src/main.js?v=44',
 ];
 
 self.addEventListener('install', (event) => {
@@ -60,8 +61,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache authenticated patient/clinical API responses
+  // Never cache authenticated patient/clinical API responses or huge binary ML/WASM assets
   if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.endsWith('.wasm') || url.pathname.endsWith('.task')) return;
 
   event.respondWith(
     fetch(request)

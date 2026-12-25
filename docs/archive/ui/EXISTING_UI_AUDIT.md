@@ -7,7 +7,7 @@
 1. **Navigation Clutter (`Sidebar.js`):**
    - `NAV_GROUPS` exposed 17 items with overlapping labels (`Medical Documents` vs `Medical Reports` vs `Lab Reports`, `Prescription Scanner` vs `Prescription Summary`) and technical names (`Early Risk Review`, `Touchless HR (Pulse Studio)`, `AI Assistant`).
 2. **Technical & Prototype Jargon Exposed to Patients:**
-   - `DashboardPage.js`: `"SUB ROSA Health Hub • Demo Workspace"`, `"Isolated Innovation 02"`, `"rPPG Estimate"`.
+   - `DashboardPage.js`: `"Inochi Health Hub • Demo Workspace"`, `"Isolated Innovation 02"`, `"rPPG Estimate"`.
    - `EarlyRiskReviewPage.js`: `"Innovation 01 — Early Risk Review Workflow (SET 03)"`, `"RAG Boundary: Not Configured (Demo Placeholders)"`, `"Step 5–8: RAG PLACEHOLDER"`, `"RAG Scheduled Phase 3"`.
    - `AiAssistantPage.js`: `"Medical AI Chat & Voice Assistant"` with `"Local Ollama"` / technical jargon in subtitle.
    - `SymptomsHistoryPage.js`: `"Symptoms & Medical History Intake"` + `"Adaptive Symptom Interview (EN / HI / TE)"`.

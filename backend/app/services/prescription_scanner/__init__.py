@@ -1,5 +1,5 @@
 """
-Prescription Scanner & Medicine Intelligence — SUB ROSA ADITYA Module.
+Prescription Scanner & Medicine Intelligence — Inochi ADITYA Module.
 
 Sub-packages
 ------------

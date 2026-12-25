@@ -21,6 +21,6 @@ if [ -z "$UVICORN" ]; then
   exit 1
 fi
 
-echo "Starting Medical AI 2.0 (SUB ROSA) at http://127.0.0.1:8000"
+echo "Starting Medical AI 2.0 (Inochi) at http://127.0.0.1:8000"
 cd "$PROJECT_ROOT/backend"
 exec "$UVICORN" app.main:app --host 127.0.0.1 --port 8000 --reload

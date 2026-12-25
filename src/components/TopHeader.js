@@ -2,7 +2,7 @@ import { escapeHtml, icon } from '../utils/dom.js';
 import { getUiCopy } from '../utils/i18n.js';
 import { getInitials } from '../utils/format.js';
 import { openModal, closeModal } from './Modal.js';
-import { getWatchStatusSnapshot, subscribeWatchStatus } from '../smartwatch/SmartwatchPage.js';
+import { getWatchStatusSnapshot, subscribeWatchStatus } from '../smartwatch/SmartwatchPage.js?v=23';
 
 let watchStatusBound = false;
 let globalMenuListenersBound = false;
@@ -305,7 +305,7 @@ export function renderTopHeader(state, meta, onOpenMobileMenu, store = null) {
         { title: 'Pulse Scan', route: 'rppg-scanner', meta: 'Page • Health Tools' },
         { title: t.navNutrition, route: 'calorie-calculator', meta: `Page • ${t.sectionHealthTools}`, keywords: ['nutrition', 'food', 'calories', 'diet', 'meal plan', 'diary'] },
         { title: 'Settings', route: 'settings', meta: 'Page • Account' },
-        { title: 'About SUB ROSA', route: 'about', meta: 'Page • Account', keywords: ['about', 'overview', 'welcome', 'features', 'how to use', 'guide'] },
+        { title: 'About Inochi', route: 'about', meta: 'Page • Account', keywords: ['about', 'overview', 'welcome', 'features', 'how to use', 'guide'] },
         { title: 'Help & Safety', route: 'help', meta: 'Page • Account' }
       ];
       routeCatalog.forEach((p) => {

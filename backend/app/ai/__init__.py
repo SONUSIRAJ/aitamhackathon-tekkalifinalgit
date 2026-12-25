@@ -1,5 +1,5 @@
 """
-Centralized AI Provider & Intelligence Package for ADITYA / SUB ROSA.
+Centralized AI Provider & Intelligence Package for ADITYA / Inochi.
 
 All model requests flow through `ai_manager` in `provider_manager.py`.
 """

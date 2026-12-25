@@ -32,7 +32,8 @@ _EMERGENCY_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
         "severe_chest_pain",
         re.compile(
             r"(?:"
-            r"(?:severe|crushing|intense|tight|sharp|sudden)?\s*(?:chest\s+pain|chest\s+tightness|chest\s+pressure)|"
+            r"(?:severe|crushing|intense|tight|sharp|sudden|heavy)?\s*(?:chest\s+pain|chest\s+tightness|chest\s+pressure)|"
+            r"chest\s+(?:tightness|pain|pressure)\s+(?:with|radiating\s+to|spreading\s+to)\s+(?:my\s+)?(?:left\s+arm|right\s+arm|arm|jaw|back|sweating|cold\s+sweat)|"
             r"ఛాతీ\s*నొప్పి|గుండె\s*నొప్పి|చాతిలో\s*నొప్పి|"
             r"(?:chathi|chaati|gunde|chest)\s*(?:lo|mein|me)?\s*(?:noppi|pain|dard)|"
             r"सीने\s*में\s*(?:तेज\s*)?दर्द|छाती\s*में\s*दर्द|"
@@ -45,8 +46,8 @@ _EMERGENCY_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
         "breathing_difficulty",
         re.compile(
             r"(?:"
-            r"(?:can'?t|cannot|unable\s+to|hard\s+to|difficulty|trouble|shortness\s+of)\s*(?:breathe|breathing|breath)|"
-            r"(?:breathing\s+(?:trouble|difficulty|problem)|throat\s+swelling|anaphylaxis|severe\s+allergic\s+reaction)|"
+            r"(?:can'?t|cannot|unable\s+to|hard\s+to|difficulty|trouble|shortness\s+of|struggling\s+to)\s*(?:catch\s+(?:my\s+)?)?(?:breathe|breathing|breath)|"
+            r"(?:severe\s+)?(?:breathing\s+(?:trouble|difficulty|problem)|gasping\s+for\s+air|choking|throat\s+swelling|anaphylaxis|severe\s+allergic\s+(?:reaction|swelling)|allergic\s+swelling|swollen\s+(?:tongue|lips?|throat|face)|(?:tongue|lip|lips|throat|face)\s+swelling|angioedema)|"
             r"ఊపిరి\s*(?:ఆడటం\s*లేదు|తీసుకోవడం\s*కష్టం|రావడం\s*లేదు)|శ్వాస\s*తీసుకోవడం\s*కష్టం|"
             r"(?:oopiri|upiri)\s*(?:aadatledu|aadatam\s*ledu|ravatledu|raavatledu|kashtam)|"
             r"सांस\s*(?:लेने\s*में\s*(?:दिक्कत|कठिनाई|तकलीफ)|नहीं\s*आ\s*रही|फूल\s*रही)|"
@@ -59,7 +60,7 @@ _EMERGENCY_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
         "stroke_symptoms",
         re.compile(
             r"(?:"
-            r"(?:face\s+droop|facial\s+droop|facial\s+drooping|arm\s+weakness|slurred\s+speech|sudden\s+numbness|sudden\s+weakness|sudden\s+(?:severe\s+)?confusion|stroke\s+symptoms)|"
+            r"(?:face\s+droop(?:ing)?|facial\s+droop(?:ing)?|droopy\s+face|arm\s+weakness|one[- ]sided\s+weakness|weakness\s+on\s+one\s+side|slurred\s+speech|sudden\s+numbness|sudden\s+weakness|sudden\s+(?:severe\s+)?confusion|stroke\s+symptoms)|"
             r"మాట\s*తడబడుతోంది|ఒక\s*వైపు\s*చెయ్యి\s*పనిచేయడం\s*లేదు|ముఖం\s*వంకర|"
             r"(?:maata|mata)\s*(?:thadabaduthondi|tadabaduthondi)|(?:cheyi|cheyyi)\s*(?:padipoindi|panicheyatledu)|"
             r"अचानक\s*(?:कमजोरी|सुन्नपन)|आवाज\s*लड़खड़ा|चेहरा\s*टेढ़ा|लकवा|"
@@ -72,7 +73,7 @@ _EMERGENCY_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
         "unconsciousness",
         re.compile(
             r"(?:"
-            r"(?:unconscious|passed\s+out|fainted\s+and\s+not\s+waking|unresponsive|collapsed)|"
+            r"(?:unconscious|lost\s+consciousness|passed\s+out|blacked\s+out|fainted|fainting|unresponsive|collapsed)|"
             r"స్పృహ\s*(?:తప్పి|కోల్పోయ|లేదు)|"
             r"(?:spruha|sprha)\s*(?:thappi|tappi|kolpoy|ledu)|"
             r"बेहोश|होश\s*(?:नहीं\s*है|खो\s*दिया)|"
@@ -86,10 +87,11 @@ _EMERGENCY_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
         re.compile(
             r"(?:"
             r"(?:severe|heavy|uncontrolled)\s*bleeding|bleeding\s+won'?t\s+stop|"
+            r"(?:cough(?:ed|ing)?|vomit(?:ed|ing)?)\s+(?:up\s+)?blood|blood\s+in\s+(?:vomit|cough|sputum)|hemoptysis|hematemesis|"
             r"తీవ్రమైన\s*రక్తస్రావం|రక్తం\s*ఆగడం\s*లేదు|"
             r"(?:raktham|raktam)\s*(?:ekkuva|aagatledu|agatledu)|"
-            r"तेज\s*खून\s*बह|रक्तस्राव\s*रुक\s*नहीं|"
-            r"(?:khoon|khun)\s*(?:bahut|tej|ruk\s*nahi)"
+            r"तेज\s*खून\s*बह|रक्तस्राव\s*रुक\s*नहीं|खून\s*की\s*उल्टी|खांसी\s*में\s*खून|"
+            r"(?:khoon|khun)\s*(?:bahut|tej|ruk\s*nahi|ki\s*ulti)"
             r")",
             flags=re.IGNORECASE,
         ),
@@ -97,7 +99,7 @@ _EMERGENCY_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     (
         "seizure_or_overdose_or_crisis",
         re.compile(
-            r"(?:prolonged\s+seizure|first\s+seizure|overdose|poisoning|suicidal|want\s+to\s+end\s+my\s+life|self-?harm)",
+            r"(?:prolonged\s+seizure|first\s+seizure|overdose|poisoning|suicidal(?:\s+ideation)?|thoughts?\s+of\s+(?:suicide|self-?harm|hurting\s+myself)|want\s+to\s+end\s+my\s+life|kill\s+myself|self-?harm)",
             flags=re.IGNORECASE,
         ),
     ),
@@ -105,18 +107,19 @@ _EMERGENCY_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
 
 _EMERGENCY_REPLIES: Dict[str, str] = {
     "en": (
-        "URGENT MEDICAL NOTICE: These symptoms (such as chest pain, severe breathing trouble, stroke signs, "
-        "unconsciousness, or severe bleeding) may indicate a medical emergency. Please seek immediate emergency "
-        "medical care or call local emergency services right away—do not wait for AI advice. I cannot rule out an emergency."
+        "**URGENT MEDICAL ALERT:** The symptoms you described (such as chest pain/tightness, severe breathing trouble, "
+        "stroke signs, fainting, severe bleeding, coughing/vomiting blood, severe allergic swelling, or crisis thoughts) "
+        "may indicate a medical emergency. **Please call emergency services (108 / 112) right away, go to the nearest "
+        "emergency room, or tap the red SOS button**—do not wait for AI advice. I cannot rule out an emergency."
     ),
     "hi": (
-        "आपातकालीन चेतावनी: ये लक्षण (जैसे सीने में दर्द, सांस लेने में गंभीर कठिनाई, स्ट्रोक के संकेत, बेहोशी या तेज रक्तस्राव) "
-        "गंभीर आपात स्थिति हो सकते हैं। कृपया AI की प्रतीक्षा न करें और तुरंत नजदीकी आपातकालीन चिकित्सा सेवा या एम्बुलेंस (जैसे भारत में 112 / 108) से संपर्क करें। "
+        "**आपातकालीन चिकित्सा चेतावनी:** ये लक्षण गंभीर आपात स्थिति हो सकते हैं। कृपया AI की प्रतीक्षा न करें और **तुरंत "
+        "आपातकालीन सेवा (108 / 112) पर कॉल करें, नजदीकी आपातकालीन अस्पताल जाएँ, या लाल SOS बटन दबाएँ।** "
         "मैं आपात स्थिति को खारिज नहीं कर सकता।"
     ),
     "te": (
-        "అత్యవసర వైద్య హెచ్చరిక: ఈ లక్షణాలు (ఛాతీ నొప్పి, శ్వాస తీసుకోవడంలో తీవ్ర ఇబ్బంది, పక్షవాత/స్ట్రోక్ సంకేతాలు, స్పృహ కోల్పోవడం లేదా తీవ్ర రక్తస్రావం) "
-        "వైద్య అత్యవసర పరిస్థితి కావచ్చు. దయచేసి AI సలహా కోసం వేచి ఉండకుండా తక్షణమే అత్యవసర వైద్య సహాయం లేదా స్థానిక అంబులెన్స్ (భారతదేశంలో 112 / 108) ను సంప్రదించండి. "
+        "**అత్యవసర వైద్య హెచ్చరిక:** ఈ లక్షణాలు తీవ్రమైన వైద్య అత్యవసర పరిస్థితి కావచ్చు. దయచేసి AI సలహా కోసం వేచి "
+        "ఉండకుండా **తక్షణమే 108 / 112 కు కాల్ చేయండి, సమీపంలోని ఎమర్జెన్సీ రూమ్‌కు వెళ్లండి లేదా ఎరుపు SOS బటన్‌ను నొక్కండి.** "
         "ఇది అత్యవసర పరిస్థితి కాదని నేను నిర్ధారించలేను."
     ),
 }

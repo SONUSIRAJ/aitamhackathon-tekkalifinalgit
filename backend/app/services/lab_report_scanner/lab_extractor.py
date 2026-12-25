@@ -42,9 +42,9 @@ _PARAM_ALIASES: dict[str, list[str]] = {
     # CBC
     "Hemoglobin":          [r"h[ae]moglobin", r"\bh\.?b\.?\b", r"\bhgb\b"],
     "RBC Count":           [r"\brbc\s*count\b", r"\brbc\b", r"red\s+blood\s+cell\s+count"],
-    "WBC Count":           [r"\bwbc\s*count\b", r"\bwbc\b", r"white\s+blood\s+cell\s+count",
+    "WBC Count":           [r"\bwbc\s*count(?![a-z])", r"\bwbc\b", r"white\s+blood\s+cell\s+count",
                             r"total\s+leucocyte\s+count", r"\btlc\b"],
-    "Platelet Count":      [r"\bplatelet\s*count\b", r"\bplatelets?\b", r"\bplt\b",
+    "Platelet Count":      [r"\bplatelet\s*count(?![a-z])", r"\bplatelets?\b", r"\bplt\b",
                             r"thrombocyte\s*count"],
     "Hematocrit":          [r"\bhematocrit\b", r"\bhaematocrit\b", r"\bpacked\s+cell\s+volume\b",
                             r"\bpcv\b", r"\bhct\b"],
@@ -135,7 +135,7 @@ _VALUE_PATTERN = re.compile(
     r"""
     (?P<comparator>[<>]=?)?               # optional comparator
     \s*
-    (?P<value>-?\d{1,6}(?:[.,]\d{1,4})?) # integer or decimal (comma or dot)
+    (?P<value>-?\d{1,7}(?:[.,]\d{1,4})?) # integer or decimal (comma or dot)
     """,
     re.VERBOSE,
 )
@@ -235,7 +235,7 @@ _UNIT_PATTERNS = [
     # Concentration
     r"g\s*/\s*d[Ll]", r"mg\s*/\s*d[Ll]", r"µg\s*/\s*d[Ll]", r"ug\s*/\s*d[Ll]",
     r"ng\s*/\s*m[Ll]", r"pg\s*/\s*m[Ll]", r"nmol\s*/\s*[Ll]", r"µmol\s*/\s*[Ll]",
-    r"pmol\s*/\s*[Ll]", r"mmol\s*/\s*[Ll]", r"mEq\s*/\s*[Ll]", r"mIU\s*/\s*m[Ll]",
+    r"pmol\s*/\s*[Ll]", r"mmol\s*/\s*[Ll]", r"mEq\s*/\s*[Ll]", r"m[IiLl]U\s*/\s*m[Ll]", r"m[IiLl]U\s*/\s*[Ll]",
     r"IU\s*/\s*[Ll]", r"U\s*/\s*[Ll]", r"µIU\s*/\s*m[Ll]", r"uIU\s*/\s*m[Ll]",
     # Cell counts
     r"×?\s*10[³3]\s*/\s*[µu][Ll]", r"×?\s*10[⁶6]\s*/\s*[µu][Ll]",
@@ -244,11 +244,11 @@ _UNIT_PATTERNS = [
     # Percentage / ratio
     r"%", r"ratio",
     # Other
-    r"fl\b", r"pg\b", r"g\s*/\s*L\b",
+    r"fl", r"pg", r"g\s*/\s*L",
     r"m[Ll]\s*/\s*min\s*/\s*1\.73\s*m[²2]",
 ]
 _UNIT_REGEX = re.compile(
-    r"\b(" + "|".join(_UNIT_PATTERNS) + r")\b",
+    r"(?<![A-Za-z])(" + "|".join(_UNIT_PATTERNS) + r")(?![A-Za-z])",
     re.IGNORECASE,
 )
 
@@ -289,9 +289,10 @@ class LabExtractor:
         results: list[ExtractedLabResult] = []
         collection_date = self._find_collection_date(lines)
         lab_name = self._find_lab_name(lines)
+        logical_rows = self._group_lines_by_row(lines)
 
-        for line in lines:
-            text = line.text.strip()
+        for row_text, row_line_id, row_conf in logical_rows:
+            text = self._normalize_row_spacing(row_text.strip())
             if not text or _SKIP_LINE_PATTERN.match(text):
                 continue
             if _DATE_PATTERN.fullmatch(text.strip()):
@@ -307,12 +308,12 @@ class LabExtractor:
             if value_str is None:
                 continue  # no numeric value → not a result line
 
-            unit = self._extract_unit(text, value_str)
-            ref_low, ref_high, ref_text = self._extract_reference_range(text, value_str)
+            unit = self._extract_unit(text, value_str, after_pos=match_end)
+            ref_low, ref_high, ref_text = self._extract_reference_range(text, value_str, after_pos=match_end)
 
             result = ExtractedLabResult(
                 canonical_name=canonical_name,
-                original_text=text,
+                original_text=row_text.strip(),
                 original_value=value_str,
                 comparator=comparator,
                 numeric_value=numeric_val,
@@ -320,23 +321,87 @@ class LabExtractor:
                 reference_low=ref_low,
                 reference_high=ref_high,
                 reference_text=ref_text,
-                source_line_id=line.line_id,
-                ocr_confidence=line.confidence,
+                source_line_id=row_line_id,
+                ocr_confidence=row_conf,
                 page_number=page_number,
                 collection_date=collection_date,
                 lab_name=lab_name,
-                low_confidence=(line.confidence < _LOW_CONF_THRESHOLD),
+                low_confidence=(row_conf < _LOW_CONF_THRESHOLD),
             )
             results.append(result)
             logger.debug(
                 "extracted param=%s value=%s%s unit=%s line=%d conf=%.2f",
                 canonical_name, comparator or "", value_str,
-                unit, line.line_id, line.confidence,
+                unit, row_line_id, row_conf,
             )
 
         return results
 
     # ── private helpers ──────────────────────────────────────────────────────
+
+    def _bbox_bounds(self, bbox: object) -> Optional[tuple[float, float, float, float]]:
+        """Extract (min_x, min_y, max_x, max_y) from 4-point or flat OCR bbox."""
+        if not bbox or not isinstance(bbox, (list, tuple)):
+            return None
+        try:
+            if isinstance(bbox[0], (list, tuple)):
+                xs = [float(p[0]) for p in bbox if len(p) >= 2]
+                ys = [float(p[1]) for p in bbox if len(p) >= 2]
+                if xs and ys:
+                    return min(xs), min(ys), max(xs), max(ys)
+            elif len(bbox) >= 4:
+                vals = [float(v) for v in bbox[:4]]
+                return min(vals[0], vals[2]), min(vals[1], vals[3]), max(vals[0], vals[2]), max(vals[1], vals[3])
+        except (TypeError, ValueError, IndexError):
+            return None
+        return None
+
+    def _group_lines_by_row(self, lines: list) -> list[tuple[str, int, float]]:
+        """Group horizontally aligned OCR cells (e.g. lab table columns) into logical rows."""
+        with_box = []
+        without_box = []
+        for l in lines:
+            bounds = self._bbox_bounds(getattr(l, "bbox", None))
+            if bounds is None:
+                without_box.append((l.text, l.line_id, float(l.confidence)))
+            else:
+                x0, y0, x1, y1 = bounds
+                with_box.append((l, x0, (y0 + y1) / 2.0, max(y1 - y0, 1.0)))
+
+        if not with_box:
+            return without_box
+
+        with_box.sort(key=lambda item: (item[2], item[1]))
+        rows: list[list[tuple]] = []
+        for item in with_box:
+            _, _, cy, h = item
+            placed = False
+            for row in rows:
+                row_cy = sum(r[2] for r in row) / len(row)
+                row_h = max(r[3] for r in row)
+                tol = max(12.0, 0.6 * min(h, row_h))
+                if abs(cy - row_cy) <= tol:
+                    row.append(item)
+                    placed = True
+                    break
+            if not placed:
+                rows.append([item])
+
+        merged: list[tuple[str, int, float]] = []
+        for row in rows:
+            row.sort(key=lambda item: item[1])
+            text = " ".join(r[0].text.strip() for r in row if r[0].text.strip())
+            line_id = row[0][0].line_id
+            conf = sum(float(r[0].confidence) for r in row) / len(row)
+            merged.append((text, line_id, conf))
+        merged.extend(without_box)
+        return merged
+
+    def _normalize_row_spacing(self, text: str) -> str:
+        """Separate fused OCR tokens like 'PlateletCount240000' or 'mlU/L0.4 -4.0' without splitting HbA1c/B12."""
+        text = re.sub(r"([A-Za-z]{4,}|/d[Ll]|/u[Ll]|/m[Ll]|/[Ll])(?=\d)", r"\1 ", text)
+        text = re.sub(r"(\d)(?=[A-Za-z]{2,})", r"\1 ", text)
+        return text
 
     def _match_param(self, text: str) -> Optional[tuple[str, int]]:
         """Return (canonical_name, match_end_index) if any alias matches the line, else None."""
@@ -370,24 +435,25 @@ class LabExtractor:
         except ValueError:
             numeric = None
 
-        # Sanity: reject implausibly large values that are probably IDs (>99999)
-        if numeric is not None and abs(numeric) > 99_999:
+        # Sanity: reject implausibly large values that are probably IDs (>9,999,999)
+        if numeric is not None and abs(numeric) > 9_999_999:
             return None, None, None
 
         return raw_val, comparator, numeric
 
-    def _extract_unit(self, text: str, value_str: str) -> Optional[str]:
+    def _extract_unit(self, text: str, value_str: str, after_pos: int = 0) -> Optional[str]:
         """Find the first recognizable unit string after the value in the line."""
-        # Look for unit after the value position
-        value_pos = text.find(value_str)
-        search_region = text[value_pos:] if value_pos >= 0 else text
+        tail = text[after_pos:]
+        value_pos = tail.find(value_str)
+        search_region = tail[value_pos + len(value_str):] if value_pos >= 0 else tail
         m = _UNIT_REGEX.search(search_region)
         if m:
-            return m.group(0).strip()
+            unit = m.group(0).strip()
+            return re.sub(r"^m[lI]U", "mIU", unit)
         return None
 
     def _extract_reference_range(
-        self, text: str, value_str: str
+        self, text: str, value_str: str, after_pos: int = 0
     ) -> tuple[Optional[float], Optional[float], Optional[str]]:
         """
         Parse a reference range that appears in the same line as the value.
@@ -428,6 +494,20 @@ class LabExtractor:
                     )
                 except ValueError:
                     pass
+
+        # Fallback: trailing table-column reference range after the extracted result value
+        tail = text[after_pos:]
+        val_pos = tail.find(value_str)
+        after_val = tail[val_pos + len(value_str):] if val_pos >= 0 else tail
+        rm = _RANGE_PATTERN.search(after_val)
+        if rm:
+            try:
+                low_v = float(rm.group("low").replace(",", "."))
+                high_v = float(rm.group("high").replace(",", "."))
+                if high_v > low_v:
+                    return low_v, high_v, rm.group(0).strip("()[] ")
+            except ValueError:
+                pass
 
         return None, None, None
 

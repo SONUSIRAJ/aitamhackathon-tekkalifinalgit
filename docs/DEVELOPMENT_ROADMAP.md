@@ -1,4 +1,4 @@
-# SUB ROSA — Development Roadmap
+# Inochi — Development Roadmap
 
 > Prioritized sequence separating small, independent tasks (Phases 1–2) from complex backend, AI/RAG, and external integrations (Phases 3–4). Implementation starts only after SET 01 approval.
 

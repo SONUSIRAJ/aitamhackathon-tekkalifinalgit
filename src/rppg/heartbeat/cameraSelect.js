@@ -13,7 +13,30 @@ const INFRARED_CAMERA_RE = /\b(ir|infrared|depth|hello)\b/i;
 const FRONT_RGB_CAMERA_RE =
   /\b(integrated|webcam|user|front|facetime|hd|truevision|chicony|realtek|sunplus|bison|acer|lenovo|dell|hp|usb)\b/i;
 
-const REAR_CAMERA_RE = /\b(rear|back|environment)\b/i;
+const REAR_CAMERA_RE = /\b(rear|back|environment|world)\b/i;
+
+const FRONT_LABEL_RE = /\b(front|user|facetime|selfie)\b/i;
+
+/**
+ * Returns true if the camera label indicates a rear/back-facing camera.
+ */
+export function isRearCameraLabel(label) {
+  return REAR_CAMERA_RE.test(String(label || ''));
+}
+
+/**
+ * Determines whether a live video track should be horizontally mirrored (selfie view).
+ * Trusts actual track settings (`facingMode`) first, then the device label, then fallbackFacing.
+ * Rear/back/environment cameras are never mirrored.
+ */
+export function shouldMirrorCameraTrack(track, fallbackFacing = 'user') {
+  const settingsFacing = String(track?.getSettings?.()?.facingMode || '').toLowerCase();
+  if (settingsFacing === 'environment') return false;
+  if (settingsFacing === 'user') return true;
+  if (isRearCameraLabel(track?.label)) return false;
+  if (FRONT_LABEL_RE.test(String(track?.label || ''))) return true;
+  return fallbackFacing !== 'environment';
+}
 
 /**
  * Returns true if the camera label belongs to a virtual/phone-bridge camera.
@@ -45,7 +68,7 @@ export function pickPreferredPhysicalCamera(devices, preferredFacing = 'user') {
   const pool = rgbCameras.length > 0 ? rgbCameras : nonVirtual;
 
   if (preferredFacing === 'environment') {
-    return pool.find((d) => REAR_CAMERA_RE.test(d.label)) || pool[0];
+    return pool.find((d) => REAR_CAMERA_RE.test(d.label)) || null;
   }
 
   const frontNonRear = pool.filter((d) => !REAR_CAMERA_RE.test(d.label));

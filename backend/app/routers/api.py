@@ -1,5 +1,6 @@
 from datetime import date
 import json
+import logging
 import re
 import secrets
 from pathlib import Path
@@ -35,11 +36,18 @@ from app.services.assistant_actions import (
     plan_turn_from_message,
 )
 from app.services.feature_status import CLINICAL_LIMITATIONS, FEATURE_STATUS_INVENTORY, PROJECT_IDENTITY, PROVENANCE_TAGS
-from app.services.document_processor import process_document_bytes, validate_upload
+from app.services.document_processor import (
+    classify_document_category,
+    classify_image_with_local_vision,
+    process_document_bytes,
+    validate_upload,
+)
 from app.services.memory import append_message, create_conversation, get_conversation_messages, list_memories
 from app.services.pdf_report import generate_patient_summary_pdf
 from app.services.rag import (
     build_patient_document_index_text,
+    build_symptom_rag_query,
+    classify_query_intent,
     extract_document_text,
     get_rag_status,
     medical_knowledge_rag,
@@ -68,6 +76,7 @@ from app.services.security import (
 )
 
 router = APIRouter(prefix="/api", tags=["sub-rosa"])
+logger = logging.getLogger(__name__)
 automation_stub = StubAutomationDispatcher()
 DEFAULT_PATIENT_ID = "PT-SR-0042"
 
@@ -101,6 +110,7 @@ def _load_workspace_payload(patient_id: str, role: str) -> dict:
                     "id": r["id"],
                     "name": r["file_name"],
                     "category": r["category"],
+                    "mimeType": r["mime_type"] or "",
                     "sizeBytes": r["size_bytes"],
                     "uploadedAt": r["uploaded_at"],
                     "status": r["processing_status"],
@@ -183,7 +193,9 @@ def _load_workspace_payload(patient_id: str, role: str) -> dict:
                 "timestamp": r["measured_at"][:16].replace("T", " "),
                 "bpm": r["pulse_bpm"],
                 "sqi": r["signal_quality"] or r["confidence_level"],
-                "mode": "Validated Device" if r["device_source"] == "validated_device" else "Contactless rPPG Estimate",
+                "mode": "Validated Device"
+                if r["device_source"] == "validated_device"
+                else (r["confidence_level"] or "Contactless rPPG Estimate"),
                 "device_source": r["device_source"],
                 "referenceBpm": None,
             }
@@ -247,6 +259,27 @@ def _load_workspace_payload(patient_id: str, role: str) -> dict:
                 (patient_id,),
             ).fetchall()
         ]
+        try:
+            smartwatch_sessions = [
+                {
+                    "id": r["id"],
+                    "recorded_at": r["recorded_at"],
+                    "mode": r["mode"],
+                    "avg_bpm": r["avg_bpm"],
+                    "min_bpm": r["min_bpm"],
+                    "max_bpm": r["max_bpm"],
+                    "spo2_pct": r["spo2_pct"],
+                    "status": r["status"],
+                    "signal_quality": r["signal_quality"],
+                }
+                for r in conn.execute(
+                    "SELECT id, recorded_at, mode, avg_bpm, min_bpm, max_bpm, spo2_pct, status, signal_quality "
+                    "FROM smartwatch_sessions WHERE patient_id=? ORDER BY recorded_at DESC LIMIT 3",
+                    (patient_id,),
+                ).fetchall()
+            ]
+        except Exception:
+            smartwatch_sessions = []
 
     patient_summary = {
         "id": p["patient_id"] if p else patient_id,
@@ -273,6 +306,7 @@ def _load_workspace_payload(patient_id: str, role: str) -> dict:
         "riskObservations": observations,
         "suggestedFollowUps": followups,
         "rppgMeasurements": rppg,
+        "smartwatchSessions": smartwatch_sessions,
         "notifications": notifs,
         "reviewHistory": reviews,
         "appointments": appointments,
@@ -609,10 +643,125 @@ def add_symptom(payload: SymptomEntryCreate, patient_id: Optional[str] = None, u
     return {"entry": {"id": sym_id, "date": today, **payload.model_dump(), "provenance": "patient_provided"}}
 
 
+def _create_wound_record_from_image(
+    patient_id: str,
+    user: Dict[str, str],
+    filename: str,
+    data: bytes,
+    vision_meta: Optional[Dict[str, str]] = None,
+    ts: Optional[str] = None,
+) -> Dict[str, str]:
+    """Create a Wound Progress case + initial photo entry from an auto-classified injury image."""
+    from app.routers.medical_records_api import WOUND_PHOTO_DIR, _inspect_wound_image
+
+    now_ts = ts or now_iso()
+    wound_id = f"wnd-{secrets.token_hex(4)}"
+    ext = Path(filename or "wound.jpg").suffix.lower() or ".jpg"
+    if ext not in (".png", ".jpg", ".jpeg", ".webp"):
+        ext = ".jpg"
+    fname = f"{wound_id}_{secrets.token_hex(5)}{ext}"
+    WOUND_PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+    (WOUND_PHOTO_DIR / fname).write_bytes(data)
+
+    meta = vision_meta or {}
+    title = sanitize_text(meta.get("title") or "Uploaded Wound Photo", 140)
+    body_loc = sanitize_text(meta.get("body_location") or "Unspecified area", 100)
+    obs = sanitize_text(meta.get("visual_observation") or "", 300)
+    pixel_summary = _inspect_wound_image(data)
+    visual_summary = (
+        f"{obs} (Informational visual observation only, not a diagnosis.) | {pixel_summary}"
+        if obs
+        else pixel_summary
+    )
+    notes = sanitize_text(obs or "Auto-sorted wound photograph — add follow-up photos to track changes.", 400)
+    photo_url = f"/api/records/wounds/photo/{fname}"
+
+    with sqlite_db.connect() as conn:
+        conn.execute(
+            "INSERT INTO wound_cases VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (wound_id, patient_id, title, body_loc, now_ts[:10], "Auto-sorted uploaded photo", notes, "Active", now_ts, now_ts),
+        )
+        conn.execute(
+            "INSERT INTO wound_entries VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                f"went-{secrets.token_hex(5)}",
+                wound_id,
+                patient_id,
+                photo_url,
+                now_ts,
+                notes,
+                None,
+                "Initial baseline",
+                "",
+                visual_summary,
+                now_ts,
+            ),
+        )
+    log_audit(user["sub"], user["role"], "create_wound_case_auto", "wound_cases", wound_id, patient_id, "allowed")
+    log_activity(patient_id, user["email"], user["role"], "Wound Progress", f"Auto-sorted {filename} into Wound Progress ({title}).", "patient_provided")
+    return {"wound_id": wound_id, "title": title, "body_location": body_loc, "photo_url": photo_url, "visual_summary": visual_summary}
+
+
+async def _route_classified_document(
+    doc_id: str,
+    patient_id: str,
+    dest: Path,
+    content_type: str,
+    resolved_category: str,
+    user: Dict[str, str],
+) -> Dict[str, object]:
+    """Run specialized Prescription or Lab Report extraction pipelines automatically when applicable."""
+    routed_to = "medical_documents"
+    linked_scan_id = None
+    extracted_items_count = 0
+
+    if resolved_category == "Prescription":
+        routed_to = "prescriptions"
+        try:
+            from app.services.prescription_scanner.pipeline import run_scan_pipeline
+
+            scan_res = await run_scan_pipeline(
+                image_path=str(dest),
+                patient_id=patient_id,
+                document_id=doc_id,
+                actor_user_id=user["sub"],
+            )
+            linked_scan_id = scan_res.get("scan_id")
+            extracted_items_count = len(scan_res.get("items") or [])
+        except Exception as exc:
+            logger.warning("prescription_auto_route_failed doc_id=%s err=%s", doc_id, exc)
+    elif resolved_category == "Lab Report":
+        routed_to = "lab_reports"
+        try:
+            from app.services.lab_report_scanner.lab_pipeline import run_lab_pipeline
+
+            lab_res = await run_lab_pipeline(
+                file_path=str(dest),
+                mime_type=content_type or "application/octet-stream",
+                patient_id=patient_id,
+                actor_user_id=user["sub"],
+                document_id=doc_id,
+            )
+            linked_scan_id = lab_res.get("scan_id") or lab_res.get("id")
+            extracted_items_count = len(lab_res.get("results") or [])
+        except Exception as exc:
+            logger.warning("lab_auto_route_failed doc_id=%s err=%s", doc_id, exc)
+    elif resolved_category == "Medicine Photo":
+        routed_to = "medicines"
+    elif resolved_category == "Medical History":
+        routed_to = "medical_history"
+
+    return {
+        "routed_to": routed_to,
+        "scan_id": linked_scan_id,
+        "extracted_items_count": extracted_items_count,
+    }
+
+
 @router.post("/documents/upload")
 async def upload_document(
     file: UploadFile = File(...),
-    category: str = Form(default="Lab Report"),
+    category: str = Form(default="Auto-Detect"),
     patient_id: Optional[str] = Form(default=None),
     user: Dict[str, str] = Depends(get_current_user),
 ) -> dict:
@@ -630,23 +779,102 @@ async def upload_document(
     dest.write_bytes(data)
 
     processed = process_document_bytes(file.filename or "upload.bin", file.content_type or "", data)
+    raw_cat = (category or "").strip()
+    auto_reason = ""
+    vision_meta: Optional[Dict[str, str]] = None
+    is_image = str(file.content_type or "").lower().startswith("image/") or Path(safe_name).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+    should_auto = raw_cat.lower() in {"", "auto", "auto-detect", "auto detect", "medical document"}
+    if should_auto:
+        resolved_cat, auto_reason = classify_document_category(
+            str(processed.get("extracted_text") or ""),
+            file.filename or safe_name,
+        )
+        # For images with sparse/no OCR text or ambiguous fallback, run local Ollama Vision classifier (no API key needed)
+        if is_image and (resolved_cat == "Medical Document" or len(str(processed.get("extracted_text") or "").strip()) < 45):
+            vision_meta = classify_image_with_local_vision(
+                data,
+                str(processed.get("extracted_text") or ""),
+                file.filename or safe_name,
+            )
+            if vision_meta and vision_meta.get("category"):
+                resolved_cat = vision_meta["category"]
+                auto_reason = "Detected visually via local AI image classifier"
+    else:
+        resolved_cat = sanitize_text(raw_cat, 60)
+
     ts = now_iso()
 
+    # Route wound/skin-injury photos directly into Wound Progress tracking (no duplicate Medical Document row)
+    if resolved_cat == "Wound Progress":
+        dest.unlink(missing_ok=True)
+        wound_info = _create_wound_record_from_image(
+            patient_id=resolved_pid,
+            user=user,
+            filename=file.filename or safe_name,
+            data=data,
+            vision_meta=vision_meta,
+            ts=ts,
+        )
+        return {
+            "document": {
+                "id": wound_info["wound_id"],
+                "name": wound_info["title"],
+                "category": "Wound Progress",
+                "detected_category": "Wound Progress",
+                "routed_to": "wound_progress",
+                "wound_id": wound_info["wound_id"],
+                "scan_id": None,
+                "extracted_items_count": 1,
+                "sizeBytes": len(data),
+                "uploadedAt": ts[:10],
+                "provenance": "patient_provided",
+                "photo_url": wound_info["photo_url"],
+                "summary": wound_info["visual_summary"],
+            },
+            "wound": wound_info,
+        }
+
+    fields = list(processed.get("extractedFields") or [])
+    if auto_reason:
+        fields.append({"key": "Detected Type", "value": resolved_cat, "flag": "Auto-Sorted"})
+    summary_text = str(processed.get("summary") or "")
+    if resolved_cat != raw_cat and auto_reason:
+        summary_text = f"Auto-sorted as {resolved_cat}. {summary_text}".strip()
+
+    # Persist medical_documents row FIRST so child scan tables' foreign key (document_id) always succeeds
     with sqlite_db.connect() as conn:
         conn.execute(
             "INSERT INTO medical_documents VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-            (doc_id, resolved_pid, file.filename, sanitize_text(category, 60), str(dest), file.content_type or "application/octet-stream", len(data), processed["status"], 1, "extracted", ts[:10]),
+            (doc_id, resolved_pid, file.filename, resolved_cat, str(dest), file.content_type or "application/octet-stream", len(data), processed["status"], 1, "extracted", ts[:10]),
         )
         conn.execute(
             "INSERT INTO document_extractions VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (f"ext-{secrets.token_hex(5)}", doc_id, resolved_pid, processed["ocr_engine"], processed["extracted_text"], processed["summary"], processed["missingNote"], json.dumps(processed["extractedFields"]), 0, ts),
+            (f"ext-{secrets.token_hex(5)}", doc_id, resolved_pid, processed["ocr_engine"], processed["extracted_text"], summary_text, processed["missingNote"], json.dumps(fields), 0, ts),
         )
+
+    # Run specialized Prescription / Lab extraction pipelines automatically
+    route_info = await _route_classified_document(
+        doc_id=doc_id,
+        patient_id=resolved_pid,
+        dest=dest,
+        content_type=file.content_type or "application/octet-stream",
+        resolved_category=resolved_cat,
+        user=user,
+    )
+
+    if route_info["extracted_items_count"]:
+        summary_text = f"{summary_text} ({route_info['extracted_items_count']} item(s) sent for review.)".strip()
+        with sqlite_db.connect() as conn:
+            conn.execute(
+                "UPDATE document_extractions SET summary=? WHERE document_id=? AND patient_id=?",
+                (summary_text, doc_id, resolved_pid),
+            )
 
     index_text = build_patient_document_index_text(
         file.filename or safe_name,
-        category,
+        resolved_cat,
         str(processed.get("extracted_text") or ""),
-        str(processed.get("summary") or ""),
+        summary_text,
     )
     if index_text:
         rag_service.index_document(resolved_pid, doc_id, file.filename or safe_name, index_text)
@@ -658,26 +886,32 @@ async def upload_document(
             patient_id=resolved_pid,
             consent_verified=True,
             clinician_approved=False,
-            payload={"doc_id": doc_id},
+            payload={"doc_id": doc_id, "category": resolved_cat, "scan_id": route_info["scan_id"]},
         )
     )
-    log_activity(resolved_pid, user["email"], user["role"], "Medical Documents", f"Uploaded {file.filename} ({category}).", "extracted")
+    log_activity(resolved_pid, user["email"], user["role"], "Medical Documents", f"Uploaded {file.filename} ({resolved_cat}).", "extracted")
     return {
         "document": {
             "id": doc_id,
             "name": file.filename,
-            "category": category,
+            "category": resolved_cat,
+            "detected_category": resolved_cat,
+            "routed_to": route_info["routed_to"],
+            "scan_id": route_info["scan_id"],
+            "extracted_items_count": route_info["extracted_items_count"],
             "sizeBytes": len(data),
             "uploadedAt": ts[:10],
             "provenance": "extracted",
             "storedPath": str(dest),
             **processed,
+            "summary": summary_text,
+            "extractedFields": fields,
         }
     }
 
 
 @router.post("/documents/{doc_id}/retry")
-def retry_document(doc_id: str, patient_id: Optional[str] = None, user: Dict[str, str] = Depends(get_current_user)) -> dict:
+async def retry_document(doc_id: str, patient_id: Optional[str] = None, user: Dict[str, str] = Depends(get_current_user)) -> dict:
     resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
     check_patient_access(user, resolved_pid, mode="upload")
     with sqlite_db.connect() as conn:
@@ -685,14 +919,107 @@ def retry_document(doc_id: str, patient_id: Optional[str] = None, user: Dict[str
         if not doc:
             raise HTTPException(status_code=404, detail="Document not found.")
         raw_path = doc["storage_object_path"]
-        if raw_path and Path(raw_path).exists():
-            processed = process_document_bytes(doc["file_name"], doc["mime_type"] or "", Path(raw_path).read_bytes())
+        raw_bytes = Path(raw_path).read_bytes() if raw_path and Path(raw_path).exists() else b""
+        if raw_bytes:
+            processed = process_document_bytes(doc["file_name"], doc["mime_type"] or "", raw_bytes)
         else:
             processed = {"status": "processed", "ocr_engine": "manual-ready", "extracted_text": "", "summary": "Marked ready for manual clinician visual verification.", "missingNote": "Verify physical document.", "extractedFields": []}
-        conn.execute("UPDATE medical_documents SET processing_status=? WHERE id=?", (processed["status"], doc_id))
-        conn.execute("UPDATE document_extractions SET ocr_engine=?, extracted_text=?, summary=?, missing_info_note=? WHERE document_id=?", (processed["ocr_engine"], processed["extracted_text"], processed["summary"], processed["missingNote"], doc_id))
+
+        resolved_cat = str(doc["category"] or "Medical Document")
+        auto_reason = ""
+        vision_meta: Optional[Dict[str, str]] = None
+        is_image = str(doc["mime_type"] or "").lower().startswith("image/") or Path(str(doc["file_name"] or "")).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+        if resolved_cat.lower() in {"", "auto", "auto-detect", "auto detect", "medical document"}:
+            resolved_cat, auto_reason = classify_document_category(
+                str(processed.get("extracted_text") or ""),
+                str(doc["file_name"] or ""),
+            )
+            if raw_bytes and is_image and (resolved_cat == "Medical Document" or len(str(processed.get("extracted_text") or "").strip()) < 45):
+                vision_meta = classify_image_with_local_vision(
+                    raw_bytes,
+                    str(processed.get("extracted_text") or ""),
+                    str(doc["file_name"] or ""),
+                )
+                if vision_meta and vision_meta.get("category"):
+                    resolved_cat = vision_meta["category"]
+                    auto_reason = "Detected visually via local AI image classifier"
+
+        if resolved_cat == "Wound Progress" and raw_bytes:
+            conn.execute("DELETE FROM document_extractions WHERE document_id=? AND patient_id=?", (doc_id, resolved_pid))
+            conn.execute("DELETE FROM medical_documents WHERE id=? AND patient_id=?", (doc_id, resolved_pid))
+            move_to_wound = True
+        else:
+            move_to_wound = False
+            summary_text = str(processed.get("summary") or "")
+            if auto_reason and resolved_cat != doc["category"]:
+                summary_text = f"Auto-sorted as {resolved_cat}. {summary_text}".strip()
+
+            conn.execute(
+                "UPDATE medical_documents SET category=?, processing_status=? WHERE id=?",
+                (resolved_cat, processed["status"], doc_id),
+            )
+            conn.execute(
+                "UPDATE document_extractions SET ocr_engine=?, extracted_text=?, summary=?, missing_info_note=? WHERE document_id=?",
+                (processed["ocr_engine"], processed["extracted_text"], summary_text, processed["missingNote"], doc_id),
+            )
+
+    if move_to_wound:
+        if raw_path and Path(raw_path).exists():
+            Path(raw_path).unlink(missing_ok=True)
+        rag_service.delete_document_vectors(resolved_pid, doc_id)
+        wound_info = _create_wound_record_from_image(
+            patient_id=resolved_pid,
+            user=user,
+            filename=str(doc["file_name"] or "wound.jpg"),
+            data=raw_bytes,
+            vision_meta=vision_meta,
+        )
+        return {
+            "document": {
+                "id": wound_info["wound_id"],
+                "name": wound_info["title"],
+                "category": "Wound Progress",
+                "detected_category": "Wound Progress",
+                "routed_to": "wound_progress",
+                "wound_id": wound_info["wound_id"],
+                "scan_id": None,
+                "extracted_items_count": 1,
+                "photo_url": wound_info["photo_url"],
+                "summary": wound_info["visual_summary"],
+            },
+            "wound": wound_info,
+        }
+
+    route_info = {"routed_to": "medical_documents", "scan_id": None, "extracted_items_count": 0}
+    if raw_path and Path(raw_path).exists():
+        route_info = await _route_classified_document(
+            doc_id=doc_id,
+            patient_id=resolved_pid,
+            dest=Path(raw_path),
+            content_type=str(doc["mime_type"] or "application/octet-stream"),
+            resolved_category=resolved_cat,
+            user=user,
+        )
+    if route_info["extracted_items_count"]:
+        summary_text = f"{summary_text} ({route_info['extracted_items_count']} item(s) sent for review.)".strip()
+        with sqlite_db.connect() as conn:
+            conn.execute(
+                "UPDATE document_extractions SET summary=? WHERE document_id=? AND patient_id=?",
+                (summary_text, doc_id, resolved_pid),
+            )
     reindex_patient_document_from_db(resolved_pid, doc_id)
-    return {"document": {"id": doc_id, "name": doc["file_name"], **processed}}
+    return {
+        "document": {
+            "id": doc_id,
+            "name": doc["file_name"],
+            "category": resolved_cat,
+            "routed_to": route_info["routed_to"],
+            "scan_id": route_info["scan_id"],
+            "extracted_items_count": route_info["extracted_items_count"],
+            **processed,
+            "summary": summary_text,
+        }
+    }
 
 
 @router.get("/documents/{doc_id}/file")
@@ -824,7 +1151,7 @@ def export_summary_pdf(patient_id: Optional[str] = None, user: Dict[str, str] = 
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="SUB_ROSA_Summary_{resolved_pid}.pdf"'},
+        headers={"Content-Disposition": f'attachment; filename="Inochi_Summary_{resolved_pid}.pdf"'},
     )
 
 
@@ -985,14 +1312,26 @@ def query_assistant(payload: AssistantQuery, request: Request, user: Dict[str, s
     if controlled is not None:
         return controlled
 
-    if getattr(settings, "chat_only_mode", False) or is_casual_greeting(payload.message) or is_project_info_query(payload.message):
+    turn_intent = classify_query_intent(payload.message, history)
+    if (
+        getattr(settings, "chat_only_mode", False)
+        or is_casual_greeting(payload.message)
+        or is_project_info_query(payload.message)
+        or turn_intent in ("greeting", "language_switch", "non_medical")
+    ):
         state, rag_chunks, memories = {}, [], []
     else:
-        state = _load_workspace_payload(patient_id, user["role"])
-        patient_chunks = rag_service.search_patient_knowledge(patient_id, payload.message, limit=3)
-        knowledge_chunks = medical_knowledge_rag.search(payload.message, limit=4, approved_only=True)
-        rag_chunks = merge_rag_chunks(patient_chunks, knowledge_chunks, max_patient=3, max_knowledge=3, min_score=0.45, query=payload.message)
-        memories = list_memories(user["sub"], patient_id)
+        # Pure terminology/drug/nutrition/ICD/ECG reference queries should not leak unrelated patient records.
+        if turn_intent == "medical_info":
+            state, memories, patient_chunks = {}, [], []
+        else:
+            state = _load_workspace_payload(patient_id, user["role"])
+            memories = list_memories(user["sub"], patient_id)
+            rag_query_pat = build_symptom_rag_query(payload.message, history)
+            patient_chunks = rag_service.search_patient_knowledge(patient_id, rag_query_pat, limit=3)
+        rag_query = build_symptom_rag_query(payload.message, history)
+        knowledge_chunks = medical_knowledge_rag.search(rag_query, limit=5, approved_only=True)
+        rag_chunks = merge_rag_chunks(patient_chunks, knowledge_chunks, max_patient=3, max_knowledge=3, min_score=0.45, query=rag_query)
 
     result = assistant_adapter.respond(payload.message, payload.language, state, rag_chunks, memories, history=history, model=payload.model)
     conv_id = _ensure_conversation_with_title(user["sub"], patient_id, conv_id, payload.message)
@@ -1032,32 +1371,52 @@ def stream_assistant(payload: AssistantQuery, request: Request, user: Dict[str, 
 
         return StreamingResponse(controlled_stream(), media_type="text/event-stream")
 
-    if getattr(settings, "chat_only_mode", False) or is_casual_greeting(payload.message) or is_project_info_query(payload.message):
+    turn_intent = classify_query_intent(payload.message, history)
+    if (
+        getattr(settings, "chat_only_mode", False)
+        or is_casual_greeting(payload.message)
+        or is_project_info_query(payload.message)
+        or turn_intent in ("greeting", "language_switch", "non_medical")
+    ):
         state, rag_chunks, memories = {}, [], []
     else:
-        state = _load_workspace_payload(patient_id, user["role"])
-        patient_chunks = rag_service.search_patient_knowledge(patient_id, payload.message, limit=3)
-        knowledge_chunks = medical_knowledge_rag.search(payload.message, limit=4, approved_only=True)
-        rag_chunks = merge_rag_chunks(patient_chunks, knowledge_chunks, max_patient=3, max_knowledge=3, min_score=0.45, query=payload.message)
-        memories = list_memories(user["sub"], patient_id)
+        if turn_intent == "medical_info":
+            state, memories, patient_chunks = {}, [], []
+        else:
+            state = _load_workspace_payload(patient_id, user["role"])
+            memories = list_memories(user["sub"], patient_id)
+            rag_query_pat = build_symptom_rag_query(payload.message, history)
+            patient_chunks = rag_service.search_patient_knowledge(patient_id, rag_query_pat, limit=3)
+        rag_query = build_symptom_rag_query(payload.message, history)
+        knowledge_chunks = medical_knowledge_rag.search(rag_query, limit=5, approved_only=True)
+        rag_chunks = merge_rag_chunks(patient_chunks, knowledge_chunks, max_patient=3, max_knowledge=3, min_score=0.45, query=rag_query)
 
-    append_message(user["sub"], conv_id, "user", payload.message, payload.language, provenance="patient_provided")
     req_obj, refusal, citations, stream_iter = assistant_adapter.stream_respond(
         payload.message, payload.language, state, rag_chunks, memories, history=history, model=payload.model
     )
+    meta_info = getattr(req_obj, "_inochi_meta", {}) if req_obj is not None else {}
+    resolved_lang = str(
+        (refusal or {}).get("language")
+        or meta_info.get("language")
+        or payload.language
+    )
+    append_message(user["sub"], conv_id, "user", payload.message, resolved_lang, provenance="patient_provided")
 
     def event_stream():
         rag_active = not getattr(settings, "chat_only_mode", False)
         if refusal is not None:
-            append_message(user["sub"], conv_id, "assistant", str(refusal["reply"]), payload.language, provenance=str(refusal["provenance"]), citations=[])
-            yield f"data: {json.dumps({'type': 'meta', 'conversation_id': conv_id, 'citations': [], 'provenance': refusal['provenance'], 'rag_active': refusal.get('rag_active', rag_active), 'pending_action': None, 'meta': {}})}\n\n"
+            append_message(user["sub"], conv_id, "assistant", str(refusal["reply"]), resolved_lang, provenance=str(refusal["provenance"]), citations=[])
+            yield f"data: {json.dumps({'type': 'meta', 'conversation_id': conv_id, 'language': resolved_lang, 'citations': [], 'provenance': refusal['provenance'], 'rag_active': refusal.get('rag_active', rag_active), 'pending_action': None, 'meta': {}})}\n\n"
             yield f"data: {json.dumps({'type': 'delta', 'delta': refusal['reply']})}\n\n"
-            yield f"data: {json.dumps({'type': 'done', 'conversation_id': conv_id, 'reply': refusal['reply'], 'provenance': refusal['provenance'], 'rag_active': refusal.get('rag_active', rag_active), 'fallback_used': False, 'pending_action': None, 'meta': {}})}\n\n"
+            yield f"data: {json.dumps({'type': 'done', 'conversation_id': conv_id, 'language': resolved_lang, 'reply': refusal['reply'], 'provenance': refusal['provenance'], 'rag_active': refusal.get('rag_active', rag_active), 'fallback_used': False, 'pending_action': None, 'meta': {}})}\n\n"
             return
 
         assert req_obj is not None and stream_iter is not None
         prov = "evidence_supported" if citations else "ai_suggested"
-        yield f"data: {json.dumps({'type': 'meta', 'request_id': req_obj.request_id, 'conversation_id': conv_id, 'citations': citations, 'provenance': prov, 'rag_active': rag_active, 'pending_action': None, 'meta': {}})}\n\n"
+        eff_intent = str(meta_info.get("intent") or turn_intent)
+        miss_pat = bool(meta_info.get("missing_patient_record", False))
+        lang_res_obj = meta_info.get("lang_res")
+        yield f"data: {json.dumps({'type': 'meta', 'request_id': req_obj.request_id, 'conversation_id': conv_id, 'language': resolved_lang, 'intent': eff_intent, 'citations': citations, 'provenance': prov, 'rag_active': rag_active, 'pending_action': None, 'meta': {}})}\n\n"
         collected: list[str] = []
         try:
             for chunk in stream_iter:
@@ -1066,20 +1425,30 @@ def stream_assistant(payload: AssistantQuery, request: Request, user: Dict[str, 
                     yield f"data: {json.dumps({'type': 'delta', 'request_id': chunk.request_id, 'delta': chunk.delta})}\n\n"
                 if chunk.done:
                     raw_reply = "".join(collected).strip()
+                    repaired_reply = raw_reply
+                    if lang_res_obj is not None and raw_reply:
+                        repaired_reply = assistant_adapter._repair_reply_if_needed(
+                            raw_reply,
+                            user_message=payload.message,
+                            lang_res=lang_res_obj,
+                            intent=eff_intent,
+                            urgent_red_flag=bool(meta_info.get("urgent_red_flag", False)),
+                            model=chunk.model or req_obj.model,
+                        )
                     full_reply = assistant_adapter._validate_generated_reply(
-                        raw_reply,
-                        payload.language,
+                        repaired_reply,
+                        resolved_lang,
                         citations,
                         payload.message,
+                        intent=eff_intent,
+                        urgent_red_flag=bool(meta_info.get("urgent_red_flag", False)),
+                        missing_patient_record=miss_pat,
                     )
-                    if full_reply != raw_reply:
-                        if full_reply.startswith(raw_reply):
-                            yield f"data: {json.dumps({'type': 'delta', 'request_id': chunk.request_id, 'delta': full_reply[len(raw_reply):]})}\n\n"
-                        elif full_reply.endswith(raw_reply):
-                            yield f"data: {json.dumps({'type': 'delta', 'request_id': chunk.request_id, 'delta': '\n\n' + full_reply[:len(full_reply) - len(raw_reply)].strip()})}\n\n"
+                    if full_reply != raw_reply and full_reply.startswith(raw_reply):
+                        yield f"data: {json.dumps({'type': 'delta', 'request_id': chunk.request_id, 'delta': full_reply[len(raw_reply):]})}\n\n"
                     if full_reply:
-                        append_message(user["sub"], conv_id, "assistant", full_reply, payload.language, provenance=prov, citations=citations)
-                    yield f"data: {json.dumps({'type': 'done', 'request_id': chunk.request_id, 'conversation_id': conv_id, 'reply': full_reply, 'provenance': prov, 'rag_active': rag_active, 'telemetry': chunk.telemetry, 'citations': citations, 'pending_action': None, 'meta': {}})}\n\n"
+                        append_message(user["sub"], conv_id, "assistant", full_reply, resolved_lang, provenance=prov, citations=citations)
+                    yield f"data: {json.dumps({'type': 'done', 'request_id': chunk.request_id, 'conversation_id': conv_id, 'language': resolved_lang, 'intent': eff_intent, 'reply': full_reply, 'provenance': prov, 'rag_active': rag_active, 'telemetry': chunk.telemetry, 'citations': citations, 'pending_action': None, 'meta': {}})}\n\n"
         except AIProviderError as exc:
             yield f"data: {json.dumps({'type': 'error', 'request_id': req_obj.request_id, 'code': exc.code, 'message': exc.user_message})}\n\n"
 

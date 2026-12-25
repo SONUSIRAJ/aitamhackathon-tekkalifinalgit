@@ -1,5 +1,5 @@
 """
-SUB ROSA Nutrition Intelligence Service.
+Inochi Nutrition Intelligence Service.
 
 Provides deterministic food search, portion conversion, nutrient calculation,
 recipe breakdown, daily food logging, and patient allergy-aware safety checks.
@@ -92,7 +92,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 150.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Estimated cooked composite)",
+        "source": "Inochi Indian Kitchen Reference (Estimated cooked composite)",
         "allergens": ["dairy"],
         "per_100g": {
             "calories_kcal": 162.0, "protein_g": 2.8, "carbs_g": 27.5, "fat_g": 4.4,
@@ -110,7 +110,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 180.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Estimated cooked composite)",
+        "source": "Inochi Indian Kitchen Reference (Estimated cooked composite)",
         "allergens": ["dairy"],
         "per_100g": {
             "calories_kcal": 115.0, "protein_g": 3.4, "carbs_g": 18.6, "fat_g": 2.9,
@@ -128,7 +128,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 35.0,
         "piece_grams": 35.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Whole wheat atta + water, unbuttered)",
+        "source": "Inochi Indian Kitchen Reference (Whole wheat atta + water, unbuttered)",
         "allergens": ["gluten", "wheat"],
         "per_100g": {
             "calories_kcal": 297.0, "protein_g": 9.8, "carbs_g": 56.4, "fat_g": 3.7,
@@ -146,7 +146,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 60.0,
         "piece_grams": 60.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Whole wheat atta + ghee/oil)",
+        "source": "Inochi Indian Kitchen Reference (Whole wheat atta + ghee/oil)",
         "allergens": ["gluten", "wheat", "dairy"],
         "per_100g": {
             "calories_kcal": 326.0, "protein_g": 7.6, "carbs_g": 46.0, "fat_g": 12.2,
@@ -164,7 +164,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 45.0,
         "piece_grams": 45.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Fermented rice + urad dal batter)",
+        "source": "Inochi Indian Kitchen Reference (Fermented rice + urad dal batter)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 146.0, "protein_g": 4.9, "carbs_g": 29.5, "fat_g": 0.6,
@@ -182,7 +182,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 80.0,
         "piece_grams": 80.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Fermented rice/urad batter + cooking oil)",
+        "source": "Inochi Indian Kitchen Reference (Fermented rice/urad batter + cooking oil)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 188.0, "protein_g": 4.6, "carbs_g": 32.8, "fat_g": 4.2,
@@ -200,7 +200,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 150.0,
         "piece_grams": 150.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Dosa + spiced potato filling)",
+        "source": "Inochi Indian Kitchen Reference (Dosa + spiced potato filling)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 205.0, "protein_g": 4.3, "carbs_g": 31.2, "fat_g": 6.8,
@@ -236,7 +236,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 150.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Estimated cooked split moong)",
+        "source": "Inochi Indian Kitchen Reference (Estimated cooked split moong)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 105.0, "protein_g": 7.0, "carbs_g": 19.2, "fat_g": 0.4,
@@ -254,7 +254,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 150.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Toor dal + mixed vegetables + tamarind)",
+        "source": "Inochi Indian Kitchen Reference (Toor dal + mixed vegetables + tamarind)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 72.0, "protein_g": 3.4, "carbs_g": 11.2, "fat_g": 1.6,
@@ -272,7 +272,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 150.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Spinach + paneer + spices)",
+        "source": "Inochi Indian Kitchen Reference (Spinach + paneer + spices)",
         "allergens": ["dairy"],
         "per_100g": {
             "calories_kcal": 148.0, "protein_g": 7.4, "carbs_g": 5.8, "fat_g": 10.6,
@@ -290,7 +290,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 150.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Cooked red kidney beans + tomato-onion gravy)",
+        "source": "Inochi Indian Kitchen Reference (Cooked red kidney beans + tomato-onion gravy)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 124.0, "protein_g": 6.4, "carbs_g": 18.8, "fat_g": 2.5,
@@ -308,7 +308,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 135.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Mixed seasonal vegetables + light oil)",
+        "source": "Inochi Indian Kitchen Reference (Mixed seasonal vegetables + light oil)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 88.0, "protein_g": 2.4, "carbs_g": 10.6, "fat_g": 4.1,
@@ -507,7 +507,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 45.0,
         "piece_grams": 45.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Finger millet flour + water)",
+        "source": "Inochi Indian Kitchen Reference (Finger millet flour + water)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 248.0, "protein_g": 5.8, "carbs_g": 51.0, "fat_g": 1.8,
@@ -526,7 +526,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 50.0,
         "piece_grams": 50.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Sorghum flour + water)",
+        "source": "Inochi Indian Kitchen Reference (Sorghum flour + water)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 265.0, "protein_g": 7.8, "carbs_g": 55.0, "fat_g": 1.6,
@@ -545,7 +545,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 50.0,
         "piece_grams": 50.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Pearl millet flour + water)",
+        "source": "Inochi Indian Kitchen Reference (Pearl millet flour + water)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 274.0, "protein_g": 8.4, "carbs_g": 52.0, "fat_g": 3.5,
@@ -564,7 +564,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 150.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Tomato, tamarind, spices)",
+        "source": "Inochi Indian Kitchen Reference (Tomato, tamarind, spices)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 32.0, "protein_g": 1.0, "carbs_g": 5.4, "fat_g": 0.8,
@@ -583,7 +583,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 120.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "USDA FoodData Central / SUB ROSA Indian Kitchen Reference",
+        "source": "USDA FoodData Central / Inochi Indian Kitchen Reference",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 58.0, "protein_g": 3.1, "carbs_g": 4.2, "fat_g": 3.2,
@@ -602,7 +602,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 200.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Moong dal + rice + vegetables)",
+        "source": "Inochi Indian Kitchen Reference (Moong dal + rice + vegetables)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 118.0, "protein_g": 4.8, "carbs_g": 20.6, "fat_g": 1.6,
@@ -621,7 +621,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 180.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Cracked wheat + mixed vegetables)",
+        "source": "Inochi Indian Kitchen Reference (Cracked wheat + mixed vegetables)",
         "allergens": ["gluten", "wheat"],
         "per_100g": {
             "calories_kcal": 96.0, "protein_g": 3.5, "carbs_g": 17.8, "fat_g": 1.2,
@@ -640,7 +640,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 180.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Foxtail millet + moong dal + vegetables)",
+        "source": "Inochi Indian Kitchen Reference (Foxtail millet + moong dal + vegetables)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 112.0, "protein_g": 4.6, "carbs_g": 19.0, "fat_g": 1.8,
@@ -678,7 +678,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 100.0,
         "piece_grams": None,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Sprouted green gram + chickpea)",
+        "source": "Inochi Indian Kitchen Reference (Sprouted green gram + chickpea)",
         "allergens": [],
         "per_100g": {
             "calories_kcal": 98.0, "protein_g": 7.6, "carbs_g": 15.8, "fat_g": 0.8,
@@ -716,7 +716,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 85.0,
         "piece_grams": 85.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Refined flour pastry + spiced potato, deep-fried)",
+        "source": "Inochi Indian Kitchen Reference (Refined flour pastry + spiced potato, deep-fried)",
         "allergens": ["gluten", "wheat"],
         "per_100g": {
             "calories_kcal": 308.0, "protein_g": 4.8, "carbs_g": 34.0, "fat_g": 17.2,
@@ -735,7 +735,7 @@ FOOD_CATALOG: List[Dict[str, Any]] = [
         "serving_grams_default": 50.0,
         "piece_grams": 50.0,
         "is_estimate_default": True,
-        "source": "SUB ROSA Indian Kitchen Reference (Milk solids + sugar syrup)",
+        "source": "Inochi Indian Kitchen Reference (Milk solids + sugar syrup)",
         "allergens": ["dairy", "gluten"],
         "per_100g": {
             "calories_kcal": 325.0, "protein_g": 4.1, "carbs_g": 52.0, "fat_g": 11.4,

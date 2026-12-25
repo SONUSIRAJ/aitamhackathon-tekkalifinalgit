@@ -1,14 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-export default function WaveformChart({
-  waveform,
-  rawGreenWaveform,
-  showRawGreen,
-  onToggleRaw,
-  locked
-}) {
+export default function WaveformChart({ waveform, locked }) {
+  const scopeRef = useRef(null);
   const canvasRef = useRef(null);
-  const data = showRawGreen ? rawGreenWaveform : waveform;
+  const [sizeTick, setSizeTick] = useState(0);
+  const data = waveform || [];
+
+  useEffect(() => {
+    const scope = scopeRef.current;
+    if (!scope || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => setSizeTick((n) => n + 1));
+    ro.observe(scope);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -28,30 +32,14 @@ export default function WaveformChart({
 
     ctx.save();
     ctx.scale(dpr, dpr);
+    // Keep canvas background completely transparent so the Liquid Glass surface shows through
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-    ctx.lineWidth = 1;
-    for (let i = 1; i < 4; i += 1) {
-      const y = (i * h) / 4;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
-    for (let i = 1; i < 6; i += 1) {
-      const x = (i * w) / 6;
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-
     if (data.length < 2) {
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-      ctx.font = '12px Inter, sans-serif';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '12.5px -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Waiting for facial pulse buffer (~5s)...', w / 2, h / 2);
+      ctx.fillText('Start a scan to view your live pulse wave', w / 2, h / 2 + 4);
       ctx.restore();
       return;
     }
@@ -63,68 +51,85 @@ export default function WaveformChart({
       if (v > max) max = v;
     }
     const span = Math.max(0.5, max - min);
-    const plotH = h - 24;
-    const stroke = showRawGreen ? '#38bdf8' : locked ? '#34d399' : '#fbbf24';
+    const padY = 16;
+    const plotH = Math.max(20, h - padY * 2);
 
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(
-      0,
-      showRawGreen
-        ? 'rgba(56, 189, 248, 0.28)'
-        : locked
-          ? 'rgba(52, 211, 153, 0.28)'
-          : 'rgba(251, 191, 36, 0.2)'
-    );
-    grad.addColorStop(1, 'rgba(6, 11, 20, 0)');
+    const pts = data.map((val, i) => ({
+      x: (i / (data.length - 1)) * w,
+      y: h - padY - ((val - min) / span) * plotH
+    }));
 
-    ctx.beginPath();
-    for (let i = 0; i < data.length; i += 1) {
-      const x = (i / (data.length - 1)) * w;
-      const norm = (data[i] - min) / span;
-      const y = h - 12 - norm * plotH;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
+    const buildCurvePath = () => {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 2) {
+        ctx.lineTo(pts[1].x, pts[1].y);
+        return;
+      }
+      for (let i = 1; i < pts.length - 1; i += 1) {
+        const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+        const my = (pts[i].y + pts[i + 1].y) * 0.5;
+        ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last.x, last.y);
+    };
 
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 2.2;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.stroke();
+    // Ultra-light fading red vertical gradient fill underneath the curve
+    const grad = ctx.createLinearGradient(0, padY * 0.5, 0, h);
+    grad.addColorStop(0, 'rgba(220, 38, 38, 0.12)');
+    grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
 
+    buildCurvePath();
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.closePath();
     ctx.fillStyle = grad;
     ctx.fill();
 
+    // Crisp cardiac red heartbeat stroke with subtle soft red glow
+    ctx.save();
+    buildCurvePath();
+    ctx.strokeStyle = '#DC2626';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(220, 38, 38, 0.30)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.stroke();
     ctx.restore();
-  }, [data, locked, showRawGreen]);
+
+    ctx.restore();
+  }, [data, locked, sizeTick]);
+
+  const isMeasuring = data.length >= 2;
+  const badgeCls = locked
+    ? 'bg-red-50/85 text-red-700 border border-red-200/80'
+    : isMeasuring
+      ? 'bg-red-50/80 text-red-600 border border-red-200/70'
+      : 'bg-white/65 text-slate-600 border border-slate-200/80';
+  const dotCls = locked
+    ? 'bg-[#DC2626]'
+    : isMeasuring
+      ? 'bg-[#DC2626]'
+      : 'bg-slate-400';
 
   return (
-    <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 backdrop-blur">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-100">
-            {showRawGreen ? 'Raw Linear Green Signal' : 'Fused Multi-ROI Blood Volume Pulse (BVP)'}
-          </h3>
-          <p className="text-xs text-slate-400">
-            {showRawGreen
-              ? 'Z-normalized sRGB-linearized green intensity (6s window)'
-              : 'Signal-fused 0.7–3.5 Hz zero-phase Butterworth BVP (6s window)'}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onToggleRaw}
-          className="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-700"
-        >
-          {showRawGreen ? 'Show Fused BVP' : 'Show Raw Green'}
-        </button>
+    <section className="ps-wave-card p-4" aria-labelledby="ps-wave-heading">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h2 id="ps-wave-heading" className="text-sm font-semibold text-slate-900">
+          Live Pulse Wave
+        </h2>
+        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeCls}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${dotCls}`} />
+          {locked ? 'Locked' : isMeasuring ? 'Measuring' : 'Idle'}
+        </span>
       </div>
-      <div className="h-36 w-full">
-        <canvas ref={canvasRef} className="h-full w-full" />
+      <div ref={scopeRef} className="ps-wave-scope h-36 w-full">
+        <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
-    </div>
+    </section>
   );
 }

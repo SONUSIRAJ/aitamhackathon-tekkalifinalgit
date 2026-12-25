@@ -1,9 +1,9 @@
-# SUB ROSA — Project Overview
+# Inochi — Project Overview
 
-> **Workspace State:** Greenfield. `/Users/sonusiraj/Desktop/ADITYA HACKTHON` currently contains no existing source code or git repository; specifications below are derived from the 6-page reference PDF (`SUB_ROSA_Medical_Hackathon_Illustrated_Refined.pdf`) and product requirements.
+> **Workspace State:** Greenfield. `/Users/sonusiraj/Desktop/ADITYA HACKTHON` currently contains no existing source code or git repository; specifications below are derived from the 6-page reference PDF (`Inochi_Medical_Hackathon_Illustrated_Refined.pdf`) and product requirements.
 
 ## 1. Purpose & Mission
-**SUB ROSA** (*Team SUB ROSA, MVGR College of Engineering*) is a student healthcare innovation platform designed to bridge two everyday clinical and patient-care gaps through one connected health hub:
+**Inochi** (*Team Inochi, MVGR College of Engineering*) is a student healthcare innovation platform designed to bridge two everyday clinical and patient-care gaps through one connected health hub:
 1. **Earlier clinical attention** by uniting fragmented patient context (symptoms, history, reports, prescriptions, supported images) with evidence-guided retrieval for clinician review (**Innovation 01**).
 2. **Easier everyday monitoring** by offering a contactless, camera-based pulse rate estimate without requiring dedicated wearables or finger clips (**Innovation 02**).
 

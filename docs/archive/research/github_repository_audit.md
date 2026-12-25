@@ -1,7 +1,7 @@
 # GitHub Repository Audit (Phase 0)
 
 **Audit Date:** 2026-12-16  
-**Target Project:** SUB ROSA ADITYA (Vanilla JS ES-module SPA + FastAPI + SQLite/MySQL-compatible schema + Qdrant + Ollama/Groq)
+**Target Project:** Inochi ADITYA (Vanilla JS ES-module SPA + FastAPI + SQLite/MySQL-compatible schema + Qdrant + Ollama/Groq)
 
 ---
 

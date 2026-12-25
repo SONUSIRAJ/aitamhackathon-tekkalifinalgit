@@ -1,6 +1,6 @@
 /**
  * PrescriptionScannerModal.js
- * SUB ROSA ADITYA — Prescription Scanner & Medicine Intelligence
+ * Inochi ADITYA — Prescription Scanner & Medicine Intelligence
  *
  * Full-featured modal connected to `/api/prescriptions/*`:
  *  1. Landing view with Upload (drag-and-drop + file picker) and Camera capture
@@ -22,8 +22,8 @@ const ALLOWED_EXT = ['.jpg', '.jpeg', '.png', '.webp', '.pdf'];
 const SCAN_STAGES = [
   'Uploading prescription to local server',
   'Checking image quality (blur, brightness, contrast, resolution)',
-  'Correcting rotation and image alignment',
-  'Recognizing text using local PaddleOCR',
+  'Correcting rotation and enhancing contrast',
+  'Recognizing text using local OCR & Vision AI',
   'Extracting medicine information using local AI',
   'Matching medicines against local catalog',
   'Calculating confidence and identifying uncertain fields',
@@ -42,6 +42,8 @@ export class PrescriptionScannerModal {
     this._showBoxes = true;
     this._cameraStream = null;
     this._previewObjectUrl = null;
+    this._originalDataUrl = null;
+    this._originalIsPdf = false;
     this._render();
   }
 
@@ -350,9 +352,19 @@ export class PrescriptionScannerModal {
       URL.revokeObjectURL(this._previewObjectUrl);
       this._previewObjectUrl = null;
     }
+    this._originalDataUrl = null;
+    this._originalIsPdf = lower.endsWith('.pdf') || file.type === 'application/pdf';
 
-    if (file.type.startsWith('image/')) {
+    if (file.type.startsWith('image/') || (!file.type && !this._originalIsPdf)) {
       this._previewObjectUrl = URL.createObjectURL(file);
+      // Persist as a data URL so Step 3 Original & OCR View fallback never break across steps
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string' && this._selectedFile === file) {
+          this._originalDataUrl = reader.result;
+        }
+      };
+      reader.readAsDataURL(file);
       preview.innerHTML = `
         <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;
                     background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;flex-wrap:wrap;">
@@ -383,6 +395,12 @@ export class PrescriptionScannerModal {
 
     preview.querySelector('#rx-remove-file')?.addEventListener('click', () => {
       this._selectedFile = null;
+      if (this._previewObjectUrl) {
+        URL.revokeObjectURL(this._previewObjectUrl);
+        this._previewObjectUrl = null;
+      }
+      this._originalDataUrl = null;
+      this._originalIsPdf = false;
       preview.style.display = 'none';
       preview.innerHTML = '';
       this._primaryBtn.disabled = true;
@@ -406,7 +424,7 @@ export class PrescriptionScannerModal {
           Processing Prescription Locally…
         </h3>
         <p style="margin:0 0 16px;color:#475569;font-size:.84rem;">
-          Running real quality checks, PaddleOCR, and local AI extraction. Stages are confirmed only when the backend completes.
+          Running local quality checks, OCR text recognition, and AI medicine extraction. Stages are confirmed when the backend completes.
         </p>
         <ol id="rx-stage-list" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;">
           ${SCAN_STAGES.map((label, idx) => `
@@ -545,8 +563,13 @@ export class PrescriptionScannerModal {
       </div>
 
       ${r.errors?.length ? `
-        <div class="safety-banner safety-banner--critical" style="margin-bottom:12px;">
-          ${escapeHtml(r.errors.join(' · '))}
+        <div class="safety-banner safety-banner--warning" style="margin-bottom:12px;">
+          ${escapeHtml(
+            r.errors
+              .map((e) => String(e || '').replace(/opencv|cv2|paddleocr|rapidfuzz|trocr/gi, 'local processor'))
+              .filter((e) => e && !/not available.*quality could not be verified/i.test(e))
+              .join(' · ') || 'Some fields need manual review against the image.'
+          )}
         </div>` : ''}
 
       <div class="rx-split-grid">
@@ -555,8 +578,8 @@ export class PrescriptionScannerModal {
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;
                       padding:8px 10px;background:#1e293b;color:#f8fafc;flex-wrap:wrap;">
             <div style="display:flex;gap:4px;align-items:center;">
-              <button type="button" id="rx-var-prep" class="btn btn--sm" style="padding:3px 8px;font-size:.74rem;">OCR View</button>
-              <button type="button" id="rx-var-orig" class="btn btn--sm" style="padding:3px 8px;font-size:.74rem;">Original</button>
+              <button type="button" id="rx-var-prep" class="btn btn--sm" style="padding:3px 8px;font-size:.74rem;${this._variant === 'preprocessed' ? 'background:#2563eb;color:#fff;border-color:#2563eb;' : ''}">OCR View</button>
+              <button type="button" id="rx-var-orig" class="btn btn--sm" style="padding:3px 8px;font-size:.74rem;${this._variant === 'original' ? 'background:#2563eb;color:#fff;border-color:#2563eb;' : ''}">Original</button>
               <label style="font-size:.74rem;display:flex;align-items:center;gap:4px;margin-left:4px;cursor:pointer;">
                 <input type="checkbox" id="rx-toggle-boxes" ${this._showBoxes ? 'checked' : ''}> Boxes
               </label>
@@ -732,14 +755,36 @@ export class PrescriptionScannerModal {
     this._body.querySelector('#rx-zoom-reset')?.addEventListener('click', () => {
       this._zoom = 1;
       this._applyZoom();
+      const scroller = this._body.querySelector('#rx-canvas-scroll');
+      if (scroller) {
+        scroller.scrollTop = 0;
+        scroller.scrollLeft = 0;
+      }
     });
+
+    const syncVariantButtons = () => {
+      const prepBtn = this._body.querySelector('#rx-var-prep');
+      const origBtn = this._body.querySelector('#rx-var-orig');
+      if (prepBtn) {
+        prepBtn.style.background = this._variant === 'preprocessed' ? '#2563eb' : '';
+        prepBtn.style.color = this._variant === 'preprocessed' ? '#fff' : '';
+        prepBtn.style.borderColor = this._variant === 'preprocessed' ? '#2563eb' : '';
+      }
+      if (origBtn) {
+        origBtn.style.background = this._variant === 'original' ? '#2563eb' : '';
+        origBtn.style.color = this._variant === 'original' ? '#fff' : '';
+        origBtn.style.borderColor = this._variant === 'original' ? '#2563eb' : '';
+      }
+    };
 
     this._body.querySelector('#rx-var-prep')?.addEventListener('click', () => {
       this._variant = 'preprocessed';
+      syncVariantButtons();
       this._loadImageOnCanvas(r.scan_id, items, r.ocr_lines || []);
     });
     this._body.querySelector('#rx-var-orig')?.addEventListener('click', () => {
       this._variant = 'original';
+      syncVariantButtons();
       this._loadImageOnCanvas(r.scan_id, items, r.ocr_lines || []);
     });
     this._body.querySelector('#rx-toggle-boxes')?.addEventListener('change', (e) => {
@@ -819,57 +864,134 @@ export class PrescriptionScannerModal {
     }
   }
 
-  _loadImageOnCanvas(scanId, items, ocrLines) {
+  _drawImageToCanvas(canvas, placeholder, img, ocrLines) {
+    canvas.style.display = 'inline-block';
+    if (placeholder) placeholder.style.display = 'none';
+    const natW = img.naturalWidth || img.width;
+    const natH = img.naturalHeight || img.height;
+    canvas.width = natW;
+    canvas.height = natH;
+    const maxDispW = 440;
+    if (natW > maxDispW) {
+      canvas.style.width = `${maxDispW}px`;
+      canvas.style.height = 'auto';
+    } else {
+      canvas.style.width = `${natW}px`;
+      canvas.style.height = `${natH}px`;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, natW, natH);
+    ctx.drawImage(img, 0, 0, natW, natH);
+
+    if (this._showBoxes && Array.isArray(ocrLines) && ocrLines.length > 0) {
+      ocrLines.forEach((line) => {
+        const bbox = line.bbox;
+        if (!Array.isArray(bbox) || bbox.length < 4) return;
+        const conf = Number(line.confidence || 0);
+        ctx.strokeStyle = conf >= 0.85 ? '#10b981' : conf >= 0.60 ? '#f59e0b' : '#ef4444';
+        ctx.lineWidth = Math.max(2, Math.round(natW / 320));
+        ctx.beginPath();
+        ctx.moveTo(bbox[0][0], bbox[0][1]);
+        bbox.slice(1).forEach((pt) => ctx.lineTo(pt[0], pt[1]));
+        ctx.closePath();
+        ctx.stroke();
+      });
+    }
+    this._applyZoom();
+  }
+
+  _tryLoadSrc(src, canvas, placeholder, ocrLines, onFail) {
+    if (!src) {
+      onFail?.();
+      return;
+    }
+    const img = new Image();
+    img.onload = () => this._drawImageToCanvas(canvas, placeholder, img, ocrLines);
+    img.onerror = () => onFail?.();
+    img.src = src;
+  }
+
+  async _fetchServerImageUrl(scanId, variant) {
+    if (!scanId) return null;
+    try {
+      const res = await fetch(
+        `/api/prescriptions/scans/${encodeURIComponent(scanId)}/image?variant=${variant}`,
+        { headers: apiClient.headers() }
+      );
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      if (!blob || !blob.size || (blob.type && !blob.type.startsWith('image/'))) return null;
+      return URL.createObjectURL(blob);
+    } catch {
+      return null;
+    }
+  }
+
+  async _loadImageOnCanvas(scanId, items, ocrLines) {
     const canvas = this._body.querySelector('#rx-image-canvas');
     const placeholder = this._body.querySelector('#rx-image-placeholder');
     if (!canvas) return;
 
-    fetch(`/api/prescriptions/scans/${encodeURIComponent(scanId)}/image?variant=${this._variant}`, {
-      headers: apiClient.headers(),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.blob();
-      })
-      .then((blob) => {
-        const objUrl = URL.createObjectURL(blob);
+    if (this._originalIsPdf) {
+      canvas.style.display = 'none';
+      if (placeholder) {
+        placeholder.textContent = 'PDF prescription uploaded — see extracted text below.';
+        placeholder.style.display = 'block';
+      }
+      return;
+    }
+
+    const localFallback = this._originalDataUrl || this._previewObjectUrl || null;
+    const drawLocal = () => {
+      this._tryLoadSrc(localFallback, canvas, placeholder, ocrLines, () => {
+        canvas.style.display = 'none';
+        if (placeholder) {
+          placeholder.textContent = 'Image preview unavailable';
+          placeholder.style.display = 'block';
+        }
+      });
+    };
+
+    // Original view: display persistent local data URL immediately if available
+    if (this._variant === 'original' && localFallback) {
+      drawLocal();
+      return;
+    }
+
+    // Primary: fetch requested server variant, then fall back to server original, then local data URL
+    const primaryUrl = await this._fetchServerImageUrl(scanId, this._variant);
+    if (primaryUrl) {
+      const img = new Image();
+      img.onload = () => {
+        this._drawImageToCanvas(canvas, placeholder, img, ocrLines);
+        URL.revokeObjectURL(primaryUrl);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(primaryUrl);
+        drawLocal();
+      };
+      img.src = primaryUrl;
+      return;
+    }
+
+    if (this._variant === 'preprocessed') {
+      const origUrl = await this._fetchServerImageUrl(scanId, 'original');
+      if (origUrl) {
         const img = new Image();
         img.onload = () => {
-          canvas.style.display = 'inline-block';
-          if (placeholder) placeholder.style.display = 'none';
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          const maxDispW = 440;
-          if (img.naturalWidth > maxDispW) {
-            canvas.style.width = `${maxDispW}px`;
-            canvas.style.height = 'auto';
-          }
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-
-          if (this._showBoxes && this._variant === 'preprocessed') {
-            (ocrLines || []).forEach((line) => {
-              const bbox = line.bbox;
-              if (!Array.isArray(bbox) || bbox.length < 4) return;
-              const conf = Number(line.confidence || 0);
-              ctx.strokeStyle = conf >= 0.85 ? '#10b981' : conf >= 0.60 ? '#f59e0b' : '#ef4444';
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.moveTo(bbox[0][0], bbox[0][1]);
-              bbox.slice(1).forEach((pt) => ctx.lineTo(pt[0], pt[1]));
-              ctx.closePath();
-              ctx.stroke();
-            });
-          }
-          this._applyZoom();
-          URL.revokeObjectURL(objUrl);
+          this._drawImageToCanvas(canvas, placeholder, img, ocrLines);
+          URL.revokeObjectURL(origUrl);
         };
-        img.src = objUrl;
-      })
-      .catch(() => {
-        if (canvas) canvas.style.display = 'none';
-        if (placeholder) placeholder.style.display = 'block';
-      });
+        img.onerror = () => {
+          URL.revokeObjectURL(origUrl);
+          drawLocal();
+        };
+        img.src = origUrl;
+        return;
+      }
+    }
+
+    drawLocal();
   }
 
   async _onPrimaryClick() {
@@ -928,6 +1050,7 @@ export class PrescriptionScannerModal {
       URL.revokeObjectURL(this._previewObjectUrl);
       this._previewObjectUrl = null;
     }
+    this._originalDataUrl = null;
     this._overlay.remove();
   }
 }

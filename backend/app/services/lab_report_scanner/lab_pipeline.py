@@ -233,11 +233,13 @@ async def run_lab_pipeline(
                 quality = assess_quality(page_path)
                 if page_num == 1:
                     quality_summary = quality
-                if not quality.get("passed", False):
+                if quality.get("status") == "unreadable_image":
                     errors.append(
-                        f"Page {page_num} rejected by quality gate: {quality.get('guidance', '')}"
+                        f"Page {page_num} could not be read: {quality.get('guidance', '')}"
                     )
                     continue
+                if not quality.get("passed", False) and quality.get("guidance"):
+                    errors.append(str(quality["guidance"]))
 
                 prep = preprocess_image(page_path, str(prep_dir))
                 ocr_result = run_ocr(prep["preprocessed_path"])
@@ -336,6 +338,7 @@ def _persist(
     pages_processed: int,
 ) -> None:
     ts = now_iso()
+    conn = None
     try:
         conn = _get_db()
 
@@ -435,11 +438,21 @@ def _persist(
         )
 
         conn.commit()
-        conn.close()
         logger.info("lab_scan_persisted scan_id=%s results=%d", scan_id, len(results))
 
     except Exception as exc:
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         logger.error("lab_scan_persist_error scan_id=%s err=%s", scan_id, exc)
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-# SUB ROSA — Feature Specification
+# Inochi — Feature Specification
 
 > Master inventory of all platform features. No proposed feature is omitted. Priority tiers separate core MVP delivery from advanced and future capabilities. See [DEVELOPMENT_ROADMAP.md](./DEVELOPMENT_ROADMAP.md) for sequencing.
 
@@ -22,7 +22,7 @@
 | **Medical Document Upload** | Essential | Upload PDF reports, lab sheets, prescriptions, and supported medical photos with file-type/size validation and preview. | Object Storage, Auth |
 | **Medical Report Organization** | Supporting | Chronological & category-grouped view (Labs, Prescriptions, Scans, Notes) linking back to source files. | Document Upload, Parser |
 | **Prescription Summary** | Supporting | Plain-language breakdown of extracted medications, dosage, timing, and verification caution banner. | OCR/PDF Parser, LLM |
-| **Patient Health Dashboard** | Essential | Central `SUB ROSA HEALTH HUB` showing upload status, organized summary, rPPG history, and clinician review status. | Auth, Records DB |
+| **Patient Health Dashboard** | Essential | Central `Inochi HEALTH HUB` showing upload status, organized summary, rPPG history, and clinician review status. | Auth, Records DB |
 | **PDF Report Generation** | Supporting | Export concise, provenance-labeled patient summary PDF (including safety disclaimer and clinician status) for clinic visits. | Backend PDF service |
 | **Multilingual Assistant** | Supporting | Chat/Q&A interface supporting multiple languages for explaining uploaded terms and guiding platform use (non-diagnostic). | LLM API, Translation/Prompt guardrails |
 | **Follow-up Information** | Essential | Display clinician-confirmed next steps, suggested clinic tests to discuss, and upcoming check-in reminders. | Clinician Review |

@@ -1,7 +1,7 @@
 import { store } from './services/store.js';
-import { initPwa } from './pwa.js';
-import { renderSidebarMarkup, bindSidebarEvents } from './components/Sidebar.js?v=22';
-import { renderTopHeader } from './components/TopHeader.js?v=23';
+import { initPwa } from './pwa.js?v=23';
+import { renderSidebarMarkup, bindSidebarEvents } from './components/Sidebar.js?v=23';
+import { renderTopHeader } from './components/TopHeader.js?v=27';
 import { openEmergencySosModal } from './components/SosModal.js';
 import { checkDueMedicineReminders } from './services/reminderEngine.js';
 import { showToast, icon } from './utils/dom.js';
@@ -17,27 +17,27 @@ import {
   setProfileLandingMode,
   setSidebarTransitioning
 } from './utils/motion.js?v=24';
-import { scrollToProfileContent, syncHeartIntroGreeting } from './components/HeartIntroStage.js?v=22';
+import { scrollToProfileContent, syncHeartIntroGreeting } from './components/HeartIntroStage.js?v=23';
 
-import { renderPatientProfilePage, bindPatientProfilePage, bindPatientProfileContent } from './pages/PatientProfilePage.js?v=25';
-import { renderAboutSubRosaPage, bindAboutSubRosaPage } from './pages/AboutSubRosaPage.js?v=20';
+import { renderPatientProfilePage, bindPatientProfilePage, bindPatientProfileContent } from './pages/PatientProfilePage.js?v=28';
+import { renderAboutSubRosaPage, bindAboutSubRosaPage } from './pages/AboutSubRosaPage.js?v=21';
 import { renderHealthRecordsPage, bindHealthRecordsPage } from './pages/HealthRecordsPage.js';
-import { renderMedicalDocumentsPage, bindMedicalDocumentsPage } from './pages/MedicalDocumentsPage.js';
+import { renderMedicalDocumentsPage, bindMedicalDocumentsPage } from './pages/MedicalDocumentsPage.js?v=30';
 import { renderSymptomsHistoryPage, bindSymptomsHistoryPage } from './pages/SymptomsHistoryPage.js';
 import { renderClinicalReviewPage, bindClinicalReviewPage } from './pages/ClinicalReviewPage.js?v=20';
-import { renderTouchlessScannerPage, bindTouchlessScannerPage, cleanupTouchlessScannerPage, isPulseStudioMounted, updateTouchlessScannerHistory } from './rppg/heartbeat/TouchlessScannerPage.js?v=20';
-import { renderSmartwatchPage, bindSmartwatchPage, cleanupSmartwatchPage } from './smartwatch/SmartwatchPage.js';
+import { renderTouchlessScannerPage, bindTouchlessScannerPage, cleanupTouchlessScannerPage, isPulseStudioMounted, updateTouchlessScannerHistory } from './rppg/heartbeat/TouchlessScannerPage.js?v=33';
+import { renderSmartwatchPage, bindSmartwatchPage, cleanupSmartwatchPage } from './smartwatch/SmartwatchPage.js?v=23';
 import { renderCalorieCalculatorPage, bindCalorieCalculatorPage } from './pages/CalorieCalculatorPage.js';
-import { renderPrescriptionScannerPage, bindPrescriptionScannerPage } from './pages/PrescriptionScannerPage.js';
-import { renderPrescriptionSummaryPage, bindPrescriptionSummaryPage } from './pages/PrescriptionSummaryPage.js';
+import { renderPrescriptionScannerPage, bindPrescriptionScannerPage } from './pages/PrescriptionScannerPage.js?v=2';
+import { renderPrescriptionSummaryPage, bindPrescriptionSummaryPage } from './pages/PrescriptionSummaryPage.js?v=2';
 import { renderLabReportsPage, bindLabReportsPage } from './pages/LabReportsPage.js';
 import { renderMedicalReportsPage, bindMedicalReportsPage } from './pages/MedicalReportsPage.js';
-import { renderAiAssistantPage, bindAiAssistantPage, cleanupAiAssistantPage } from './pages/AiAssistantPage.js';
+import { renderAiAssistantPage, bindAiAssistantPage, cleanupAiAssistantPage } from './pages/AiAssistantPage.js?v=23';
 import { renderFollowUpPage, bindFollowUpPage } from './pages/FollowUpPage.js';
 import { getUiCopy } from './utils/i18n.js';
 import { renderNotificationsPage, bindNotificationsPage } from './pages/NotificationsPage.js';
 import { renderSettingsPage, bindSettingsPage } from './pages/SettingsPage.js?v=20';
-import { renderHelpSupportPage, bindHelpSupportPage, cleanupHelpSupportPage } from './pages/HelpSupportPage.js?v=20';
+import { renderHelpSupportPage, bindHelpSupportPage, cleanupHelpSupportPage } from './pages/HelpSupportPage.js?v=21';
 import { renderQrViewPage, bindQrViewPage } from './pages/QrViewPage.js';
 import { renderAuthPage, renderAuthLoading, bindAuthPage } from './pages/AuthPage.js';
 
@@ -58,7 +58,7 @@ const ROUTES = {
   'follow-up': { title: 'Recommendations', section: 'Health Tools', titleKey: 'navRecommendations', sectionKey: 'sectionHealthTools', render: renderFollowUpPage, bind: bindFollowUpPage },
   notifications: { title: 'Notifications', section: 'Account', render: renderNotificationsPage, bind: bindNotificationsPage },
   settings: { title: 'Settings', section: 'Account', render: renderSettingsPage, bind: bindSettingsPage },
-  about: { title: 'About SUB ROSA', section: 'Account', render: renderAboutSubRosaPage, bind: bindAboutSubRosaPage },
+  about: { title: 'About Inochi', section: 'Account', render: renderAboutSubRosaPage, bind: bindAboutSubRosaPage },
   help: { title: 'Help & Safety', section: 'Account', render: renderHelpSupportPage, bind: bindHelpSupportPage, cleanup: cleanupHelpSupportPage },
   'qr-view': { title: 'QR Medical Access', section: 'My Health', render: renderQrViewPage, bind: bindQrViewPage }
 };
@@ -249,7 +249,7 @@ function renderApp() {
         lastAuthRenderKey = key;
       }
     }
-    document.title = 'SUB ROSA — Loading';
+    document.title = 'Inochi — Detect to Protect';
     return;
   }
 
@@ -278,7 +278,7 @@ function renderApp() {
         lastAuthRenderKey = key;
       }
     }
-    document.title = `${authMode === 'signup' ? 'Create Account' : 'Sign In'} — SUB ROSA`;
+    document.title = `${authMode === 'signup' ? 'Create Account' : 'Sign In'} — Inochi`;
     return;
   }
 
@@ -317,7 +317,7 @@ function renderApp() {
   const routeMeta = ROUTES[routeKey];
   const t = getUiCopy(state.preferredLanguage);
   const pageTitle = routeMeta.titleKey ? t[routeMeta.titleKey] : routeMeta.title;
-  document.title = `${pageTitle} — SUB ROSA`;
+  document.title = `${pageTitle} — Inochi`;
 
   const routeChanged = lastRoute !== routeKey;
   if (lastRoute && routeChanged && ROUTES[lastRoute]?.cleanup) {
@@ -450,7 +450,7 @@ function renderApp() {
       }
     } catch (err) {
       cleanupPageMotion(pageRoot);
-      console.error('SUB ROSA render error:', err);
+      console.error('Inochi render error:', err);
       pageRoot.innerHTML = `<section class="surface-card"><h1 class="card-title">Unable to render view</h1><p class="card-subtitle">${String(err?.message || err)}</p></section>`;
     }
   }
@@ -462,7 +462,7 @@ function renderApp() {
   if (footerEl) {
     footerEl.innerHTML = `
       <div>
-        <strong>SUB ROSA</strong> v1.0 • Team SUB ROSA, MVGR College of Engineering • Organizes health information for clinician review; does not diagnose or prescribe.
+        <strong>Inochi</strong> — <em>Detect to Protect</em> • v1.0 • Team Inochi, MVGR College of Engineering • Organizes health information for clinician review; does not diagnose or prescribe.
       </div>
       <div class="app-footer__links">
         <a href="#/about">About</a>

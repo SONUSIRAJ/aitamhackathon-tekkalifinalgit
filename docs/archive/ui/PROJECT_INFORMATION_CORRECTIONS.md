@@ -1,4 +1,4 @@
-# Project Information Corrections — SUB ROSA
+# Project Information Corrections — Inochi
 
 **Date:** 2026-12-16
 

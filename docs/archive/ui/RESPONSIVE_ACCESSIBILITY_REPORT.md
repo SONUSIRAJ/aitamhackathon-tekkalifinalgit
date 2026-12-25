@@ -1,4 +1,4 @@
-# Responsive & Accessibility Report — SUB ROSA
+# Responsive & Accessibility Report — Inochi
 
 **Date:** 2026-12-16
 

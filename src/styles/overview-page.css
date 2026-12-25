@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SUB ROSA — Overview / Home Page Scoped Styles (.ov-*)
+   Inochi — Overview / Home Page Scoped Styles (.ov-*)
    Clean Healthcare Welcome + Guidance + Features Showcase + Active Summary
    ========================================================================== */
 
@@ -47,8 +47,11 @@
 }
 
 .ov-hero__brand {
+  font-family: var(--font-brand);
+  font-size: 1.14em;
   color: var(--color-teal-700);
   font-weight: 700;
+  letter-spacing: 0.015em;
 }
 
 .ov-hero__desc {
@@ -66,7 +69,7 @@
   margin-block-start: var(--space-5);
 }
 
-/* Real Product Preview Frame (HTML/CSS Miniature Workspace — shows actual SUB ROSA UI) */
+/* Real Product Preview Frame (HTML/CSS Miniature Workspace — shows actual Inochi UI) */
 .ov-preview {
   display: flex;
   align-items: flex-end;
@@ -234,7 +237,7 @@
   place-items: center;
 }
 
-/* 2. Middle Split Row: Why SUB ROSA? + How to Use SUB ROSA? */
+/* 2. Middle Split Row: Why Inochi? + How to Use Inochi? */
 .ov-mid-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);

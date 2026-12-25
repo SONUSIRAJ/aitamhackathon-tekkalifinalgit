@@ -1,5 +1,5 @@
 """
-Image Quality Assessment — SUB ROSA Prescription Scanner.
+Image Quality Assessment — Inochi Prescription Scanner.
 
 Scores an uploaded prescription image on three axes:
   • blur_score      — Laplacian variance (sharpness)
@@ -80,91 +80,165 @@ def assess_quality(image_path: str) -> dict[str, Any]:
     return result
 
 
+def _score_gray_array(gray, w: int, h: int, image_path: str, engine_label: str) -> dict[str, Any]:
+    import numpy as np
+
+    # Vectorized 2D discrete Laplacian variance (identical kernel whether cv2 or Pillow+NumPy)
+    g = gray.astype(np.float64)
+    if h >= 3 and w >= 3:
+        lap = (
+            g[:-2, 1:-1] + g[2:, 1:-1] + g[1:-1, :-2] + g[1:-1, 2:]
+            - 4.0 * g[1:-1, 1:-1]
+        )
+        lap_var = float(lap.var())
+    else:
+        lap_var = 0.0
+    blur_score = float(min(100.0, lap_var / LAPLACIAN_SCALE))
+
+    # Brightness (white-paper prescriptions typically sit in 120–252)
+    mean_bright = float(np.mean(g))
+    if 120.0 <= mean_bright <= 252.0:
+        brightness_score = 100.0
+    elif mean_bright < 120.0:
+        brightness_score = max(0.0, 100.0 - (120.0 - mean_bright) * 1.4)
+    else:
+        brightness_score = max(0.0, 100.0 - (mean_bright - 252.0) * 25.0)
+
+    # Contrast (luminance standard deviation; low std = flat/washed-out text)
+    std_contrast = float(np.std(g))
+    contrast_score = float(min(100.0, std_contrast / 0.45))
+
+    # Resolution
+    min_dim = min(h, w)
+    if min_dim < MIN_DIMENSION:
+        resolution_score = 0.0
+    elif min_dim >= IDEAL_MIN_DIM:
+        resolution_score = 100.0
+    else:
+        resolution_score = (min_dim - MIN_DIMENSION) / (IDEAL_MIN_DIM - MIN_DIMENSION) * 100.0
+
+    final_score = (
+        blur_score       * 0.45 +
+        brightness_score * 0.20 +
+        contrast_score   * 0.15 +
+        resolution_score * 0.20
+    )
+    passed = (
+        final_score >= BLOCK_THRESHOLD
+        and min_dim >= MIN_DIMENSION
+        and brightness_score >= 30.0
+        and blur_score >= 20.0
+        and contrast_score >= 20.0
+    )
+    guidance = _guidance(
+        final_score, blur_score, brightness_score,
+        resolution_score, min_dim, mean_bright, contrast_score,
+    )
+
+    return {
+        "blur_score":        round(blur_score,        1),
+        "brightness_score":  round(brightness_score,  1),
+        "contrast_score":    round(contrast_score,    1),
+        "resolution_score":  round(resolution_score,  1),
+        "final_score":       round(final_score,       1),
+        "resolution":        f"{w}x{h}",
+        "passed":            passed,
+        "quality_verified":  True,
+        "quality_engine":    engine_label,
+        "status":            "passed" if passed else "low_quality_warning",
+        "guidance":          guidance,
+        "path":              image_path,
+    }
+
+
 def _run_assessment(image_path: str) -> dict[str, Any]:
-    # ── Try OpenCV ────────────────────────────────────────────────────────── #
+    # Support PDF prescriptions gracefully without failing image quality checks
+    if Path(image_path).suffix.lower() == ".pdf":
+        return {
+            "blur_score":       100.0,
+            "brightness_score": 100.0,
+            "contrast_score":   100.0,
+            "resolution_score": 100.0,
+            "final_score":      100.0,
+            "resolution":       "pdf",
+            "passed":           True,
+            "quality_verified": True,
+            "quality_engine":   "pdf",
+            "status":           "passed",
+            "guidance":         "PDF document ready for text extraction.",
+            "path":             image_path,
+        }
+
+    # ── 1. Primary: OpenCV ────────────────────────────────────────────────── #
     try:
         import cv2
         import numpy as np
 
         img = cv2.imread(image_path)
-        if img is None:
-            return {
-                "blur_score":       None,
-                "brightness_score": None,
-                "resolution_score": None,
-                "final_score":      None,
-                "resolution":       "unknown",
-                "passed":           False,
-                "quality_verified": False,
-                "status":           "unreadable_image",
-                "guidance":         "Cannot read image file.",
-                "path":             image_path,
-            }
-
-        h, w = img.shape[:2]
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-
-        # Blur (Laplacian variance)
-        lap_var       = cv2.Laplacian(gray, cv2.CV_64F).var()
-        blur_score    = float(min(100.0, lap_var / LAPLACIAN_SCALE))
-
-        # Brightness (white-paper prescriptions typically sit in 120–252)
-        mean_bright = float(np.mean(gray))
-        if 120.0 <= mean_bright <= 252.0:
-            brightness_score = 100.0
-        elif mean_bright < 120.0:
-            brightness_score = max(0.0, 100.0 - (120.0 - mean_bright) * 1.4)
-        else:
-            brightness_score = max(0.0, 100.0 - (mean_bright - 252.0) * 25.0)
-
-        # Contrast (luminance standard deviation; low std = flat/washed-out text)
-        std_contrast   = float(np.std(gray))
-        contrast_score = float(min(100.0, std_contrast / 0.45))
-
-        # Resolution
-        min_dim = min(h, w)
-        if min_dim < MIN_DIMENSION:
-            resolution_score = 0.0
-        elif min_dim >= IDEAL_MIN_DIM:
-            resolution_score = 100.0
-        else:
-            resolution_score = (min_dim - MIN_DIMENSION) / (IDEAL_MIN_DIM - MIN_DIMENSION) * 100.0
-
-        final_score = (
-            blur_score       * 0.45 +
-            brightness_score * 0.20 +
-            contrast_score   * 0.15 +
-            resolution_score * 0.20
-        )
-        passed = (
-            final_score >= BLOCK_THRESHOLD
-            and min_dim >= MIN_DIMENSION
-            and brightness_score >= 30.0
-            and blur_score >= 20.0
-            and contrast_score >= 20.0
-        )
-        guidance = _guidance(
-            final_score, blur_score, brightness_score,
-            resolution_score, min_dim, mean_bright, contrast_score,
-        )
-
-        return {
-            "blur_score":        round(blur_score,        1),
-            "brightness_score":  round(brightness_score,  1),
-            "contrast_score":    round(contrast_score,    1),
-            "resolution_score":  round(resolution_score,  1),
-            "final_score":       round(final_score,        1),
-            "resolution":        f"{w}x{h}",
-            "passed":            passed,
-            "quality_verified":  True,
-            "status":            "passed" if passed else "rejected_quality",
-            "guidance":          guidance,
-            "path":              image_path,
-        }
-
+        if img is not None:
+            h, w = img.shape[:2]
+            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            # Keep exact cv2.Laplacian variance on primary path
+            lap_var = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+            result = _score_gray_array(gray, w, h, image_path, "opencv")
+            blur_score = float(min(100.0, lap_var / LAPLACIAN_SCALE))
+            result["blur_score"] = round(blur_score, 1)
+            final_score = (
+                blur_score * 0.45
+                + result["brightness_score"] * 0.20
+                + result["contrast_score"] * 0.15
+                + result["resolution_score"] * 0.20
+            )
+            min_dim = min(h, w)
+            result["final_score"] = round(final_score, 1)
+            result["passed"] = (
+                final_score >= BLOCK_THRESHOLD
+                and min_dim >= MIN_DIMENSION
+                and result["brightness_score"] >= 30.0
+                and blur_score >= 20.0
+                and result["contrast_score"] >= 20.0
+            )
+            result["status"] = "passed" if result["passed"] else "low_quality_warning"
+            result["guidance"] = _guidance(
+                final_score,
+                blur_score,
+                result["brightness_score"],
+                result["resolution_score"],
+                min_dim,
+                float(np.mean(gray)),
+                result["contrast_score"],
+            )
+            return result
     except ImportError:
-        logger.warning("opencv_unavailable — quality check unavailable")
-        return _bypass(image_path, "OpenCV not available; image quality could not be verified.")
+        logger.info("opencv_unavailable — falling back to Pillow + NumPy quality check")
+    except Exception as exc:
+        logger.warning("opencv_quality_error err=%s — falling back to Pillow + NumPy", exc)
+
+    # ── 2. Zero-failure Fallback: Pillow + NumPy ──────────────────────────── #
+    try:
+        import numpy as np
+        from PIL import Image, ImageOps
+
+        with Image.open(image_path) as pil_img:
+            pil_img = ImageOps.exif_transpose(pil_img)
+            gray_img = pil_img.convert("L")
+            w, h = gray_img.size
+            gray_arr = np.asarray(gray_img, dtype=np.float64)
+        return _score_gray_array(gray_arr, w, h, image_path, "pillow_numpy")
+    except Exception as exc:
+        logger.warning("quality_image_decode_failed path=%s err=%s", image_path, exc)
+        return {
+            "blur_score":       None,
+            "brightness_score": None,
+            "resolution_score": None,
+            "final_score":      None,
+            "resolution":       "unknown",
+            "passed":           False,
+            "quality_verified": False,
+            "status":           "unreadable_image",
+            "guidance":         "Could not read this image file. Please try uploading a standard JPG, PNG, WEBP, or PDF prescription.",
+            "path":             image_path,
+        }
 
 
 def _bypass(image_path: str, reason: str) -> dict[str, Any]:

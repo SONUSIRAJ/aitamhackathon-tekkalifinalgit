@@ -1,4 +1,4 @@
-# SUB ROSA — System Architecture
+# Inochi — System Architecture
 
 > Defines strict module boundaries across Frontend, Backend, Database, AI Layer, and Additional Services. Technology selections are detailed in [TECH_STACK.md](./TECH_STACK.md).
 

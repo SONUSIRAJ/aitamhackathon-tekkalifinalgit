@@ -1,5 +1,5 @@
 """
-Normalized Relational SQLite Database Engine for SUB ROSA Backend.
+Normalized Relational SQLite Database Engine for Inochi Backend.
 
 Implements all 30 normalized tables with foreign keys, indexes, constraints,
 transactions, and clean synthetic demo seeding tied to unified patient_id.
@@ -1195,7 +1195,7 @@ class SubRosaSQLiteDB:
                 "partially_verified", "2026-11-01T09:00:00Z", ts,
             ),
         )
-        ins("patient_identifiers", ("id-1", "PT-SR-0042", "SUB ROSA MRN", "SR-****-0042", "SUB ROSA Hub", 1, ts))
+        ins("patient_identifiers", ("id-1", "PT-SR-0042", "Inochi MRN", "SR-****-0042", "Inochi Hub", 1, ts))
         ins("patient_identifiers", ("id-2", "PT-SR-0042", "ABHA Health ID (Demo)", "91-****-****-4201", "ABDM Sandbox (Demo)", 0, ts))
         ins("patient_contacts", ("cnt-1", "PT-SR-0042", "+91-90000-00042", "+91-90000-00049", "demo.patient@subrosa.example", "Phone & In-App", ts))
         ins("patient_addresses", ("addr-1", "PT-SR-0042", "Home", "42-18 MVP Colony", "Near Health Park", "Visakhapatnam", "Andhra Pradesh", "530017", "India", 1, ts))
@@ -1245,7 +1245,7 @@ class SubRosaSQLiteDB:
                 "November CBC report shows low Hemoglobin (11.4 g/dL) alongside 3-week fatigue and oral iron supplementation; discuss ferritin, MCV, and vitamin B12 testing with Dr. Kavita Rao.",
                 "Documented fatigue paired with Hemoglobin 11.4 g/dL and suspected iron-deficiency anemia warrants confirmatory iron and B12 indices.",
                 json.dumps(["Hemoglobin: 11.4 g/dL (2026-11-21 CBC PDF)", "Suspected Iron-Deficiency Anemia", "Persistent fatigue (3 weeks)"]),
-                json.dumps({"guideline_name": "Primary Care Anemia & CBC Evaluation Protocol", "source_publisher": "SUB ROSA Clinical Reference / ICMR", "guideline_version": "v1"}),
+                json.dumps({"guideline_name": "Primary Care Anemia & CBC Evaluation Protocol", "source_publisher": "Inochi Clinical Reference / ICMR", "guideline_version": "v1"}),
                 "Lab sheet findings support clinician discussion; confirm indices before altering iron dosage.",
                 "prompt",
                 1,
@@ -1319,7 +1319,7 @@ class SubRosaSQLiteDB:
             demo_recs,
         )
 
-        ins("clinician_profiles", ("CLN-DR-09", "DEMO-DR-09", "Dr. Kavita Rao (Demo)", "Internal Medicine", "APMC-DEMO-4921", "SUB ROSA Partner Clinic", "dr.rao@subrosa.example"))
+        ins("clinician_profiles", ("CLN-DR-09", "DEMO-DR-09", "Dr. Kavita Rao (Demo)", "Internal Medicine", "APMC-DEMO-4921", "Inochi Partner Clinic", "dr.rao@subrosa.example"))
         ins("patient_clinician_assignments", ("asg-1", "PT-SR-0042", "CLN-DR-09", "Primary Reviewer", "read_review_verify", "active", future_expiry, ts))
         ins("caregiver_profiles", ("CG-01", "DEMO-CG-01", "Meera Sharma (Demo)", "Spouse", "+91-90000-00043", "caregiver.meera@subrosa.example"))
         ins("caregiver_authorizations", ("cga-1", "PT-SR-0042", "CG-01", "view_summary", "active", future_expiry, ts))
@@ -1328,7 +1328,7 @@ class SubRosaSQLiteDB:
             """INSERT INTO appointments
                (id, patient_id, clinician_id, title, visit_mode, scheduled_at, location, status, notes, updated_at)
                VALUES (?,?,?,?,?,?,?,?,?,?)""",
-            ("apt-1", "PT-SR-0042", "CLN-DR-09", "CBC & Fatigue Follow-up Consultation", "In-Person", "2026-12-02T10:30:00Z", "SUB ROSA Partner Clinic Room 4", "Upcoming", "Carry Nov CBC PDF and recent vitals.", ts),
+            ("apt-1", "PT-SR-0042", "CLN-DR-09", "CBC & Fatigue Follow-up Consultation", "In-Person", "2026-12-02T10:30:00Z", "Inochi Partner Clinic Room 4", "Upcoming", "Carry Nov CBC PDF and recent vitals.", ts),
         )
 
         for c_row in [
@@ -1347,7 +1347,7 @@ class SubRosaSQLiteDB:
             "msg-demo-1",
             "conv-demo-1",
             "assistant",
-            "Hello! I am the SUB ROSA AI Health Companion. Ask me to explain uploaded reports with source citations, prepare medicine reminders, or propose profile updates—every change asks for your approval first.",
+            "Hello! I am the Inochi AI Health Companion. Ask me to explain uploaded reports with source citations, prepare medicine reminders, or propose profile updates—every change asks for your approval first.",
             "en",
             "ai_suggested",
             "[]",

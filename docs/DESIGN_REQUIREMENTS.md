@@ -1,6 +1,6 @@
-# SUB ROSA — Design Requirements
+# Inochi — Design Requirements
 
-> Derived directly from the visual language, layout hierarchy, and clinical safety indicators of the 6-page reference PDF (`SUB_ROSA_Medical_Hackathon_Illustrated_Refined.pdf`).
+> Derived directly from the visual language, layout hierarchy, and clinical safety indicators of the 6-page reference PDF (`Inochi_Medical_Hackathon_Illustrated_Refined.pdf`).
 
 ## 1. Brand & Color System (From Reference PDF)
 

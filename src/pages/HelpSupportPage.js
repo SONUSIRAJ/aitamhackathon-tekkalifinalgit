@@ -7,11 +7,11 @@ import { closeModal, openModal } from '../components/Modal.js';
 import { apiClient } from '../services/apiClient.js';
 
 const DEFAULT_TEAM_CONFIG = {
-  team_title: 'A Project Work by SUB ROSA Team',
+  team_title: 'A Project Work by Inochi Team',
   institution: PROJECT_IDENTITY.institution,
   mvgr_photo_url: '',
   ending_info:
-    'Developed at MVGR College of Engineering as a Student Healthcare Innovation Prototype (SUB ROSA v1.0). Built to help patients organize personal health records, understand lab reports, track wound progress, and prepare structured summaries for qualified clinician evaluation—never as a substitute for professional medical diagnosis or treatment.',
+    'Developed at MVGR College of Engineering as a Student Healthcare Innovation Prototype (Inochi v1.0). Built to help patients organize personal health records, understand lab reports, track wound progress, and prepare structured summaries for qualified clinician evaluation—never as a substitute for professional medical diagnosis or treatment.',
   members: [
     { id: 'tm-1', name: 'SONU SIRAJ', role: 'Team Lead', photo_url: '' },
     { id: 'tm-2', name: 'AKSHAY', role: 'Backend & Security', photo_url: '' },
@@ -79,25 +79,25 @@ export function renderHelpSupportPage(state = {}) {
       <div class="ab-main-col">
         ${renderSafetyBanner()}
 
-        <!-- PAGE 1: ABOUT SUB ROSA -->
-        <section class="ab-hero" id="sec-about" data-ab-topic="about sub rosa safety centre innovations">
+        <!-- PAGE 1: ABOUT Inochi -->
+        <section class="ab-hero" id="sec-about" data-ab-topic="about inochi safety centre innovations">
           <div>
             <h1 class="ab-hero__title">About &amp; Safety Centre</h1>
             <p class="ab-hero__sub">
-              A complete guide to SUB ROSA — its purpose, dual innovations, system architecture, Medical RAG knowledge grounding, provenance standards, and clinical safety commitments.
+              Inochi — <strong>Detect to Protect</strong>. A complete guide to its purpose, dual innovations, system architecture, Medical RAG knowledge grounding, provenance standards, and clinical safety commitments.
             </p>
           </div>
           <div style="text-align:right;">
             <div style="font-size:var(--text-sm);font-weight:600;color:var(--text-primary);">${escapeHtml(PROJECT_IDENTITY.team)} • ${escapeHtml(PROJECT_IDENTITY.institution)}</div>
-            <div class="num-tabular" style="font-size:var(--text-xs);opacity:0.88;margin-top:4px;">${escapeHtml(PROJECT_IDENTITY.classification)} • SUB ROSA v1.0</div>
+            <div class="num-tabular" style="font-size:var(--text-xs);opacity:0.88;margin-top:4px;">${escapeHtml(PROJECT_IDENTITY.classification)} • Inochi v1.0</div>
           </div>
         </section>
 
-        <div class="grid-2" data-ab-topic="about sub rosa innovations idrs rppg">
+        <div class="grid-2" data-ab-topic="about inochi innovations idrs rppg">
           <section class="ab-card">
-            <h2 class="ab-sec-head"><span class="ab-ico ab-ico--blue">${icon('info', 'ui-ico', 18)}</span> About SUB ROSA</h2>
+            <h2 class="ab-sec-head"><span class="ab-ico ab-ico--blue">${icon('info', 'ui-ico', 18)}</span> About Inochi</h2>
             <p class="card-subtitle" style="font-size:var(--text-base);line-height:1.6;">
-              SUB ROSA is a Student Healthcare Innovation Prototype developed by Team SUB ROSA at MVGR College of Engineering. It helps patients organize medical records, understand lab trends, describe symptoms, and prepare structured summaries for clinical visits.
+              Inochi is a Student Healthcare Innovation Prototype developed by Team Inochi at MVGR College of Engineering. It helps patients organize medical records, understand lab trends, describe symptoms, and prepare structured summaries for clinical visits.
             </p>
           </section>
 
@@ -110,8 +110,8 @@ export function renderHelpSupportPage(state = {}) {
           </section>
         </div>
 
-        <section class="ab-card" id="sec-how" data-ab-topic="how sub rosa works patient journey">
-          <h2 class="ab-sec-head"><span class="ab-ico ab-ico--teal">${icon('followup', 'nav-link__icon')}</span> How SUB ROSA Works – Patient Flow</h2>
+        <section class="ab-card" id="sec-how" data-ab-topic="how inochi works patient journey">
+          <h2 class="ab-sec-head"><span class="ab-ico ab-ico--teal">${icon('followup', 'nav-link__icon')}</span> How Inochi Works – Patient Flow</h2>
           <div class="ab-flow">
             <div class="ab-flow-step"><span class="ab-ico ab-ico--teal">${icon('user', 'nav-link__icon')}</span><strong>Patient</strong><span>Adds health info</span></div>
             <span class="ab-arrow">&rarr;</span>
@@ -257,7 +257,7 @@ export function renderHelpSupportPage(state = {}) {
           <section class="ab-card" id="sec-faqs" data-ab-topic="faq questions answers">
             <h2 class="ab-sec-head">Frequently Asked Questions</h2>
             <div style="display:grid;gap:8px;font-size:var(--text-sm);">
-              <details><summary style="cursor:pointer;font-weight:600;">Does SUB ROSA diagnose diseases or prescribe medicines?</summary><p class="card-subtitle" style="margin-top:4px;">No. SUB ROSA organizes records and provides screening aids for qualified clinician review only.</p></details>
+              <details><summary style="cursor:pointer;font-weight:600;">Does Inochi diagnose diseases or prescribe medicines?</summary><p class="card-subtitle" style="margin-top:4px;">No. Inochi organizes records and provides screening aids for qualified clinician review only.</p></details>
               <details><summary style="cursor:pointer;font-weight:600;">Are Pulse Scan camera frames uploaded?</summary><p class="card-subtitle" style="margin-top:4px;">No. Contactless rPPG processing runs locally in your browser; only estimated BPM &amp; quality metrics are saved.</p></details>
               <details><summary style="cursor:pointer;font-weight:600;">What is the difference between SQLite and Qdrant?</summary><p class="card-subtitle" style="margin-top:4px;">SQLite stores private patient records; Qdrant stores approved medical reference vectors separately.</p></details>
             </div>
@@ -279,7 +279,7 @@ export function renderHelpSupportPage(state = {}) {
         <section class="ab-team-showcase" id="ab-team" data-ab-topic="team sonu siraj akshay pranav jashu mvgr">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);flex-wrap:wrap;">
             <div>
-              <div style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.06em;opacity:0.82;">SUB ROSA — Personal Health Companion</div>
+              <div style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.06em;opacity:0.82;">Inochi — Detect to Protect</div>
               <h2 id="ab-team-heading" style="font-size:1.45rem;font-weight:700;color:var(--text-primary);margin-top:2px;">${escapeHtml(aboutCfg.team_title || DEFAULT_TEAM_CONFIG.team_title)}</h2>
             </div>
             <button type="button" class="btn btn--secondary btn--sm" id="ab-edit-team-btn">Edit Footer</button>
@@ -312,7 +312,7 @@ export function renderHelpSupportPage(state = {}) {
               </div>
               <div>
                 <div style="font-weight:700;font-size:var(--text-sm);">${escapeHtml(aboutCfg.institution || PROJECT_IDENTITY.institution)}</div>
-                <div style="font-size:var(--text-xs);opacity:0.86;">${escapeHtml(PROJECT_IDENTITY.classification)} • SUB ROSA v1.0</div>
+                <div style="font-size:var(--text-xs);opacity:0.86;">${escapeHtml(PROJECT_IDENTITY.classification)} • Inochi v1.0</div>
               </div>
               <button type="button" class="btn btn--secondary btn--sm" id="ab-upload-mvgr-btn" style="margin-inline-start:8px;">Edit MVGR Photo</button>
             </div>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SUB ROSA Component Library — Clean White Healthcare Surfaces
+   Inochi Component Library — Clean White Healthcare Surfaces
    ========================================================================== */
 
 /* Surface Cards & Nested Sub-Panels — Frosted Ceramic Glass */
@@ -729,6 +729,8 @@
   border: 1px solid rgba(15, 23, 42, 0.10);
   border-radius: 22px;
   max-inline-size: min(680px, 92dvw);
+  max-block-size: min(88dvh, 780px);
+  overflow-y: auto;
   inline-size: 100%;
   box-shadow: var(--glass-specular), var(--glass-shadow-floating);
   background: rgba(255, 255, 255, 0.88);

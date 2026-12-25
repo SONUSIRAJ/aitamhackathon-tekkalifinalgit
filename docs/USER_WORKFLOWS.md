@@ -1,4 +1,4 @@
-# SUB ROSA — User Workflows & Roles
+# Inochi — User Workflows & Roles
 
 > Defines user roles, permissions, and step-by-step operational flows across Innovation 01, Innovation 02, and platform services.
 

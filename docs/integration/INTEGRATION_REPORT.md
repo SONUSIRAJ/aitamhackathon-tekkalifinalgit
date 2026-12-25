@@ -16,7 +16,7 @@
    - **Eye Scanner:** Preserved original `web_app/` (`index.html`, `styles.css`, `app.js`) served at `/eye-scanner/` inside a seamless same-origin iframe from `#/eye-scanner`. Asset paths were updated from `/static/*` to `./*`. Zero CSS/JS leakage.
 
 2. **Authentication Integration (Eye Scanner):**
-   - `backend/app/routers/eye_scanner_api.py` protects every Eye Scanner endpoint with router-level `Depends(get_current_user)` (the existing SUB ROSA session token / role auth system).
+   - `backend/app/routers/eye_scanner_api.py` protects every Eye Scanner endpoint with router-level `Depends(get_current_user)` (the existing Inochi session token / role auth system).
    - No separate login system was created.
    - `eye_scanner/web_app/app.js` attaches `Authorization: Bearer <token>` and `X-Demo-Role: <role>` to all `fetch()` calls, XHR uploads (`postWithProgress`), and protected artifact `<img>` elements (fetched as authenticated Blobs).
    - Audit logging (`log_audit`) is recorded for analysis endpoints.

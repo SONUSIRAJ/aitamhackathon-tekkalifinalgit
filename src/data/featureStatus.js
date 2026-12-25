@@ -1,18 +1,19 @@
 /**
- * Centralized, verified SUB ROSA feature-status and safety registry.
+ * Centralized, verified Inochi feature-status and safety registry.
  * Mirrors backend/app/services/feature_status.py so all UI pages stay consistent.
  */
 
 export const PROJECT_IDENTITY = {
-  name: 'SUB ROSA',
-  team: 'Team SUB ROSA',
+  name: 'Inochi',
+  tagline: 'Detect to Protect',
+  team: 'Team Inochi',
   institution: 'MVGR College of Engineering',
   classification: 'Student Healthcare Innovation Prototype'
 };
 
 export const CLINICAL_LIMITATIONS = [
-  'SUB ROSA does not independently diagnose diseases.',
-  'SUB ROSA does not prescribe or modify medicines.',
+  'Inochi does not independently diagnose diseases.',
+  'Inochi does not prescribe or modify medicines.',
   'Disease-risk screening is not a confirmed diagnosis.',
   'The cardiovascular heuristic (CVD-Heuristic-Factor-Screen-v1) is not a validated clinical probability.',
   'Medical image AI inference is unavailable until specialist models are configured and evaluated.',

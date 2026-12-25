@@ -1,17 +1,50 @@
 .env
 .env.*
 !.env.example
+
+# Local TLS certificates & private keys
+*.pem
+*.key
+
+# Databases & runtime data
 *.db
 *.db-journal
+*.db-wal
+*.db-shm
 *.sqlite
-*.zip
-__pycache__/
-*.pyc
+*.sqlite3
+backend/runtime_data/
+
+# Python environments & caches
 .venv/
 .venv-win/
 venv/
-__MACOSX/
-_snapshots/
-backend/runtime_data/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend
 node_modules/
+dist/
+build/
+
+# Logs, archives & snapshots
+*.log
+*.zip
+_snapshots/
+
+# Large medical datasets (exceed GitHub 100 MB limit)
+medical_knowledge/raw/
+medical_knowledge/extracted/
+
+# OS & editor metadata
+__MACOSX/
+._*
 .DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

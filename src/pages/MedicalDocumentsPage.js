@@ -4,7 +4,8 @@ import { renderProvenanceBadge } from '../components/ProvenanceBadge.js';
 import { closeModal, openModal } from '../components/Modal.js';
 import { PrescriptionScannerModal } from '../components/PrescriptionScannerModal.js';
 import { apiClient } from '../services/apiClient.js';
-import { openStartWoundModal, openWoundDetailModal } from './records/WoundProgressSection.js';
+import { openStartWoundModal, openWoundDetailModal } from './records/WoundProgressSection.js?v=2';
+import { renderHealthTrendsCardShell, bindHealthTrendsCard } from '../components/HealthTrendsCard.js?v=27';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.webp'];
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -16,8 +17,16 @@ let searchQuery = '';
 let sortOrder = 'newest';
 let visibleLimit = 10;
 
-function mapDocFolder(category) {
-  const c = String(category || '').toLowerCase();
+function isImageDoc(doc) {
+  const mime = String(doc?.mimeType || '').toLowerCase();
+  if (mime.startsWith('image/')) return true;
+  return /\.(png|jpe?g|webp)$/i.test(String(doc?.name || ''));
+}
+
+function mapDocFolder(category, customNames = new Set()) {
+  const raw = String(category || '').trim();
+  const c = raw.toLowerCase();
+  if (customNames.has(c)) return `custom:${raw}`;
   if (c.includes('lab')) return 'lab_reports';
   if (c.includes('prescription') || c === 'rx') return 'prescriptions';
   if (c.includes('medicine')) return 'medicines';
@@ -29,9 +38,10 @@ function mapDocFolder(category) {
 
 function buildUnifiedRecords(state) {
   const items = [];
+  const customNames = new Set((state.recordFolders || []).map((cf) => String(cf.name || '').trim().toLowerCase()).filter(Boolean));
 
   (state.documents || []).forEach((doc) => {
-    const folder = mapDocFolder(doc.category);
+    const folder = mapDocFolder(doc.category, customNames);
     items.push({
       id: doc.id,
       kind: 'document',
@@ -43,6 +53,7 @@ function buildUnifiedRecords(state) {
       description: doc.summary || 'Uploaded health document',
       status: doc.status === 'processed' ? 'Processed' : doc.status || 'Ready to review',
       provenance: doc.provenance || 'extracted',
+      thumbUrl: isImageDoc(doc) ? `/api/documents/${encodeURIComponent(doc.id)}/file` : '',
       raw: doc
     });
   });
@@ -133,9 +144,17 @@ export function renderMedicalDocumentsPage(state) {
     { id: 'other', label: 'Other Records', icon: 'overview', count: counts.other }
   ];
 
+  const matchesFolder = (itemFolder, target) => {
+    if (target === 'all') return true;
+    if (String(target).startsWith('custom:')) {
+      return String(itemFolder).toLowerCase() === String(target).toLowerCase();
+    }
+    return itemFolder === target;
+  };
+
   let filtered = allItems.filter((item) => {
-    if (selectedFolder !== 'all' && item.folder !== selectedFolder) return false;
-    if (filterCategory !== 'all' && item.folder !== filterCategory) return false;
+    if (!matchesFolder(item.folder, selectedFolder)) return false;
+    if (!matchesFolder(item.folder, filterCategory)) return false;
     if (filterDate && !item.date.startsWith(filterDate)) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -241,7 +260,23 @@ export function renderMedicalDocumentsPage(state) {
             (state.recordFolders || []).length
               ? `<div style="margin-block-start:var(--space-3);padding-block-start:var(--space-3);border-block-start:1px solid var(--color-border-subtle);">
                   <div class="card-subtitle" style="margin-block-end:6px;">Custom Folders</div>
-                  ${(state.recordFolders || []).map((cf) => `<div style="font-size:var(--text-xs);padding:4px 8px;">${escapeHtml(cf.name)}</div>`).join('')}
+                  <div class="mr-folder-list">
+                    ${(state.recordFolders || [])
+                      .map((cf) => {
+                        const fid = `custom:${cf.name}`;
+                        const active = String(selectedFolder).toLowerCase() === fid.toLowerCase();
+                        const cnt = allItems.filter((i) => String(i.folder).toLowerCase() === fid.toLowerCase()).length;
+                        return `
+                          <div style="display:flex;align-items:center;gap:4px;">
+                            <button type="button" class="mr-folder-btn ${active ? 'is-active' : ''}" data-mr-folder="${escapeHtml(fid)}" style="flex:1;min-inline-size:0;">
+                              <span class="mr-folder-btn__left">${icon('documents', 'nav-link__icon')} <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(cf.name)}</span></span>
+                              <span class="mr-folder-count">${cnt}</span>
+                            </button>
+                            <button type="button" class="btn btn--ghost btn--sm" data-mr-del-folder="${escapeHtml(cf.id)}" data-mr-del-folder-name="${escapeHtml(cf.name)}" title="Delete folder ${escapeHtml(cf.name)}" aria-label="Delete folder ${escapeHtml(cf.name)}" style="padding:4px 7px;min-block-size:32px;color:var(--color-text-secondary);">&times;</button>
+                          </div>`;
+                      })
+                      .join('')}
+                  </div>
                 </div>`
               : ''
           }
@@ -264,6 +299,11 @@ export function renderMedicalDocumentsPage(state) {
                 <option value="medicines" ${filterCategory === 'medicines' ? 'selected' : ''}>Medicines</option>
                 <option value="medical_history" ${filterCategory === 'medical_history' ? 'selected' : ''}>Medical History</option>
                 <option value="wound_progress" ${filterCategory === 'wound_progress' ? 'selected' : ''}>Wound Progress</option>
+                <option value="other" ${filterCategory === 'other' ? 'selected' : ''}>Other Records</option>
+                ${(state.recordFolders || []).map((cf) => {
+                  const val = `custom:${cf.name}`;
+                  return `<option value="${escapeHtml(val)}" ${String(filterCategory).toLowerCase() === val.toLowerCase() ? 'selected' : ''}>${escapeHtml(cf.name)}</option>`;
+                }).join('')}
               </select>
               <input type="date" id="mr-date-filter" class="field__input" style="width:auto;min-block-size:36px;" value="${escapeHtml(filterDate)}" title="Filter by date">
               <select id="mr-sort-select" class="field__select" style="width:auto;min-block-size:36px;">
@@ -323,6 +363,8 @@ export function renderMedicalDocumentsPage(state) {
           }
         </section>
       </div>
+
+      ${renderHealthTrendsCardShell(state)}
     </div>
   `;
 }
@@ -336,13 +378,15 @@ function openCaptureOrUploadModal(store, mode = 'upload') {
         <div>
           <label class="field__label" for="mr-rec-type">Record Type *</label>
           <select id="mr-rec-type" class="field__select">
-            <option value="Medical Document">Medical Document</option>
-            <option value="Lab Report">Lab Report</option>
+            <option value="Auto-Detect" selected>Auto-Detect (Recommended — sorts automatically)</option>
             <option value="Prescription">Prescription</option>
+            <option value="Lab Report">Lab Report</option>
             <option value="Medicine Photo">Medicine Photo</option>
             <option value="Wound Progress">Wound Progress</option>
             <option value="Medical History">Medical History</option>
+            <option value="Medical Document">Medical Document</option>
             <option value="Other">Other</option>
+            ${(store.getState().recordFolders || []).map((cf) => `<option value="${escapeHtml(cf.name)}">${escapeHtml(cf.name)}</option>`).join('')}
           </select>
         </div>
         <div>
@@ -385,20 +429,31 @@ function openCaptureOrUploadModal(store, mode = 'upload') {
       return;
     }
 
-    if (statusEl) statusEl.textContent = 'Uploading & running OCR extraction...';
+    if (statusEl) statusEl.textContent = 'Uploading, running OCR, and sorting into the right section...';
     try {
       const res = await apiClient.uploadDocument(file, recType);
-      if (res?.document) store.setLocalPreviewUrl(res.document.id, file);
+      const uploaded = res?.document;
+      if (uploaded) store.setLocalPreviewUrl(uploaded.id, file);
       await store.refreshFromBackend();
       closeModal();
-      showToast(`${recType} saved and processed.`);
+      const finalCat = uploaded?.detected_category || uploaded?.category || recType;
+      const itemCount = Number(uploaded?.extracted_items_count || 0);
+      if (finalCat === 'Wound Progress') {
+        showToast('Sorted into Wound Progress — tracking record created!');
+      } else if (finalCat === 'Prescription') {
+        showToast(itemCount ? `Sorted into Prescriptions (${itemCount} medicine(s) ready for review).` : 'Sorted into Prescriptions & sent to Prescription Scanner.');
+      } else if (finalCat === 'Lab Report') {
+        showToast(itemCount ? `Sorted into Lab Reports (${itemCount} parameter(s) extracted).` : 'Sorted into Lab Reports.');
+      } else {
+        showToast(`Sorted into ${finalCat} and processed.`);
+      }
     } catch (err) {
       if (statusEl) statusEl.textContent = err.message || 'Upload failed.';
     }
   });
 }
 
-function openMedicineAnalysisModal(store) {
+function openMedicineAnalysisModal(store, docId = '') {
   openModal({
     title: 'Medicine Analysis',
     bodyHtml: `
@@ -414,14 +469,14 @@ function openMedicineAnalysisModal(store) {
     `
   });
 
-  document.getElementById('mr-med-analyze-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  async function runAnalyze({ useDocId = '' } = {}) {
     const out = document.getElementById('ma-result');
     if (out) out.innerHTML = '<p class="card-subtitle">Analyzing via OCR &amp; medicine catalog...</p>';
     const fd = new FormData();
     const file = document.getElementById('ma-file')?.files?.[0];
     if (file) fd.append('file', file);
-    fd.append('query_name', document.getElementById('ma-name').value.trim());
+    if (useDocId && !file) fd.append('document_id', useDocId);
+    fd.append('query_name', document.getElementById('ma-name')?.value.trim() || '');
 
     try {
       const res = await apiClient.analyzeMedicinePackage(fd);
@@ -429,6 +484,7 @@ function openMedicineAnalysisModal(store) {
       if (!m) {
         out.innerHTML = `
           <div class="surface-card surface-card--amber" style="padding:var(--space-3);font-size:var(--text-sm);">
+            ${res.photo_url ? `<img src="${escapeHtml(res.photo_url)}" alt="Medicine photo" style="max-height:140px;border-radius:8px;object-fit:contain;margin-bottom:8px;">` : ''}
             <strong>Uncertain Identification</strong>
             <p class="card-subtitle" style="margin-top:4px;">${escapeHtml(res.safety_note)}</p>
             ${res.extracted_text ? `<p class="card-subtitle">OCR text: ${escapeHtml(res.extracted_text)}</p>` : ''}
@@ -457,7 +513,16 @@ function openMedicineAnalysisModal(store) {
     } catch (err) {
       if (out) out.innerHTML = `<p class="card-subtitle" style="color:var(--color-critical);">${escapeHtml(err.message || 'Analysis failed.')}</p>`;
     }
+  }
+
+  document.getElementById('mr-med-analyze-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await runAnalyze();
   });
+
+  if (docId) {
+    void runAnalyze({ useDocId: docId });
+  }
 }
 
 function openSetReminderModal(store, defaultMedName = '') {
@@ -566,31 +631,73 @@ function openRecordDetailModal(store, item) {
           <input id="ed-doc-name" class="field__input" value="${escapeHtml(doc.name)}">
           <label class="field__label">Category / Folder</label>
           <select id="ed-doc-cat" class="field__select">
-            ${['Medical Document', 'Lab Report', 'Prescription', 'Medicine Photo', 'Medical History', 'Other'].map((c) => `<option value="${c}" ${doc.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+            ${['Medical Document', 'Lab Report', 'Prescription', 'Medicine Photo', 'Wound Progress', 'Medical History', 'Other', ...(store.getState().recordFolders || []).map((cf) => cf.name)].map((c) => `<option value="${escapeHtml(c)}" ${doc.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
           </select>
           <label class="field__label">Extracted Summary (Correct if inaccurate)</label>
           <textarea id="ed-doc-sum" class="field__textarea" rows="4">${escapeHtml(doc.summary || '')}</textarea>
           <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:4px;">
             <button type="submit" class="btn btn--primary btn--sm">Save Corrections</button>
+            <button type="button" class="btn btn--secondary btn--sm" id="ed-doc-resort">Re-Scan &amp; Auto-Sort</button>
+            ${String(doc.category || '').toLowerCase().includes('prescription') ? `<a href="#/prescription-scanner" class="btn btn--secondary btn--sm" id="ed-doc-open-rx">Open Prescription Scanner</a>` : ''}
+            ${String(doc.category || '').toLowerCase().includes('lab') ? `<a href="#/lab-reports" class="btn btn--secondary btn--sm" id="ed-doc-open-lab">Open Lab Reports</a>` : ''}
+            ${String(doc.category || '').toLowerCase().includes('medicine') ? `<button type="button" class="btn btn--secondary btn--sm" id="ed-doc-analyze-med">Analyze Medicine</button>` : ''}
+            ${String(doc.category || '').toLowerCase().includes('history') ? `<a href="#/symptoms" class="btn btn--secondary btn--sm" id="ed-doc-open-hist">Open Symptoms &amp; History</a>` : ''}
             <a href="/api/documents/${encodeURIComponent(doc.id)}/file" target="_blank" class="btn btn--secondary btn--sm">Open Original File</a>
             <button type="button" class="btn btn--danger btn--sm" id="ed-doc-del">Delete Record</button>
           </div>
         </form>
+        ${doc.extracted_text ? `
+          <details style="margin-top:4px;">
+            <summary style="cursor:pointer;font-size:var(--text-xs);font-weight:600;color:var(--color-text-secondary);">View extracted OCR text</summary>
+            <pre style="margin-top:6px;padding:10px;border-radius:8px;background:var(--color-bg-subtle);border:1px solid var(--color-border-subtle);font-size:12px;white-space:pre-wrap;max-height:220px;overflow:auto;">${escapeHtml(doc.extracted_text)}</pre>
+          </details>
+        ` : ''}
       </div>
     `
   });
 
+  document.getElementById('ed-doc-open-rx')?.addEventListener('click', () => closeModal());
+  document.getElementById('ed-doc-open-lab')?.addEventListener('click', () => closeModal());
+  document.getElementById('ed-doc-open-hist')?.addEventListener('click', () => closeModal());
+  document.getElementById('ed-doc-analyze-med')?.addEventListener('click', () => {
+    closeModal();
+    openMedicineAnalysisModal(store, doc.id);
+  });
+  document.getElementById('ed-doc-resort')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'Scanning...';
+    try {
+      const r = await apiClient.retryDocument(doc.id);
+      closeModal();
+      await store.refreshFromBackend();
+      const sortedCat = r?.document?.category || 'Medical Document';
+      showToast(sortedCat === 'Wound Progress' ? 'Moved into Wound Progress — tracking record created!' : `Re-scanned & sorted into ${sortedCat}.`);
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Re-Scan & Auto-Sort';
+      showToast(err.message || 'Unable to re-scan.');
+    }
+  });
+
   document.getElementById('mr-edit-doc-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const chosenCat = document.getElementById('ed-doc-cat').value;
     try {
-      await apiClient.patchDocumentMeta(doc.id, {
+      const res = await apiClient.patchDocumentMeta(doc.id, {
         file_name: document.getElementById('ed-doc-name').value.trim(),
-        category: document.getElementById('ed-doc-cat').value,
+        category: chosenCat,
         summary: document.getElementById('ed-doc-sum').value.trim()
       });
       closeModal();
       await store.refreshFromBackend();
-      showToast('Record details updated.');
+      if (res?.routed_to === 'wound_progress') {
+        showToast('Moved into Wound Progress — tracking record created!');
+      } else if (chosenCat !== doc.category && (chosenCat === 'Prescription' || chosenCat === 'Lab Report')) {
+        showToast(`Moved to ${chosenCat} — use Re-Scan & Auto-Sort to extract items.`);
+      } else {
+        showToast('Record details updated.');
+      }
     } catch (err) {
       showToast(err.message || 'Unable to update record.');
     }
@@ -661,13 +768,31 @@ export function bindMedicalDocumentsPage(root, store) {
 
   root.querySelector('#mr-start-wound-btn')?.addEventListener('click', () => openStartWoundModal(store));
 
-  // Folders
+  // Folders (built-in + custom)
   root.querySelectorAll('[data-mr-folder]').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectedFolder = btn.getAttribute('data-mr-folder');
       filterCategory = 'all';
       visibleLimit = 10;
       store.notify();
+    });
+  });
+
+  root.querySelectorAll('[data-mr-del-folder]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const fid = btn.getAttribute('data-mr-del-folder');
+      const fname = btn.getAttribute('data-mr-del-folder-name') || 'folder';
+      if (!window.confirm(`Delete custom folder "${fname}"? Any records inside will be kept under Medical Documents.`)) return;
+      try {
+        await apiClient.deleteFolder(fid);
+        if (String(selectedFolder).toLowerCase() === `custom:${fname}`.toLowerCase()) selectedFolder = 'all';
+        if (String(filterCategory).toLowerCase() === `custom:${fname}`.toLowerCase()) filterCategory = 'all';
+        await store.refreshFromBackend();
+        showToast(`Deleted folder "${fname}".`);
+      } catch (err) {
+        showToast(err.message || 'Unable to delete folder.');
+      }
     });
   });
 
@@ -706,4 +831,6 @@ export function bindMedicalDocumentsPage(root, store) {
 
   // Keep PrescriptionScannerModal import referenced for OCR scanner deep-link
   void PrescriptionScannerModal;
+
+  bindHealthTrendsCard(root, store);
 }

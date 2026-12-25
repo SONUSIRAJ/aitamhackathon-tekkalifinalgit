@@ -1,5 +1,5 @@
 /**
- * SUB ROSA Master Patient Profile — 20-Section Registry & Dynamic Completion Helper
+ * Inochi Master Patient Profile — 20-Section Registry & Dynamic Completion Helper
  * Single source of truth for section metadata, tab grouping, and client-side completion fallback.
  */
 

@@ -23,7 +23,7 @@ export function renderMedicalReportsPage(state) {
       <article class="surface-card surface-card--subtle" id="printable-summary-sheet">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;border-block-end:1px solid var(--color-border);padding-block-end:var(--space-3);margin-block-end:var(--space-4);flex-wrap:wrap;gap:var(--space-2);">
           <div>
-            <strong style="font-size:var(--text-lg);color:var(--color-navy-900);">SUB ROSA — Pre-Visit Summary Sheet</strong>
+            <strong style="font-size:var(--text-lg);color:var(--color-navy-900);">Inochi — Pre-Visit Summary Sheet</strong>
             <div class="card-subtitle num-tabular">Patient: ${escapeHtml(state.patient.fullName)} • ID: <code class="mono-id">${escapeHtml(state.patient.id)}</code> • Age/Sex: ${escapeHtml(state.patient.age)} / ${escapeHtml(state.patient.sex)}</div>
           </div>
           <time class="num-tabular" style="font-size:var(--text-xs);color:var(--color-text-secondary);">Generated ${new Date().toISOString().slice(0, 10)}</time>
@@ -78,7 +78,7 @@ export function bindMedicalReportsPage(root, store) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `SUB_ROSA_Summary_${store.getState().patient.id}.pdf`;
+      a.download = `Inochi_Summary_${store.getState().patient.id}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Downloaded ReportLab PDF summary.');
@@ -103,7 +103,7 @@ export function bindMedicalReportsPage(root, store) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `SUB_ROSA_Summary_${s.patient.id}_DEMO.json`;
+    a.download = `Inochi_Summary_${s.patient.id}_DEMO.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Exported JSON summary.');

@@ -1,5 +1,5 @@
 """
-SUB ROSA Early Risk & Progress Aggregation Service.
+Inochi Early Risk & Progress Aggregation Service.
 
 Aggregates authenticated patient records across SQLite tables into:
   - Patient overview & honest record-completeness indicator

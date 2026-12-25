@@ -200,11 +200,35 @@ def get_full_profile(
     return _fetch_full_profile(resolved_pid, user)
 
 
+def _compute_age_from_dob(dob_str: str) -> Optional[int]:
+    raw = (dob_str or "").strip()
+    if not raw:
+        return None
+    try:
+        dob = datetime.strptime(raw[:10], "%Y-%m-%d").date()
+        today = datetime.now(timezone.utc).date()
+        years = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+        if 0 <= years <= 125:
+            return years
+    except ValueError:
+        return None
+    return None
+
+
 @router.put("/identity")
-def update_identity(payload: IdentityUpdate, patient_id: str = DEFAULT_PATIENT_ID, user: Dict[str, str] = Depends(get_current_user)) -> dict:
-    check_patient_access(user, patient_id, mode="write")
+def update_identity(payload: IdentityUpdate, patient_id: Optional[str] = None, user: Dict[str, str] = Depends(get_current_user)) -> dict:
+    resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
+    check_patient_access(user, resolved_pid, mode="write")
     ts = now_iso()
+    dob_clean = sanitize_text(payload.date_of_birth, 20)
+    full_name_clean = sanitize_text(payload.full_name, 120)
+    computed_age = payload.age if payload.age is not None else _compute_age_from_dob(dob_clean)
     with sqlite_db.connect() as conn:
+        existing = conn.execute(
+            "SELECT user_id, age FROM patient_profiles WHERE patient_id=?",
+            (resolved_pid,),
+        ).fetchone()
+        final_age = computed_age if computed_age is not None else (existing["age"] if existing else None)
         conn.execute(
             """
             UPDATE patient_profiles
@@ -213,10 +237,10 @@ def update_identity(payload: IdentityUpdate, patient_id: str = DEFAULT_PATIENT_I
             WHERE patient_id=?
             """,
             (
-                sanitize_text(payload.full_name, 120),
+                full_name_clean,
                 sanitize_text(payload.preferred_name, 80),
-                sanitize_text(payload.date_of_birth, 20),
-                payload.age,
+                dob_clean,
+                final_age,
                 payload.sex_at_birth,
                 sanitize_text(payload.gender_identity, 60),
                 sanitize_text(payload.blood_group, 12),
@@ -224,11 +248,16 @@ def update_identity(payload: IdentityUpdate, patient_id: str = DEFAULT_PATIENT_I
                 sanitize_text(payload.nationality, 60),
                 sanitize_text(payload.primary_language, 40),
                 ts,
-                patient_id,
+                resolved_pid,
             ),
         )
-    log_activity(patient_id, user["email"], user["role"], "Identity & Demographics", "Updated identity and demographics.")
-    return _fetch_full_profile(patient_id, user)
+        if existing and existing["user_id"] and full_name_clean:
+            conn.execute(
+                "UPDATE users SET full_name=?, updated_at=? WHERE id=?",
+                (full_name_clean, ts, existing["user_id"]),
+            )
+    log_activity(resolved_pid, user["email"], user["role"], "Identity & Demographics", "Updated identity and demographics.")
+    return _fetch_full_profile(resolved_pid, user)
 
 
 @router.post("/identifiers")
@@ -243,22 +272,47 @@ def add_identifier(payload: IdentifierCreate, patient_id: str = DEFAULT_PATIENT_
 
 
 @router.put("/contact")
-def update_contact_address(payload: ContactAddressUpdate, patient_id: str = DEFAULT_PATIENT_ID, user: Dict[str, str] = Depends(get_current_user)) -> dict:
-    check_patient_access(user, patient_id, mode="write")
+def update_contact_address(payload: ContactAddressUpdate, patient_id: Optional[str] = None, user: Dict[str, str] = Depends(get_current_user)) -> dict:
+    resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
+    check_patient_access(user, resolved_pid, mode="write")
     ts = now_iso()
+    phone_clean = sanitize_text(payload.primary_phone, 32)
+    sec_phone_clean = sanitize_text(payload.secondary_phone, 32)
+    email_clean = sanitize_text(payload.email, 160)
+    channel_clean = sanitize_text(payload.preferred_channel, 40) or "Phone & In-App"
+    line1_clean = sanitize_text(payload.line1, 160)
+    line2_clean = sanitize_text(payload.line2, 160)
+    city_clean = sanitize_text(payload.city, 80)
+    state_clean = sanitize_text(payload.state, 80)
+    postal_clean = sanitize_text(payload.postal_code, 20)
+    country_clean = sanitize_text(payload.country, 60) or "India"
+
     with sqlite_db.connect() as conn:
-        conn.execute(
-            "UPDATE patient_contacts SET primary_phone=?, secondary_phone=?, email=?, preferred_channel=?, updated_at=? WHERE patient_id=?",
-            (sanitize_text(payload.primary_phone, 32), sanitize_text(payload.secondary_phone, 32), sanitize_text(payload.email, 160), sanitize_text(payload.preferred_channel, 40), ts, patient_id),
-        )
-        addr = conn.execute("SELECT id FROM patient_addresses WHERE patient_id=? LIMIT 1", (patient_id,)).fetchone()
+        cnt = conn.execute("SELECT id, email FROM patient_contacts WHERE patient_id=? LIMIT 1", (resolved_pid,)).fetchone()
+        final_email = email_clean or (cnt["email"] if cnt else user.get("email", ""))
+        if cnt:
+            conn.execute(
+                "UPDATE patient_contacts SET primary_phone=?, secondary_phone=?, email=?, preferred_channel=?, updated_at=? WHERE id=?",
+                (phone_clean, sec_phone_clean, final_email, channel_clean, ts, cnt["id"]),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO patient_contacts (id, patient_id, primary_phone, secondary_phone, email, preferred_channel, updated_at) VALUES (?,?,?,?,?,?,?)",
+                (f"cnt-{secrets.token_hex(4)}", resolved_pid, phone_clean, sec_phone_clean, final_email, channel_clean, ts),
+            )
+        addr = conn.execute("SELECT id FROM patient_addresses WHERE patient_id=? LIMIT 1", (resolved_pid,)).fetchone()
         if addr:
             conn.execute(
                 "UPDATE patient_addresses SET address_type=?, line1=?, line2=?, city=?, state=?, postal_code=?, country=?, updated_at=? WHERE id=?",
-                (payload.address_type, sanitize_text(payload.line1, 160), sanitize_text(payload.line2, 160), sanitize_text(payload.city, 80), sanitize_text(payload.state, 80), sanitize_text(payload.postal_code, 20), sanitize_text(payload.country, 60), ts, addr["id"]),
+                (payload.address_type or "Home", line1_clean, line2_clean, city_clean, state_clean, postal_clean, country_clean, ts, addr["id"]),
             )
-    log_activity(patient_id, user["email"], user["role"], "Contact & Address", "Updated phone, email, and residential address.")
-    return _fetch_full_profile(patient_id, user)
+        elif any((line1_clean, line2_clean, city_clean, state_clean, postal_clean)):
+            conn.execute(
+                "INSERT INTO patient_addresses (id, patient_id, address_type, line1, line2, city, state, postal_code, country, is_primary, updated_at) VALUES (?,?,?,?,?,?,?,?,?,1,?)",
+                (f"addr-{secrets.token_hex(4)}", resolved_pid, payload.address_type or "Home", line1_clean, line2_clean, city_clean, state_clean, postal_clean, country_clean, ts),
+            )
+    log_activity(resolved_pid, user["email"], user["role"], "Contact & Address", "Updated phone, email, and residential address.")
+    return _fetch_full_profile(resolved_pid, user)
 
 
 # Emergency Contacts CRUD + Archive
@@ -700,6 +754,6 @@ def export_permitted_profile(patient_id: str = DEFAULT_PATIENT_ID, user: Dict[st
     return {
         "exported_at": now_iso(),
         "exported_by_role": user["role"],
-        "disclaimer": "SUB ROSA clinical support export. Verify clinical accuracy with a qualified professional.",
+        "disclaimer": "Inochi clinical support export. Verify clinical accuracy with a qualified professional.",
         "profile": data,
     }

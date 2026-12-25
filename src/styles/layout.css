@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SUB ROSA Application Shell — Floating Liquid Glass Islands (iOS 26 Style)
+   Inochi Application Shell — Floating Liquid Glass Islands (iOS 26 Style)
    Detached Curved Top Bar + Detached Curved Left Sidebar + Open Workspace
    ========================================================================== */
 
@@ -120,11 +120,19 @@
 }
 
 .brand-title {
-  font-size: var(--text-md);
+  font-family: var(--font-brand);
+  font-size: 1.375rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.025em;
+  line-height: 1.15;
   color: var(--text-primary);
   white-space: nowrap;
+}
+
+.app-footer strong:first-child {
+  font-family: var(--font-brand);
+  font-size: 1.08em;
+  letter-spacing: 0.015em;
 }
 
 .brand-subtitle {
@@ -860,6 +868,10 @@ select.field__select.topbar__lang option {
   padding-block-start: 0;
 }
 
+.main-content:has(.ps-page) {
+  padding: 74px 0 var(--space-8);
+}
+
 .page-root {
   max-inline-size: 1280px;
   margin-inline: auto;
@@ -871,6 +883,29 @@ select.field__select.topbar__lang option {
 .page-root:has(.heart-stage) {
   max-inline-size: none;
   gap: var(--space-6);
+}
+
+.page-root:has(.ps-page) {
+  max-inline-size: none;
+  gap: 0;
+}
+
+.ps-page {
+  width: 100%;
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  .ps-page {
+    padding-inline: 14px;
+    gap: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1187,6 +1222,9 @@ select.field__select.topbar__lang option {
   .main-content:has(.heart-stage) {
     padding-block-start: 0;
   }
+  .main-content:has(.ps-page) {
+    padding: 74px 0 var(--space-6);
+  }
 }
 
 @media (max-width: 900px) {
@@ -1216,6 +1254,9 @@ select.field__select.topbar__lang option {
   }
   .main-content:has(.heart-stage) {
     padding-block-start: 0;
+  }
+  .main-content:has(.ps-page) {
+    padding: 76px 0 var(--space-4);
   }
 }
 

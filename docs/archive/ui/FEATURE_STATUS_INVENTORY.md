@@ -1,4 +1,4 @@
-# Feature Status Inventory — SUB ROSA
+# Feature Status Inventory — Inochi
 
 **Date:** 2026-12-16  
 **Source of Truth:** `backend/app/services/feature_status.py`, `src/data/featureStatus.js`, `GET /api/system/features`

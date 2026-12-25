@@ -13,12 +13,12 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 def generate_patient_summary_pdf(case_state: dict) -> bytes:
     buffer = io.BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, title="SUB ROSA Patient Summary")
+    doc = SimpleDocTemplate(buffer, pagesize=A4, title="Inochi — Detect to Protect | Patient Summary")
     styles = getSampleStyleSheet()
     story = []
 
     patient = case_state.get("patient", {})
-    story.append(Paragraph("<b>SUB ROSA — Pre-Visit Patient Summary</b>", styles["Title"]))
+    story.append(Paragraph("<b>Inochi — Detect to Protect</b><br/><font size='11'>Pre-Visit Patient Summary</font>", styles["Title"]))
     story.append(
         Paragraph(
             f"Patient: {patient.get('fullName', 'Demo')} ({patient.get('id', '')}) | "

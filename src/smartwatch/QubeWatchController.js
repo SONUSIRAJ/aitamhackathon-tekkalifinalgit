@@ -30,6 +30,7 @@ export const OPTIONAL_BLE_SERVICES = Object.freeze([
 
 export const MOYOUNG_COMMANDS = Object.freeze({
   VIBRATE: Uint8Array.from([0xfe, 0xea, 0x20, 0x05, 0x61]),
+  START_SPO2: Uint8Array.from([0xfe, 0xea, 0x20, 0x06, 0x6b, 0x00]),
   START_LIVE_HR: Uint8Array.from([0xfe, 0xea, 0x20, 0x06, 0x6d, 0x00]),
   STOP_HR_PRIMARY: Uint8Array.from([0xfe, 0xea, 0x20, 0x05, 0x6e]),
   STOP_HR_CONFIRM: Uint8Array.from([0xfe, 0xea, 0x20, 0x05, 0x70]),
@@ -106,7 +107,7 @@ export function isWebBluetoothSupported() {
       supported: false,
       secureContext: true,
       reason:
-        'Web Bluetooth is unavailable in this browser (e.g., iOS Safari or Firefox). Open SUB ROSA in Chrome or Edge on Windows, macOS, or Android.'
+        'Web Bluetooth is unavailable in this browser (e.g., iOS Safari or Firefox). Open Inochi in Chrome or Edge on Windows, macOS, or Android.'
     };
   }
   return { supported: true, secureContext: true, reason: null };
@@ -167,15 +168,20 @@ export function decodeMoyoungActivity(rawValue) {
 }
 
 /**
- * Parses an incoming MOYOUNG-V2 0xFEE3 frame: FE EA 20 <len> <opcode> ...
+ * Parses an incoming MOYOUNG 0xFEE3 frame: FE EA 20/2x <len> <opcode> ... (V2)
+ * or FE EA 10 <len> <opcode> ... (V1).
  */
 export function parseMoyoungFrame(rawValue) {
   const bytes = toUint8Array(rawValue);
   if (!bytes || bytes.length === 0) return null;
-  const valid = bytes.length >= 5 && bytes[0] === 0xfe && bytes[1] === 0xea && bytes[2] === 0x20;
+  const isHeader = bytes.length >= 5 && bytes[0] === 0xfe && bytes[1] === 0xea;
+  const isV1 = isHeader && bytes[2] === 0x10;
+  const isV2 = isHeader && (bytes[2] & 0xe0) === 0x20;
+  const valid = isV1 || isV2;
+  const length = isV2 ? (((bytes[2] & 0x1f) << 8) | bytes[3]) : valid ? bytes[3] : bytes.length;
   return {
     valid,
-    length: valid ? bytes[3] : bytes.length,
+    length,
     opcode: valid ? bytes[4] : null,
     payload: valid ? bytes.slice(5) : bytes,
     bytes,
@@ -330,16 +336,16 @@ export function buildWatchCallAlertPacket(shortText) {
 }
 
 /**
- * Builds MOYOUNG-V2 Opcode 0x41 watch notification packet with clean ASCII sanitization.
- * Frame: [0xFE, 0xEA, 0x20, 6 + utf8.length, 0x41, iconId, ...utf8]
+ * Builds MOYOUNG Opcode 0x41 watch notification packet with clean ASCII sanitization.
+ * Frame: [0xFE, 0xEA, headerFlag, 6 + utf8.length, 0x41, iconId, ...utf8]
  */
-export function buildWatchNotificationPacket(text, iconId = 0x01) {
+export function buildWatchNotificationPacket(text, iconId = 0x01, headerFlag = 0x20) {
   const ascii = String(text ?? '')
     .normalize('NFKD')
     .replace(/[^\x20-\x7e]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  const safeText = (ascii || 'SUB ROSA Reminder').slice(0, 160);
+  const safeText = (ascii || 'Inochi Reminder').slice(0, 160);
 
   let utf8;
   if (typeof TextEncoder !== 'undefined') {
@@ -351,7 +357,7 @@ export function buildWatchNotificationPacket(text, iconId = 0x01) {
   const packet = new Uint8Array(6 + utf8.length);
   packet[0] = 0xfe;
   packet[1] = 0xea;
-  packet[2] = 0x20;
+  packet[2] = headerFlag & 0xff;
   packet[3] = (6 + utf8.length) & 0xff;
   packet[4] = 0x41;
   packet[5] = iconId & 0xff;
@@ -1068,11 +1074,53 @@ export class QubeWatchController {
     }
   }
 
+  async _writeCharacteristicChunk(ch, chunk) {
+    const canNoRsp = Boolean(ch.properties?.writeWithoutResponse) && typeof ch.writeValueWithoutResponse === 'function';
+    const canWithRsp = typeof ch.writeValueWithResponse === 'function';
+    const canLegacy = typeof ch.writeValue === 'function';
+
+    if (canNoRsp) {
+      try {
+        await ch.writeValueWithoutResponse(chunk);
+        return;
+      } catch (err) {
+        if (canWithRsp && ch.properties?.write !== false) {
+          await ch.writeValueWithResponse(chunk);
+          return;
+        }
+        if (canLegacy) {
+          await ch.writeValue(chunk);
+          return;
+        }
+        throw err;
+      }
+    }
+    if (canWithRsp) {
+      try {
+        await ch.writeValueWithResponse(chunk);
+        return;
+      } catch (err) {
+        if (canLegacy) {
+          await ch.writeValue(chunk);
+          return;
+        }
+        throw err;
+      }
+    }
+    if (canLegacy) {
+      await ch.writeValue(chunk);
+      return;
+    }
+    throw new Error('Characteristic 0xFEE2 does not expose a supported BLE write method.');
+  }
+
   /**
    * Public reusable serialized write command queue (150ms gap) targeting MOYOUNG-V2 0xFEE2.
-   * Automatically chunks payloads longer than 20 bytes (80ms gap between chunks).
+   * Sends payloads >20 bytes as a single BLE write first (so MOYOUNG-V2 watches with
+   * negotiated MTU >23 receive full 0x41 notifications/alerts intact) and falls back
+   * to 20-byte standalone chunks (80ms gap) only if the stack rejects the unchunked write.
    */
-  sendCommand(bytes) {
+  sendCommand(bytes, note = '') {
     const payload = bytes instanceof Uint8Array ? bytes : Uint8Array.from(bytes || []);
     if (payload.byteLength === 0) {
       return Promise.reject(new Error('Command byte payload cannot be empty.'));
@@ -1083,29 +1131,53 @@ export class QubeWatchController {
         throw new Error('MOYOUNG-V2 control service (0xFEEA/0xFEE2) is not connected.');
       }
       const ch = this._controlChar;
-      const chunkCount = Math.ceil(payload.byteLength / MAX_BLE_MTU_BYTES);
-      this._recordPacket('TX', payload, chunkCount > 1 ? `0xFEE2 (${chunkCount} chunks)` : '0xFEE2');
+      const baseLabel = note ? `0xFEE2 ${note}` : '0xFEE2';
 
-      for (let offset = 0; offset < payload.byteLength; offset += MAX_BLE_MTU_BYTES) {
-        const end = Math.min(offset + MAX_BLE_MTU_BYTES, payload.byteLength);
-        const chunk = payload.subarray(offset, end);
-
-        if (ch.properties?.writeWithoutResponse && typeof ch.writeValueWithoutResponse === 'function') {
-          await ch.writeValueWithoutResponse(chunk);
-        } else if (typeof ch.writeValueWithResponse === 'function') {
-          await ch.writeValueWithResponse(chunk);
-        } else if (typeof ch.writeValue === 'function') {
-          await ch.writeValue(chunk);
-        } else {
-          throw new Error('Characteristic 0xFEE2 does not expose a supported BLE write method.');
+      if (payload.byteLength <= MAX_BLE_MTU_BYTES) {
+        const packet = payload.slice(0, payload.byteLength);
+        this._recordPacket('TX', packet, baseLabel);
+        try {
+          await this._writeCharacteristicChunk(ch, packet);
+        } catch (err) {
+          this._recordPacket('TX', packet, `${baseLabel} ERR: ${err?.name || 'write failed'}`);
+          throw err;
         }
-
-        if (end < payload.byteLength) {
-          await this._sleep(CHUNK_GAP_MS);
-        }
+        await this._sleep(WRITE_QUEUE_GAP_MS);
+        return;
       }
 
-      await this._sleep(WRITE_QUEUE_GAP_MS);
+      try {
+        const whole = payload.slice(0, payload.byteLength);
+        await this._writeCharacteristicChunk(ch, whole);
+        this._recordPacket('TX', whole, `${baseLabel} (single ${whole.byteLength}B)`);
+        await this._sleep(WRITE_QUEUE_GAP_MS);
+        return;
+      } catch (singleErr) {
+        const chunkCount = Math.ceil(payload.byteLength / MAX_BLE_MTU_BYTES);
+        this._recordPacket(
+          'TX',
+          payload,
+          `${baseLabel} (chunked ${chunkCount}x after ${singleErr?.name || 'MTU err'})`
+        );
+
+        for (let offset = 0; offset < payload.byteLength; offset += MAX_BLE_MTU_BYTES) {
+          const end = Math.min(offset + MAX_BLE_MTU_BYTES, payload.byteLength);
+          const chunk = payload.slice(offset, end);
+
+          try {
+            await this._writeCharacteristicChunk(ch, chunk);
+          } catch (err) {
+            this._recordPacket('TX', chunk, `${baseLabel} ERR: ${err?.name || 'write failed'}`);
+            throw err;
+          }
+
+          if (end < payload.byteLength) {
+            await this._sleep(CHUNK_GAP_MS);
+          }
+        }
+
+        await this._sleep(WRITE_QUEUE_GAP_MS);
+      }
     };
 
     const queued = this._writeQueue.then(executeWrite, executeWrite);
@@ -1114,16 +1186,16 @@ export class QubeWatchController {
   }
 
   vibrate() {
-    return this.sendCommand(MOYOUNG_COMMANDS.VIBRATE);
+    return this.sendCommand(MOYOUNG_COMMANDS.VIBRATE, 'VIBRATE');
   }
 
   startLiveHeartRate() {
-    return this.sendCommand(MOYOUNG_COMMANDS.START_LIVE_HR);
+    return this.sendCommand(MOYOUNG_COMMANDS.START_LIVE_HR, 'START_LIVE_HR');
   }
 
   async stopHeartRate() {
-    await this.sendCommand(MOYOUNG_COMMANDS.STOP_HR_PRIMARY);
-    await this.sendCommand(MOYOUNG_COMMANDS.STOP_HR_CONFIRM);
+    await this.sendCommand(MOYOUNG_COMMANDS.STOP_HR_PRIMARY, 'STOP_HR');
+    await this.sendCommand(MOYOUNG_COMMANDS.STOP_HR_CONFIRM, 'STOP_HR_CONFIRM');
   }
 
   async readBattery() {
@@ -1158,12 +1230,15 @@ export class QubeWatchController {
   }
 
   /**
-   * Safe Passive-Listen Mode for SpO2:
-   * Never writes unverified TX opcodes to 0xFEE2 (prevents watch OTA lock screen).
-   * Incoming SpO2 readings are captured passively from 0xFEE3 notifications.
+   * Triggers SpO2 measurement with MOYOUNG-V2 opcode 0x6B (FE EA 20 06 6B 00)
+   * while passively listening on 0xFEE3 for the reading (never writes DFU opcode 0x63).
    */
   async startSpo2() {
-    return { passive: true, listening: Boolean(this._notifyChar) };
+    if (!this.canControlWatch()) {
+      return { passive: true, triggered: false, listening: Boolean(this._notifyChar) };
+    }
+    await this.sendCommand(MOYOUNG_COMMANDS.START_SPO2, 'START_SPO2');
+    return { passive: false, triggered: true, listening: Boolean(this._notifyChar) };
   }
 
   async stopSpo2() {
@@ -1171,17 +1246,44 @@ export class QubeWatchController {
   }
 
   syncSleep() {
-    return this.sendCommand(MOYOUNG_COMMANDS.SLEEP_SYNC);
+    return this.sendCommand(MOYOUNG_COMMANDS.SLEEP_SYNC, 'SLEEP_SYNC');
   }
 
-  sendWatchNotification(text, iconId = 0x01) {
-    const packet = buildWatchNotificationPacket(text, iconId);
-    return this.sendCommand(packet);
+  sendWatchNotification(text, iconId = 0x01, headerFlag = 0x20) {
+    const packet = buildWatchNotificationPacket(text, iconId, headerFlag);
+    const hdr = headerFlag === 0x10 ? 'V1 ' : '';
+    return this.sendCommand(packet, `${hdr}MESSAGE(0x${(iconId & 0xff).toString(16).toUpperCase().padStart(2, '0')})`);
   }
 
   sendCallAlert(shortText) {
     const packet = buildWatchCallAlertPacket(shortText);
-    return this.sendCommand(packet);
+    return this.sendCommand(packet, 'CALL_ALERT(0x00)');
+  }
+
+  getDiagnosticsText() {
+    const st = this._state;
+    const props = this._controlChar?.properties;
+    const writeProps = props
+      ? [
+          props.writeWithoutResponse ? 'writeWithoutResponse' : null,
+          props.write ? 'write' : null,
+          props.notify ? 'notify' : null
+        ]
+          .filter(Boolean)
+          .join(', ') || 'none'
+      : 'unavailable';
+    const lines = [
+      `device: ${st.deviceName || 'none'}`,
+      `status: ${st.status} (tier ${st.compatibility?.tier ?? 3}: ${st.compatibility?.label || 'unknown'})`,
+      `fee2 write props: ${writeProps}`,
+      `fee1 activity: ${st.hasActivityChar} | fee3 notify: ${st.hasNotifyChar}`,
+      `deviceInfo: ${st.deviceInfo ? JSON.stringify(st.deviceInfo) : 'none'}`,
+      `--- packets (${this._packetLog.length}) ---`
+    ];
+    for (const p of this._packetLog) {
+      lines.push(`${new Date(p.ts).toISOString()} [${p.dir}] ${p.note || ''} :: ${String(p.hex || '').toLowerCase()}`);
+    }
+    return lines.join('\n');
   }
 
   async armWristFlickConfirm(enable = true) {

@@ -1,0 +1,426 @@
+{
+  "schema_version": "1.0",
+  "project": "Inochi Healthcare Innovation Platform",
+  "root_dir": "medical_knowledge",
+  "clarifications": {
+    "CLCI": "Common Lab Codes for India (CLCI) — curated subset of LOINC maintained by NRCeS (C-DAC / MoHFW, India) for ABDM/FHIR lab interoperability. Requires NRCeS portal registration/license acceptance."
+  },
+  "datasets": [
+    {
+      "id": "nhanes_core",
+      "name": "CDC NHANES (CBC, Ferritin, Folate, Vitamin B12, HbA1c, Glucose, Diabetes, Kidney, Liver, Thyroid, BP, Lipids, Demographics)",
+      "categories": ["diabetes", "kidney", "liver", "thyroid", "anaemia", "cardiovascular"],
+      "primary_category": "anaemia",
+      "access": "public",
+      "version": "2021-2023 (_L), 2017-2018 (_J), 2013-2014 (_H), 2011-2012 (_G)",
+      "official_page": "https://wwwn.cdc.gov/nchs/nhanes/default.aspx",
+      "license": "Public Domain (U.S. Government — CDC/NCHS)",
+      "population": "U.S. non-institutionalized civilian population (weighted national survey; note population differences vs Indian cohorts)",
+      "limitations": "Cross-sectional survey (not longitudinal diagnosis); some panels come from different cycles (Vitamin B12 2013-2014, Thyroid 2011-2012, Biochemistry 2017-2018) so do not blindly join SEQN across cycles.",
+      "files": [
+        {"name": "DEMO_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DEMO_L.xpt", "domain": "demographics"},
+        {"name": "CBC_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/CBC_L.xpt", "domain": "anaemia_cbc"},
+        {"name": "FERTIN_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/FERTIN_L.xpt", "domain": "anaemia_ferritin"},
+        {"name": "FOLATE_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/FOLATE_L.xpt", "domain": "anaemia_folate"},
+        {"name": "FOLFMS_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/FOLFMS_L.xpt", "domain": "anaemia_folate_forms"},
+        {"name": "VITB12_H.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/VITB12_H.xpt", "domain": "anaemia_b12"},
+        {"name": "GHB_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/GHB_L.xpt", "domain": "diabetes_hba1c"},
+        {"name": "GLU_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/GLU_L.xpt", "domain": "diabetes_glucose"},
+        {"name": "DIQ_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DIQ_L.xpt", "domain": "diabetes_questionnaire"},
+        {"name": "ALB_CR_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/ALB_CR_L.xpt", "domain": "kidney_urine_alb_cr"},
+        {"name": "BIOPRO_J.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BIOPRO_J.xpt", "domain": "kidney_liver_biopro"},
+        {"name": "BIOPRO_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BIOPRO_L.xpt", "domain": "kidney_liver_biopro_2021", "optional": true},
+        {"name": "THYROD_G.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/THYROD_G.xpt", "domain": "thyroid_panel"},
+        {"name": "BPXO_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BPXO_L.xpt", "domain": "cardiovascular_bp"},
+        {"name": "TCHOL_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/TCHOL_L.xpt", "domain": "cardiovascular_tchol"},
+        {"name": "HDL_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/HDL_L.xpt", "domain": "cardiovascular_hdl"},
+        {"name": "TRIGLY_L.xpt", "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/TRIGLY_L.xpt", "domain": "cardiovascular_trigly"}
+      ]
+    },
+    {
+      "id": "diabetes_130_us",
+      "name": "Diabetes 130-US Hospitals (1999-2008)",
+      "categories": ["diabetes"],
+      "primary_category": "diabetes",
+      "access": "public",
+      "version": "UCI #296",
+      "official_page": "https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008",
+      "license": "CC BY 4.0",
+      "population": "U.S. inpatient hospital encounters with diabetes (1999-2008, 130 hospitals)",
+      "limitations": "Historical inpatient cohort (1999-2008); reflects outdated prescribing (e.g. lacks modern SGLT2i/GLP-1RA usage) and hospital readmission outcomes, not outpatient diagnosis.",
+      "files": [
+        {"name": "diabetes_130_us_hospitals.zip", "url": "https://archive.ics.uci.edu/static/public/296/diabetes+130-us+hospitals+for+years+1999-2008.zip"}
+      ]
+    },
+    {
+      "id": "icmr_indiab",
+      "name": "ICMR-INDIAB",
+      "categories": ["diabetes"],
+      "primary_category": "diabetes",
+      "access": "restricted",
+      "version": "ICMR NHRDR release",
+      "official_page": "https://nhrdr.icmr.org.in/datasets/icmr-indiab",
+      "license": "ICMR Secondary Data Sharing Policy (approval required)",
+      "population": "Indian adults across states/UTs (urban & rural)",
+      "limitations": "Requires verified registration and ICMR data-sharing approval; raw files not publicly downloadable.",
+      "access_instructions": "1) Register at https://nhrdr.icmr.org.in with institutional/academic details. 2) Locate ICMR-INDIAB at https://nhrdr.icmr.org.in/datasets/icmr-indiab. 3) Submit a formal data request per ICMR policy. 4) Place approved files in medical_knowledge/raw/diabetes/icmr_indiab/ and rerun extract_all.py & validate_all.py.",
+      "files": []
+    },
+    {
+      "id": "uci_heart_disease",
+      "name": "UCI Heart Disease",
+      "categories": ["cardiovascular"],
+      "primary_category": "cardiovascular",
+      "access": "public",
+      "version": "UCI #45",
+      "official_page": "https://archive.ics.uci.edu/dataset/45/heart+disease",
+      "license": "CC BY 4.0",
+      "population": "Cleveland, Hungarian, Switzerland, and VA Long Beach cohorts (n=303 Cleveland subset commonly cited)",
+      "limitations": "Small historical 1988 angiographic cohort; skewed sex/age distribution; cannot be used for clinical diagnosis.",
+      "files": [
+        {"name": "uci_heart_disease.zip", "url": "https://archive.ics.uci.edu/static/public/45/heart+disease.zip"}
+      ]
+    },
+    {
+      "id": "ptb_xl",
+      "name": "PTB-XL ECG Dataset (Metadata & Diagnostic Statements)",
+      "categories": ["cardiovascular"],
+      "primary_category": "cardiovascular",
+      "access": "public_partial_large_signals",
+      "version": "1.0.3",
+      "official_page": "https://physionet.org/content/ptb-xl/1.0.3/",
+      "license": "CC BY 4.0",
+      "population": "21,799 clinical 12-lead ECGs from 18,869 patients (Germany, PTB)",
+      "limitations": "Metadata & 71 SCP statement definitions downloaded directly; full ~1.7 GB 100Hz/500Hz waveform archive omitted from C: to preserve disk headroom (can be fetched to D:/E: using physionet/aws s3 --no-sign-request).",
+      "access_instructions": "For full waveform signals (save to D: or E: with >200 GB free): aws s3 sync --no-sign-request s3://physionet-open/ptb-xl/1.0.3/ D:\\subrosa_waveforms\\ptb-xl\\1.0.3\\",
+      "files": [
+        {"name": "ptbxl_database.csv", "url": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/ptbxl_database.csv"},
+        {"name": "scp_statements.csv", "url": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/scp_statements.csv"},
+        {"name": "example_physionet.py", "url": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/example_physionet.py"},
+        {"name": "SHA256SUMS.txt", "url": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/SHA256SUMS.txt"}
+      ]
+    },
+    {
+      "id": "mimic_iv_ecg",
+      "name": "MIMIC-IV-ECG Diagnostic Electrocardiogram Matched Subset",
+      "categories": ["cardiovascular"],
+      "primary_category": "cardiovascular",
+      "access": "public_partial_large_signals",
+      "version": "1.0",
+      "official_page": "https://physionet.org/content/mimic-iv-ecg/1.0/",
+      "license": "ODC-By v1.0",
+      "population": "~800,000 diagnostic 12-lead ECGs from ~160,000 patients (BIDMC, Boston, US)",
+      "limitations": "Core waveform archive is >150 GB (exceeds C: 23.88 GB free space) and direct PhysioNet HTTP throttles the 70 MB+ record_list/machine_measurements CSVs (~50 KB/s). Downloading the compact data dictionary; full metadata/waveforms can be fetched fast via PhysioNet CLI / AWS S3 onto D: or E:. Derived ICD extensions require credentialed access.",
+      "access_instructions": "For full MIMIC-IV-ECG metadata & waveforms on a large drive: aws s3 sync --no-sign-request s3://physionet-open/mimic-iv-ecg/1.0/ E:\\subrosa_waveforms\\mimic-iv-ecg\\1.0\\ (or download record_list.csv & machine_measurements.csv via https://physionet.org/content/mimic-iv-ecg/1.0/).",
+      "files": [
+        {"name": "machine_measurements_data_dictionary.csv", "url": "https://physionet.org/files/mimic-iv-ecg/1.0/machine_measurements_data_dictionary.csv", "optional": true},
+        {"name": "SHA256SUMS.txt", "url": "https://physionet.org/files/mimic-iv-ecg/1.0/SHA256SUMS.txt", "optional": true, "max_mb": 10},
+        {"name": "mimic_ecg_demo_SHA256SUMS.txt", "url": "https://physionet.org/files/mimic-iv-ecg-demo/0.1/SHA256SUMS.txt", "optional": true}
+      ]
+    },
+    {
+      "id": "uci_ckd",
+      "name": "UCI Chronic Kidney Disease",
+      "categories": ["kidney"],
+      "primary_category": "kidney",
+      "access": "public",
+      "version": "UCI #336",
+      "official_page": "https://archive.ics.uci.edu/dataset/336/chronic+kidney+disease",
+      "license": "CC BY 4.0",
+      "population": "400 patients collected in Tamil Nadu, India (2015)",
+      "limitations": "Very small sample (n=400), substantial missingness, potential case-control selection bias; not suitable for general population CKD screening.",
+      "files": [
+        {"name": "uci_ckd.zip", "url": "https://archive.ics.uci.edu/static/public/336/chronic+kidney+disease.zip"}
+      ]
+    },
+    {
+      "id": "uci_ilpd",
+      "name": "Indian Liver Patient Dataset (ILPD)",
+      "categories": ["liver"],
+      "primary_category": "liver",
+      "access": "public",
+      "version": "UCI #225",
+      "official_page": "https://archive.ics.uci.edu/dataset/225/ilpd+(indian+liver+patient+dataset)",
+      "license": "CC BY 4.0",
+      "population": "583 patient records from North East Andhra Pradesh, India",
+      "limitations": "Small sample, skewed gender distribution (~76% male), binary label lacks granular disease staging.",
+      "files": [
+        {"name": "uci_ilpd.zip", "url": "https://archive.ics.uci.edu/static/public/225/ilpd+indian+liver+patient+dataset.zip"}
+      ]
+    },
+    {
+      "id": "uci_thyroid",
+      "name": "UCI Thyroid Disease",
+      "categories": ["thyroid"],
+      "primary_category": "thyroid",
+      "access": "public",
+      "version": "UCI #102",
+      "official_page": "https://archive.ics.uci.edu/dataset/102/thyroid+disease",
+      "license": "CC BY 4.0",
+      "population": "Garvan Institute (Australia) clinical thyroid screening cohorts (1987)",
+      "limitations": "Historical assay methods & reference ranges from 1987; verify against modern third-generation TSH/FT4 assay ranges.",
+      "files": [
+        {"name": "uci_thyroid.zip", "url": "https://archive.ics.uci.edu/static/public/102/thyroid+disease.zip"}
+      ]
+    },
+    {
+      "id": "mimic_iv",
+      "name": "MIMIC-IV Clinical Database (Full — Restricted) + Open Demo v2.2",
+      "categories": ["clinical_records", "kidney", "liver"],
+      "primary_category": "clinical_records",
+      "access": "restricted_with_open_demo",
+      "version": "Full: 3.1 (restricted) / Demo: 2.2 (open)",
+      "official_page": "https://physionet.org/content/mimiciv/",
+      "license": "PhysioNet Credentialed Health Data License 1.5.0 (full); ODC-By 1.0 (demo)",
+      "population": "BIDMC critical care & hospital patients (Boston, US); Demo has 100 patients",
+      "limitations": "Full MIMIC-IV requires credentialing, CITI training, and DUA; only the open-access 100-patient Demo v2.2 is downloaded here for schema/testing.",
+      "access_instructions": "1) Create an account at https://physionet.org. 2) Complete CITI 'Data or Specimens Only Research' training. 3) Apply for credentialing with institutional affiliation. 4) Sign the MIMIC-IV Data Use Agreement at https://physionet.org/content/mimiciv/.",
+      "files": [
+        {"name": "demo_patients.csv.gz", "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/patients.csv.gz"},
+        {"name": "demo_admissions.csv.gz", "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/admissions.csv.gz"},
+        {"name": "demo_diagnoses_icd.csv.gz", "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/diagnoses_icd.csv.gz"},
+        {"name": "demo_d_icd_diagnoses.csv.gz", "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/d_icd_diagnoses.csv.gz"},
+        {"name": "demo_d_labitems.csv.gz", "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/d_labitems.csv.gz"},
+        {"name": "demo_labevents.csv.gz", "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/labevents.csv.gz"},
+        {"name": "demo_SHA256SUMS.txt", "url": "https://physionet.org/files/mimic-iv-demo/2.2/SHA256SUMS.txt"}
+      ]
+    },
+    {
+      "id": "eicu_crd",
+      "name": "eICU Collaborative Research Database (Full — Restricted) + Open Demo v2.0.1",
+      "categories": ["clinical_records"],
+      "primary_category": "clinical_records",
+      "access": "restricted_with_open_demo",
+      "version": "Full: 2.0 (restricted) / Demo: 2.0.1 (open)",
+      "official_page": "https://physionet.org/content/eicu-crd/",
+      "license": "PhysioNet Credentialed Health Data License 1.5.0 (full); ODC-By 1.0 (demo)",
+      "population": "Multi-center U.S. ICU admissions (2014-2015); Demo is small open subset",
+      "limitations": "Full eICU-CRD returns HTTP 403 without PhysioNet credentialing + CITI + DUA; only open-access Demo v2.0.1 is downloaded here.",
+      "access_instructions": "After PhysioNet credentialing & CITI completion, sign the eICU-CRD DUA at https://physionet.org/content/eicu-crd/.",
+      "files": [
+        {"name": "demo_patient.csv.gz", "url": "https://physionet.org/files/eicu-crd-demo/2.0.1/patient.csv.gz"},
+        {"name": "demo_diagnosis.csv.gz", "url": "https://physionet.org/files/eicu-crd-demo/2.0.1/diagnosis.csv.gz"},
+        {"name": "demo_lab.csv.gz", "url": "https://physionet.org/files/eicu-crd-demo/2.0.1/lab.csv.gz"},
+        {"name": "demo_SHA256SUMS.txt", "url": "https://physionet.org/files/eicu-crd-demo/2.0.1/SHA256SUMS.txt"}
+      ]
+    },
+    {
+      "id": "mmpd",
+      "name": "MMPD (Multi-Domain Mobile Video Physiology Dataset)",
+      "categories": ["pulse_studio"],
+      "primary_category": "pulse_studio",
+      "access": "restricted",
+      "version": "EMBC 2023",
+      "official_page": "https://github.com/McJackTang/MMPD_rPPG_dataset",
+      "license": "Academic Research Agreement (Tsinghua University)",
+      "population": "33 subjects, 11 hours of mobile phone rPPG video across skin tones/lighting/motion",
+      "limitations": "Actual video archive requires signed MMPD_Release_Agreement.pdf and author approval for OneDrive/Baidu link. Only the public README & release agreement PDF are fetched.",
+      "access_instructions": "1) Review MMPD_Release_Agreement.pdf saved in raw/pulse_studio/mmpd/. 2) Sign and follow submission instructions in https://github.com/McJackTang/MMPD_rPPG_dataset. 3) Store downloaded dataset on D:/E: (large video files).",
+      "files": [
+        {"name": "README.md", "url": "https://raw.githubusercontent.com/McJackTang/MMPD_rPPG_dataset/main/README.md"},
+        {"name": "MMPD_Release_Agreement.pdf", "url": "https://raw.githubusercontent.com/McJackTang/MMPD_rPPG_dataset/main/MMPD_Release_Agreement.pdf"}
+      ]
+    },
+    {
+      "id": "vipl_hr",
+      "name": "VIPL-HR / VIPL-HR-V2",
+      "categories": ["pulse_studio"],
+      "primary_category": "pulse_studio",
+      "access": "restricted",
+      "version": "VIPL-HR / V2",
+      "official_page": "https://vipl.ict.ac.cn/resources/databases/202007/t20200714_634789.html",
+      "license": "Academic Research Database Release Agreement (ICT CAS — faculty signature required)",
+      "population": "Multi-device face video rPPG dataset (ICT, Chinese Academy of Sciences)",
+      "limitations": "Requires signed agreement from a full-time faculty/staff member emailed from an institutional address to hanhu@ict.ac.cn; student-only requests are not accepted.",
+      "access_instructions": "1) Visit https://vipl.ict.ac.cn/resources/databases/202007/t20200714_634789.html. 2) Have a full-time faculty member sign the VIPL-HR Database Release Agreement. 3) Email the signed PDF from an official institutional email to hanhu@ict.ac.cn.",
+      "files": []
+    },
+    {
+      "id": "drugcentral",
+      "name": "DrugCentral (Official UNM Mirror — Structures & Drug-Target Interactions)",
+      "categories": ["medicines"],
+      "primary_category": "medicines",
+      "access": "public",
+      "version": "2023 (mirror fallback 2021_09_01)",
+      "official_page": "https://drugcentral.org/download",
+      "license": "CC BY-SA 4.0",
+      "population": "Global FDA/EMA/PMDA approved drugs & bioactivities",
+      "limitations": "Main drugcentral.org TLS cert expired as of 2026-12-25; using official UNM mirror unmtid-shinyapps.net with valid TLS. Full PostgreSQL dump skipped to save disk space; compact TSV exports used.",
+      "files": [
+        {"name": "structures.smiles.tsv", "url": "https://unmtid-shinyapps.net/download/DrugCentral/2021_09_01/structures.smiles.tsv"},
+        {"name": "drug.target.interaction.tsv.gz", "url": "https://unmtid-shinyapps.net/download/DrugCentral/2021_09_01/drug.target.interaction.tsv.gz"}
+      ]
+    },
+    {
+      "id": "sider",
+      "name": "SIDER 4.1 (Side Effect Resource)",
+      "categories": ["medicines"],
+      "primary_category": "medicines",
+      "access": "public",
+      "version": "4.1",
+      "official_page": "https://sideeffects.embl.de/download/",
+      "license": "CC BY-NC-SA 4.0 (non-commercial research)",
+      "population": "Marketed drugs with MedDRA adverse reactions & indications from public labels (1,430+ drugs)",
+      "limitations": "Released 2015 (v4.1); does not cover drugs approved after 2015; ADR frequencies reflect label text extraction, not individualized risk.",
+      "files": [
+        {"name": "README", "url": "https://sideeffects.embl.de/media/download/README"},
+        {"name": "drug_names.tsv", "url": "https://sideeffects.embl.de/media/download/drug_names.tsv"},
+        {"name": "drug_atc.tsv", "url": "https://sideeffects.embl.de/media/download/drug_atc.tsv"},
+        {"name": "meddra_all_se.tsv.gz", "url": "https://sideeffects.embl.de/media/download/meddra_all_se.tsv.gz"},
+        {"name": "meddra_all_indications.tsv.gz", "url": "https://sideeffects.embl.de/media/download/meddra_all_indications.tsv.gz"},
+        {"name": "meddra_freq.tsv.gz", "url": "https://sideeffects.embl.de/media/download/meddra_freq.tsv.gz"}
+      ]
+    },
+    {
+      "id": "fda_faers",
+      "name": "FDA FAERS (Adverse Event Reporting System — Latest Quarter)",
+      "categories": ["medicines"],
+      "primary_category": "medicines",
+      "access": "public",
+      "version": "2026 Q2 ASCII Extract",
+      "official_page": "https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html",
+      "license": "Public Domain (U.S. FDA)",
+      "population": "Spontaneous post-marketing adverse event reports submitted to FDA",
+      "limitations": "Single latest quarter (2026Q2) downloaded to respect C: disk space; spontaneous reports contain duplicates, reporting bias, and DO NOT prove causality or incidence.",
+      "files": [
+        {"name": "faers_ascii_2026q2.zip", "url": "https://fis.fda.gov/content/Exports/faers_ascii_2026q2.zip", "max_mb": 450}
+      ]
+    },
+    {
+      "id": "nlem_india",
+      "name": "National List of Essential Medicines (NLEM) 2022, India",
+      "categories": ["medicines"],
+      "primary_category": "medicines",
+      "access": "public_discovery",
+      "version": "2022",
+      "official_page": "https://nppa.gov.in/en/national-list-of-essential-medicines-nlem-2022/",
+      "license": "Government of India Open Publication (MoHFW / NPPA)",
+      "population": "India essential medicines across primary, secondary, and tertiary care",
+      "limitations": "Official government PDF URL checked dynamically from NPPA/CDSCO; may require manual browser download if portal restricts automated clients.",
+      "access_instructions": "Download the official NLEM 2022 PDF from https://nppa.gov.in/en/national-list-of-essential-medicines-nlem-2022/ or https://cdsco.gov.in/ and place it in medical_knowledge/raw/medicines/nlem_india/.",
+      "files": []
+    },
+    {
+      "id": "ifct_2017",
+      "name": "Indian Food Composition Tables (IFCT 2017)",
+      "categories": ["nutrition"],
+      "primary_category": "nutrition",
+      "access": "public",
+      "version": "2017",
+      "official_page": "https://www.nin.res.in/ebooks/IFCT2017.pdf",
+      "license": "ICMR-National Institute of Nutrition (India) Open Educational Resource",
+      "population": "528 key Indian foods sampled across 6 geographical regions of India",
+      "limitations": "PDF table layout requires careful text parsing; raw values represent uncooked/composite samples.",
+      "files": [
+        {"name": "IFCT2017.pdf", "url": "https://www.nin.res.in/ebooks/IFCT2017.pdf"}
+      ]
+    },
+    {
+      "id": "usda_fdc",
+      "name": "USDA FoodData Central (SR Legacy & Foundation Foods CSV)",
+      "categories": ["nutrition"],
+      "primary_category": "nutrition",
+      "access": "public",
+      "version": "SR Legacy 2018-04 + Foundation Foods 2025-04-24",
+      "official_page": "https://fdc.nal.usda.gov/",
+      "license": "CC0 1.0 Public Domain (USDA)",
+      "population": "Reference nutrient profiles for core whole & generic foods (U.S. samples)",
+      "limitations": "Branded Foods multi-GB archive omitted to protect C: disk space; Foundation + SR Legacy provide clean generic food nutrient profiles (per 100g).",
+      "files": [
+        {"name": "FoodData_Central_sr_legacy_food_csv_2018-04.zip", "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"},
+        {"name": "FoodData_Central_foundation_food_csv_2025-04-24.zip", "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2025-04-24.zip"}
+      ]
+    },
+    {
+      "id": "who_guidelines",
+      "name": "WHO Clinical & Public Health Guidelines (Anaemia/Hb, Hypertension, Diabetes, CVD HEARTS, Iodine/Thyroid)",
+      "categories": ["guidelines", "anaemia", "cardiovascular", "diabetes", "thyroid"],
+      "primary_category": "guidelines",
+      "access": "public",
+      "version": "2019-2024 Official WHO IRIS Bitstreams",
+      "official_page": "https://iris.who.int/",
+      "license": "CC BY-NC-SA 3.0 IGO (WHO)",
+      "population": "Global normative guidance across age/sex/pregnancy groups",
+      "limitations": "Global thresholds may require local clinical context (e.g., ICMR guidance, altitude/smoking adjustments for Hb).",
+      "dspace_handles": [
+        {"handle": "10665/376196", "filename": "WHO_Haemoglobin_Cutoffs_Anaemia_2024.pdf"},
+        {"handle": "10665/372896", "filename": "WHO_Global_Report_Hypertension_2023.pdf"},
+        {"handle": "10665/325182", "filename": "WHO_Classification_Diabetes_Mellitus_2019.pdf"},
+        {"handle": "10665/252661", "filename": "WHO_HEARTS_CVD_Technical_Package.pdf"},
+        {"handle": "10665/43781", "filename": "WHO_Iodine_Deficiency_Disorders.pdf"}
+      ],
+      "files": []
+    },
+    {
+      "id": "icmr_guidelines",
+      "name": "ICMR Guidelines & Standard Treatment Workflows (STWs)",
+      "categories": ["guidelines", "diabetes", "cardiovascular", "anaemia"],
+      "primary_category": "guidelines",
+      "access": "public_discovery",
+      "version": "ICMR / DHR STW releases",
+      "official_page": "https://stw.icmr.org.in/",
+      "license": "Government of India (ICMR / DHR)",
+      "population": "India primary, secondary, and tertiary healthcare guidance",
+      "limitations": "Official ICMR portal restructures PDF URLs dynamically (legacy main.icmr.nic.in offline); downloader inspects public STW links and flags any manual PDFs needed.",
+      "access_instructions": "Download official STW PDFs from https://stw.icmr.org.in/ and https://www.icmr.gov.in/ (Type 2 Diabetes, Hypertension, Anaemia/Haematology) and save to medical_knowledge/raw/guidelines/icmr_guidelines/.",
+      "files": []
+    },
+    {
+      "id": "icd11_mms",
+      "name": "WHO ICD-11 MMS (Simple Tabulation)",
+      "categories": ["terminology"],
+      "primary_category": "terminology",
+      "access": "public",
+      "version": "2026-01 (en)",
+      "official_page": "https://icd.who.int/browse11",
+      "license": "CC BY-ND 3.0 IGO (WHO)",
+      "population": "International disease classification (mortality & morbidity statistics)",
+      "limitations": "Simple tabulation gives code, title, hierarchy, and class kind without full post-coordination tooling.",
+      "files": [
+        {"name": "SimpleTabulation-ICD-11-MMS-en.zip", "url": "https://icdcdn.who.int/static/releasefiles/2026-01/SimpleTabulation-ICD-11-MMS-en.zip"}
+      ]
+    },
+    {
+      "id": "loinc",
+      "name": "LOINC (Logical Observation Identifiers Names and Codes)",
+      "categories": ["terminology"],
+      "primary_category": "terminology",
+      "access": "restricted",
+      "version": "Latest Regenstrief release",
+      "official_page": "https://loinc.org/downloads/",
+      "license": "LOINC License (free after account registration & acceptance)",
+      "population": "Global laboratory & clinical observation coding standard",
+      "limitations": "Requires free Regenstrief account login and license agreement acceptance before ZIP download.",
+      "access_instructions": "1) Register for a free account at https://loinc.org/downloads/. 2) Accept the LOINC License Agreement. 3) Download the LOINC Table File CSV zip. 4) Save to medical_knowledge/raw/terminology/loinc/ and rerun extract_all.py & validate_all.py.",
+      "files": []
+    },
+    {
+      "id": "clci",
+      "name": "CLCI (Common Lab Codes for India — NRCeS/C-DAC LOINC Subset)",
+      "categories": ["terminology"],
+      "primary_category": "terminology",
+      "access": "restricted",
+      "version": "Latest NRCeS ABDM release",
+      "official_page": "https://www.nrces.in/",
+      "license": "NRCeS / MoHFW India Terms & LOINC License (registration required)",
+      "population": "Common laboratory tests & panels standardized for Indian EHRs / ABDM FHIR",
+      "limitations": "Requires free NRCeS portal registration & license acceptance; clarified that CLCI = Common Lab Codes for India.",
+      "access_instructions": "1) Register at https://www.nrces.in/. 2) Download the Common Lab Codes for India (CLCI) CSV package under National Releases / Resources. 3) Place in medical_knowledge/raw/terminology/clci/ and rerun extract_all.py & validate_all.py.",
+      "files": []
+    },
+    {
+      "id": "snomed_ct",
+      "name": "SNOMED CT (International Edition & India Extension)",
+      "categories": ["terminology"],
+      "primary_category": "terminology",
+      "access": "restricted",
+      "version": "RF2 Latest Release",
+      "official_page": "https://www.nrces.in/",
+      "license": "SNOMED CT Affiliate License (free in India via NRCeS National Release Centre)",
+      "population": "Global clinical terminology + Indian extensions (AYUSH, patient instructions)",
+      "limitations": "Requires SNOMED Affiliate License acceptance through NRCeS (India) or MLDS.",
+      "access_instructions": "1) Register for the free India National Release Centre license at https://www.nrces.in/ (or https://mlds.ihtsdotools.org/). 2) Download SNOMED CT RF2 package. 3) Place in medical_knowledge/raw/terminology/snomed_ct/ and rerun extract_all.py & validate_all.py.",
+      "files": []
+    }
+  ]
+}

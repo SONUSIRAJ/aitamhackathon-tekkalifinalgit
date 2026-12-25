@@ -29,7 +29,7 @@ export const NAV_GROUPS = [
     label: 'Account',
     items: [
       { route: 'settings', label: 'Settings', icon: 'settings' },
-      { route: 'about', label: 'About SUB ROSA', icon: 'info' },
+      { route: 'about', label: 'About Inochi', icon: 'info' },
       { route: 'help', label: 'Help & Support', icon: 'help' }
     ]
   }
@@ -78,15 +78,15 @@ export function renderSidebarMarkup(state, activeRoute, { isMobile = false } = {
 
   return `
     <div class="sidebar__brand">
-      <a href="#/profile" class="brand-lockup" data-brand-home title="SUB ROSA — Opening Showcase">
+      <a href="#/profile" class="brand-lockup" data-brand-home title="Inochi — Detect to Protect">
         <div class="brand-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M3 12h4l3-6 4 12 3-6h4" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title">SUB ROSA</div>
-          <div class="brand-subtitle">Healthcare Platform</div>
+          <div class="brand-title">Inochi</div>
+          <div class="brand-subtitle">Detect to Protect</div>
         </div>
       </a>
       ${

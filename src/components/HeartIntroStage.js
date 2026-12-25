@@ -43,12 +43,13 @@ export function renderHeartIntroStage(state) {
       class="heart-stage"
       id="heart-intro-stage"
       data-bpm="${escapeHtml(String(t.bpm))}"
-      aria-label="SUB ROSA Biometric Opening Stage">
+      aria-label="Inochi Biometric Opening Stage">
 
       <!-- Quiet Brand Kicker -->
       <div class="hi-topbar-label">
         <span class="hi-live-dot" aria-hidden="true"></span>
-        <span>SUB ROSA</span>
+        <span>Inochi</span>
+        <span class="hi-tagline" aria-hidden="true">· Detect to Protect</span>
       </div>
 
       <!-- Center Pinned Beating Heart Rig (Glides Left on Scroll 0% -> 45%) -->

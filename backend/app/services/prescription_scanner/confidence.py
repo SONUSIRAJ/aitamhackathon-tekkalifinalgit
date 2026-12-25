@@ -1,5 +1,5 @@
 """
-Per-Item Confidence Scorer — SUB ROSA Prescription Scanner.
+Per-Item Confidence Scorer — Inochi Prescription Scanner.
 
 Deterministic (no randomness, no model inference).  Weights:
 

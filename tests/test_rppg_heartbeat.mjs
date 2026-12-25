@@ -22,7 +22,9 @@ import { computeFaceRoiBounds, samplePolygonRgb, srgbToLinear255 } from '../src/
 import {
   analyzeFrameSignal,
   isVirtualCameraLabel,
-  pickPreferredPhysicalCamera
+  isRearCameraLabel,
+  pickPreferredPhysicalCamera,
+  shouldMirrorCameraTrack
 } from '../src/rppg/heartbeat/cameraSelect.js';
 import { RppgEngine } from '../src/rppg/heartbeat/rppgEngine.js';
 
@@ -256,6 +258,20 @@ test('cameraSelect prefers physical RGB webcam over Camo/virtual/IR cameras and 
 
   const unlabelled = pickPreferredPhysicalCamera([{ deviceId: '1', label: '' }], 'user');
   assert.equal(unlabelled, null);
+
+  // Back/environment camera selection & mirroring logic
+  const rearDevices = [
+    { deviceId: 'cam-front', label: 'Front Camera' },
+    { deviceId: 'cam-rear', label: 'camera2 0, facing back' }
+  ];
+  assert.equal(pickPreferredPhysicalCamera(rearDevices, 'environment')?.deviceId, 'cam-rear');
+  assert.equal(pickPreferredPhysicalCamera([{ deviceId: 'cam-0', label: 'Camera 0' }], 'environment'), null);
+  assert.equal(isRearCameraLabel('camera2 0, facing back'), true);
+  assert.equal(isRearCameraLabel('Front Camera'), false);
+  assert.equal(shouldMirrorCameraTrack({ label: 'Front Camera', getSettings: () => ({ facingMode: 'environment' }) }, 'user'), false);
+  assert.equal(shouldMirrorCameraTrack({ label: 'camera2 0, facing back', getSettings: () => ({}) }, 'user'), false);
+  assert.equal(shouldMirrorCameraTrack({ label: 'Integrated Webcam', getSettings: () => ({}) }, 'user'), true);
+  assert.equal(shouldMirrorCameraTrack({ label: 'USB Camera', getSettings: () => ({}) }, 'environment'), false);
 
   const w = 32;
   const h = 32;

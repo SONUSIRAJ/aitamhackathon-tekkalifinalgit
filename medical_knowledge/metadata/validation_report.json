@@ -1,0 +1,4026 @@
+{
+  "generated_at": "2026-12-25T09:06:02.908696+00:00",
+  "datasets": {
+    "nhanes_core": {
+      "name": "CDC NHANES (CBC, Ferritin, Folate, Vitamin B12, HbA1c, Glucose, Diabetes, Kidney, Liver, Thyroid, BP, Lipids, Demographics)",
+      "version": "2021-2023 (_L), 2017-2018 (_J), 2013-2014 (_H), 2011-2012 (_G)",
+      "population": "U.S. non-institutionalized civilian population (weighted national survey; note population differences vs Indian cohorts)",
+      "limitations": "Cross-sectional survey (not longitudinal diagnosis); some panels come from different cycles (Vitamin B12 2013-2014, Thyroid 2011-2012, Biochemistry 2017-2018) so do not blindly join SEQN across cycles.",
+      "total_files": 17,
+      "checked_files": 17,
+      "readable_files": 17,
+      "errors": [],
+      "files": [
+        {
+          "file": "anaemia/nhanes_core/ALB_CR_L.xpt",
+          "size_bytes": 545440,
+          "readable": true,
+          "rows": 8493,
+          "cols": 8,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "URXUMA",
+            "URXUMS",
+            "URDUMALC",
+            "URXUCR",
+            "URXCRS",
+            "URDUCRLC",
+            "URDACT"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "URXUMA": "float64",
+            "URXUMS": "float64",
+            "URDUMALC": "float64",
+            "URXUCR": "float64",
+            "URXCRS": "float64",
+            "URDUCRLC": "float64",
+            "URDACT": "float64"
+          },
+          "missing_pct_sample": {
+            "URXUMA": 4.0,
+            "URXUMS": 4.0,
+            "URDUMALC": 4.0,
+            "URXUCR": 4.0,
+            "URXCRS": 4.0,
+            "URDUCRLC": 4.0,
+            "URDACT": 4.0
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/BIOPRO_J.xpt",
+          "size_bytes": 2106080,
+          "readable": true,
+          "rows": 6401,
+          "cols": 41,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "LBXSATSI",
+            "LBDSATLC",
+            "LBXSAL",
+            "LBDSALSI",
+            "LBXSAPSI",
+            "LBXSASSI",
+            "LBXSC3SI",
+            "LBXSBU",
+            "LBDSBUSI",
+            "LBXSCLSI",
+            "LBXSCK",
+            "LBXSCR",
+            "LBDSCRSI",
+            "LBXSGB",
+            "LBDSGBSI",
+            "LBXSGL",
+            "LBDSGLSI",
+            "LBXSGTSI",
+            "LBDSGTLC",
+            "LBXSIR",
+            "LBDSIRSI",
+            "LBXSLDSI",
+            "LBXSOSSI",
+            "LBXSPH",
+            "LBDSPHSI",
+            "LBXSKSI",
+            "LBXSNASI",
+            "LBXSTB",
+            "LBDSTBSI",
+            "LBDSTBLC",
+            "LBXSCA",
+            "LBDSCASI",
+            "LBXSCH",
+            "LBDSCHSI",
+            "LBXSTP",
+            "LBDSTPSI",
+            "LBXSTR",
+            "LBDSTRSI",
+            "LBXSUA"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "LBXSATSI": "float64",
+            "LBDSATLC": "float64",
+            "LBXSAL": "float64",
+            "LBDSALSI": "float64",
+            "LBXSAPSI": "float64",
+            "LBXSASSI": "float64",
+            "LBXSC3SI": "float64",
+            "LBXSBU": "float64",
+            "LBDSBUSI": "float64",
+            "LBXSCLSI": "float64",
+            "LBXSCK": "float64",
+            "LBXSCR": "float64",
+            "LBDSCRSI": "float64",
+            "LBXSGB": "float64",
+            "LBDSGBSI": "float64",
+            "LBXSGL": "float64",
+            "LBDSGLSI": "float64",
+            "LBXSGTSI": "float64",
+            "LBDSGTLC": "float64",
+            "LBXSIR": "float64",
+            "LBDSIRSI": "float64",
+            "LBXSLDSI": "float64",
+            "LBXSOSSI": "float64",
+            "LBXSPH": "float64"
+          },
+          "missing_pct_sample": {
+            "LBXSATSI": 7.8,
+            "LBDSATLC": 7.8,
+            "LBXSAL": 7.7,
+            "LBDSALSI": 7.7,
+            "LBXSAPSI": 7.8,
+            "LBXSASSI": 8.1,
+            "LBXSC3SI": 7.8,
+            "LBXSBU": 7.8,
+            "LBDSBUSI": 7.8,
+            "LBXSCLSI": 7.8,
+            "LBXSCK": 7.8,
+            "LBXSCR": 7.8,
+            "LBDSCRSI": 7.8,
+            "LBXSGB": 7.8,
+            "LBDSGBSI": 7.8,
+            "LBXSGL": 7.8,
+            "LBDSGLSI": 7.8,
+            "LBXSGTSI": 7.8,
+            "LBDSGTLC": 7.8,
+            "LBXSIR": 7.8,
+            "LBDSIRSI": 7.8,
+            "LBXSLDSI": 9.8,
+            "LBXSOSSI": 7.8,
+            "LBXSPH": 7.8,
+            "LBDSPHSI": 7.8,
+            "LBXSKSI": 7.8,
+            "LBXSNASI": 7.8,
+            "LBXSTB": 7.8,
+            "LBDSTBSI": 7.8,
+            "LBDSTBLC": 7.8,
+            "LBXSCA": 7.8,
+            "LBDSCASI": 7.8,
+            "LBXSCH": 7.8,
+            "LBDSCHSI": 7.8,
+            "LBXSTP": 7.8,
+            "LBDSTPSI": 7.8,
+            "LBXSTR": 7.8,
+            "LBDSTRSI": 7.8,
+            "LBXSUA": 7.8
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/BIOPRO_L.xpt",
+          "size_bytes": 2425520,
+          "readable": true,
+          "rows": 7199,
+          "cols": 42,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTPH2YR",
+            "LBXSATSI",
+            "LBXSAL",
+            "LBDSALSI",
+            "LBXSAPSI",
+            "LBXSASSI",
+            "LBXSC3SI",
+            "LBXSBU",
+            "LBDSBUSI",
+            "LBXSCLSI",
+            "LBXSCK",
+            "LBXSCR",
+            "LBDSCRSI",
+            "LBXSGB",
+            "LBDSGBSI",
+            "LBXSGL",
+            "LBDSGLSI",
+            "LBXSGTSI",
+            "LBDSGTLC",
+            "LBXSIR",
+            "LBDSIRSI",
+            "LBXSLDSI",
+            "LBXMAGN",
+            "LBXSOSSI",
+            "LBXSPH",
+            "LBDSPHSI",
+            "LBXSKSI",
+            "LBXSNASI",
+            "LBXSTB",
+            "LBDSTBSI",
+            "LBDSTBLC",
+            "LBXSCA",
+            "LBDSCASI",
+            "LBXSCH",
+            "LBDSCHSI",
+            "LBXSTP",
+            "LBDSTPSI",
+            "LBXSTR",
+            "LBDSTRSI"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTPH2YR": "float64",
+            "LBXSATSI": "float64",
+            "LBXSAL": "float64",
+            "LBDSALSI": "float64",
+            "LBXSAPSI": "float64",
+            "LBXSASSI": "float64",
+            "LBXSC3SI": "float64",
+            "LBXSBU": "float64",
+            "LBDSBUSI": "float64",
+            "LBXSCLSI": "float64",
+            "LBXSCK": "float64",
+            "LBXSCR": "float64",
+            "LBDSCRSI": "float64",
+            "LBXSGB": "float64",
+            "LBDSGBSI": "float64",
+            "LBXSGL": "float64",
+            "LBDSGLSI": "float64",
+            "LBXSGTSI": "float64",
+            "LBDSGTLC": "float64",
+            "LBXSIR": "float64",
+            "LBDSIRSI": "float64",
+            "LBXSLDSI": "float64",
+            "LBXMAGN": "float64",
+            "LBXSOSSI": "float64"
+          },
+          "missing_pct_sample": {
+            "LBXSATSI": 12.2,
+            "LBXSAL": 11.6,
+            "LBDSALSI": 11.6,
+            "LBXSAPSI": 12.1,
+            "LBXSASSI": 12.4,
+            "LBXSC3SI": 12.1,
+            "LBXSBU": 12.1,
+            "LBDSBUSI": 12.1,
+            "LBXSCLSI": 12.1,
+            "LBXSCK": 12.2,
+            "LBXSCR": 12.1,
+            "LBDSCRSI": 12.1,
+            "LBXSGB": 11.6,
+            "LBDSGBSI": 11.6,
+            "LBXSGL": 11.7,
+            "LBDSGLSI": 11.7,
+            "LBXSGTSI": 12.1,
+            "LBDSGTLC": 12.1,
+            "LBXSIR": 11.6,
+            "LBDSIRSI": 11.6,
+            "LBXSLDSI": 34.2,
+            "LBXMAGN": 12.2,
+            "LBXSOSSI": 12.2,
+            "LBXSPH": 12.2,
+            "LBDSPHSI": 12.2,
+            "LBXSKSI": 12.8,
+            "LBXSNASI": 11.6,
+            "LBXSTB": 12.1,
+            "LBDSTBSI": 14.0,
+            "LBDSTBLC": 12.1,
+            "LBXSCA": 11.6,
+            "LBDSCASI": 11.6,
+            "LBXSCH": 12.1,
+            "LBDSCHSI": 12.1,
+            "LBXSTP": 11.6,
+            "LBDSTPSI": 11.6,
+            "LBXSTR": 11.7,
+            "LBDSTRSI": 11.7
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/BPXO_L.xpt",
+          "size_bytes": 696720,
+          "readable": true,
+          "rows": 7801,
+          "cols": 12,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "BPAOARM",
+            "BPAOCSZ",
+            "BPXOSY1",
+            "BPXODI1",
+            "BPXOSY2",
+            "BPXODI2",
+            "BPXOSY3",
+            "BPXODI3",
+            "BPXOPLS1",
+            "BPXOPLS2",
+            "BPXOPLS3"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "BPAOARM": "object",
+            "BPAOCSZ": "float64",
+            "BPXOSY1": "float64",
+            "BPXODI1": "float64",
+            "BPXOSY2": "float64",
+            "BPXODI2": "float64",
+            "BPXOSY3": "float64",
+            "BPXODI3": "float64",
+            "BPXOPLS1": "float64",
+            "BPXOPLS2": "float64",
+            "BPXOPLS3": "float64"
+          },
+          "missing_pct_sample": {
+            "BPAOCSZ": 2.4,
+            "BPXOSY1": 3.6,
+            "BPXODI1": 3.6,
+            "BPXOSY2": 3.8,
+            "BPXODI2": 3.8,
+            "BPXOSY3": 4.1,
+            "BPXODI3": 4.1,
+            "BPXOPLS1": 3.6,
+            "BPXOPLS2": 3.8,
+            "BPXOPLS3": 4.1
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/CBC_L.xpt",
+          "size_bytes": 1609840,
+          "readable": true,
+          "rows": 8727,
+          "cols": 23,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTPH2YR",
+            "LBXWBCSI",
+            "LBXLYPCT",
+            "LBXMOPCT",
+            "LBXNEPCT",
+            "LBXEOPCT",
+            "LBXBAPCT",
+            "LBDLYMNO",
+            "LBDMONO",
+            "LBDNENO",
+            "LBDEONO",
+            "LBDBANO",
+            "LBXRBCSI",
+            "LBXHGB",
+            "LBXHCT",
+            "LBXMCVSI",
+            "LBXMC",
+            "LBXMCHSI",
+            "LBXRDW",
+            "LBXPLTSI",
+            "LBXMPSI",
+            "LBXNRBC"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTPH2YR": "float64",
+            "LBXWBCSI": "float64",
+            "LBXLYPCT": "float64",
+            "LBXMOPCT": "float64",
+            "LBXNEPCT": "float64",
+            "LBXEOPCT": "float64",
+            "LBXBAPCT": "float64",
+            "LBDLYMNO": "float64",
+            "LBDMONO": "float64",
+            "LBDNENO": "float64",
+            "LBDEONO": "float64",
+            "LBDBANO": "float64",
+            "LBXRBCSI": "float64",
+            "LBXHGB": "float64",
+            "LBXHCT": "float64",
+            "LBXMCVSI": "float64",
+            "LBXMC": "float64",
+            "LBXMCHSI": "float64",
+            "LBXRDW": "float64",
+            "LBXPLTSI": "float64",
+            "LBXMPSI": "float64",
+            "LBXNRBC": "float64"
+          },
+          "missing_pct_sample": {
+            "LBXWBCSI": 13.0,
+            "LBXLYPCT": 13.1,
+            "LBXMOPCT": 13.1,
+            "LBXNEPCT": 13.1,
+            "LBXEOPCT": 13.1,
+            "LBXBAPCT": 13.1,
+            "LBDLYMNO": 13.1,
+            "LBDMONO": 13.1,
+            "LBDNENO": 13.1,
+            "LBDEONO": 13.1,
+            "LBDBANO": 13.1,
+            "LBXRBCSI": 13.0,
+            "LBXHGB": 13.0,
+            "LBXHCT": 13.0,
+            "LBXMCVSI": 13.0,
+            "LBXMC": 13.0,
+            "LBXMCHSI": 13.0,
+            "LBXRDW": 13.0,
+            "LBXPLTSI": 13.0,
+            "LBXMPSI": 13.0,
+            "LBXNRBC": 13.1
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/DEMO_L.xpt",
+          "size_bytes": 2582160,
+          "readable": true,
+          "rows": 11933,
+          "cols": 27,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "SDDSRVYR",
+            "RIDSTATR",
+            "RIAGENDR",
+            "RIDAGEYR",
+            "RIDAGEMN",
+            "RIDRETH1",
+            "RIDRETH3",
+            "RIDEXMON",
+            "RIDEXAGM",
+            "DMQMILIZ",
+            "DMDBORN4",
+            "DMDYRUSR",
+            "DMDEDUC2",
+            "DMDMARTZ",
+            "RIDEXPRG",
+            "DMDHHSIZ",
+            "DMDHRGND",
+            "DMDHRAGZ",
+            "DMDHREDZ",
+            "DMDHRMAZ",
+            "DMDHSEDZ",
+            "WTINT2YR",
+            "WTMEC2YR",
+            "SDMVSTRA",
+            "SDMVPSU",
+            "INDFMPIR"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "SDDSRVYR": "float64",
+            "RIDSTATR": "float64",
+            "RIAGENDR": "float64",
+            "RIDAGEYR": "float64",
+            "RIDAGEMN": "float64",
+            "RIDRETH1": "float64",
+            "RIDRETH3": "float64",
+            "RIDEXMON": "float64",
+            "RIDEXAGM": "float64",
+            "DMQMILIZ": "float64",
+            "DMDBORN4": "float64",
+            "DMDYRUSR": "float64",
+            "DMDEDUC2": "float64",
+            "DMDMARTZ": "float64",
+            "RIDEXPRG": "float64",
+            "DMDHHSIZ": "float64",
+            "DMDHRGND": "float64",
+            "DMDHRAGZ": "float64",
+            "DMDHREDZ": "float64",
+            "DMDHRMAZ": "float64",
+            "DMDHSEDZ": "float64",
+            "WTINT2YR": "float64",
+            "WTMEC2YR": "float64",
+            "SDMVSTRA": "float64"
+          },
+          "missing_pct_sample": {
+            "RIDAGEMN": 96.8,
+            "RIDEXMON": 25.8,
+            "RIDEXAGM": 76.6,
+            "DMQMILIZ": 30.4,
+            "DMDBORN4": 0.2,
+            "DMDYRUSR": 84.3,
+            "DMDEDUC2": 34.7,
+            "DMDMARTZ": 34.7,
+            "RIDEXPRG": 87.4,
+            "DMDHRGND": 65.5,
+            "DMDHRAGZ": 65.4,
+            "DMDHREDZ": 68.6,
+            "DMDHRMAZ": 66.3,
+            "DMDHSEDZ": 82.2,
+            "INDFMPIR": 17.1
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/DIQ_L.xpt",
+          "size_bytes": 847600,
+          "readable": true,
+          "rows": 11744,
+          "cols": 9,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "DIQ010",
+            "DID040",
+            "DIQ160",
+            "DIQ180",
+            "DIQ050",
+            "DID060",
+            "DIQ060U",
+            "DIQ070"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "DIQ010": "float64",
+            "DID040": "float64",
+            "DIQ160": "float64",
+            "DIQ180": "float64",
+            "DIQ050": "float64",
+            "DID060": "float64",
+            "DIQ060U": "float64",
+            "DIQ070": "float64"
+          },
+          "missing_pct_sample": {
+            "DID040": 90.8,
+            "DIQ160": 31.7,
+            "DIQ180": 29.3,
+            "DIQ050": 90.8,
+            "DID060": 97.1,
+            "DIQ060U": 97.2,
+            "DIQ070": 80.6
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/FERTIN_L.xpt",
+          "size_bytes": 83360,
+          "readable": true,
+          "rows": 2564,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTPH2YR",
+            "LBXFER",
+            "LBDFERSI"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTPH2YR": "float64",
+            "LBXFER": "float64",
+            "LBDFERSI": "float64"
+          },
+          "missing_pct_sample": {
+            "LBXFER": 23.9,
+            "LBDFERSI": 23.9
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/FOLATE_L.xpt",
+          "size_bytes": 280560,
+          "readable": true,
+          "rows": 8727,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTPH2YR",
+            "LBDRFO",
+            "LBDRFOSI"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTPH2YR": "float64",
+            "LBDRFO": "float64",
+            "LBDRFOSI": "float64"
+          },
+          "missing_pct_sample": {
+            "LBDRFO": 14.0,
+            "LBDRFOSI": 14.0
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/FOLFMS_L.xpt",
+          "size_bytes": 1120080,
+          "readable": true,
+          "rows": 8727,
+          "cols": 16,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTPH2YR",
+            "LBDFOTSI",
+            "LBDFOT",
+            "LBXSF1SI",
+            "LBDSF1LC",
+            "LBXSF2SI",
+            "LBDSF2LC",
+            "LBXSF3SI",
+            "LBDSF3LC",
+            "LBXSF4SI",
+            "LBDSF4LC",
+            "LBXSF5SI",
+            "LBDSF5LC",
+            "LBXSF6SI",
+            "LBDSF6LC"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTPH2YR": "float64",
+            "LBDFOTSI": "float64",
+            "LBDFOT": "float64",
+            "LBXSF1SI": "float64",
+            "LBDSF1LC": "float64",
+            "LBXSF2SI": "float64",
+            "LBDSF2LC": "float64",
+            "LBXSF3SI": "float64",
+            "LBDSF3LC": "float64",
+            "LBXSF4SI": "float64",
+            "LBDSF4LC": "float64",
+            "LBXSF5SI": "float64",
+            "LBDSF5LC": "float64",
+            "LBXSF6SI": "float64",
+            "LBDSF6LC": "float64"
+          },
+          "missing_pct_sample": {
+            "LBDFOTSI": 15.8,
+            "LBDFOT": 15.8,
+            "LBXSF1SI": 15.8,
+            "LBDSF1LC": 15.8,
+            "LBXSF2SI": 15.8,
+            "LBDSF2LC": 15.8,
+            "LBXSF3SI": 15.8,
+            "LBDSF3LC": 15.8,
+            "LBXSF4SI": 15.8,
+            "LBDSF4LC": 15.8,
+            "LBXSF5SI": 15.8,
+            "LBDSF5LC": 15.8,
+            "LBXSF6SI": 15.8,
+            "LBDSF6LC": 15.8
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/GHB_L.xpt",
+          "size_bytes": 174000,
+          "readable": true,
+          "rows": 7199,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTPH2YR",
+            "LBXGH"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTPH2YR": "float64",
+            "LBXGH": "float64"
+          },
+          "missing_pct_sample": {
+            "LBXGH": 6.7
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/GLU_L.xpt",
+          "size_bytes": 129200,
+          "readable": true,
+          "rows": 3996,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTSAF2YR",
+            "LBXGLU",
+            "LBDGLUSI"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTSAF2YR": "float64",
+            "LBXGLU": "float64",
+            "LBDGLUSI": "float64"
+          },
+          "missing_pct_sample": {
+            "LBXGLU": 8.1,
+            "LBDGLUSI": 8.1
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/HDL_L.xpt",
+          "size_bytes": 259520,
+          "readable": true,
+          "rows": 8068,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTPH2YR",
+            "LBDHDD",
+            "LBDHDDSI"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTPH2YR": "float64",
+            "LBDHDD": "float64",
+            "LBDHDDSI": "float64"
+          },
+          "missing_pct_sample": {
+            "LBDHDD": 14.6,
+            "LBDHDDSI": 14.6
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/TCHOL_L.xpt",
+          "size_bytes": 259520,
+          "readable": true,
+          "rows": 8068,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTPH2YR",
+            "LBXTC",
+            "LBDTCSI"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTPH2YR": "float64",
+            "LBXTC": "float64",
+            "LBDTCSI": "float64"
+          },
+          "missing_pct_sample": {
+            "LBXTC": 14.6,
+            "LBDTCSI": 14.6
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/THYROD_G.xpt",
+          "size_bytes": 246560,
+          "readable": true,
+          "rows": 2177,
+          "cols": 14,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTSA2YR",
+            "LBXT3F",
+            "LBXT4F",
+            "LBDT4FSI",
+            "LBXTGN",
+            "LBDTGNSI",
+            "LBXATG",
+            "LBXTSH1",
+            "LBDTSH1S",
+            "LBXTPO",
+            "LBXTT3",
+            "LBDTT3SI",
+            "LBXTT4"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTSA2YR": "float64",
+            "LBXT3F": "float64",
+            "LBXT4F": "float64",
+            "LBDT4FSI": "float64",
+            "LBXTGN": "float64",
+            "LBDTGNSI": "float64",
+            "LBXATG": "float64",
+            "LBXTSH1": "float64",
+            "LBDTSH1S": "float64",
+            "LBXTPO": "float64",
+            "LBXTT3": "float64",
+            "LBDTT3SI": "float64",
+            "LBXTT4": "float64"
+          },
+          "missing_pct_sample": {
+            "WTSA2YR": 1.5,
+            "LBXT3F": 9.7,
+            "LBXT4F": 9.5,
+            "LBDT4FSI": 9.5,
+            "LBXTGN": 9.7,
+            "LBDTGNSI": 9.7,
+            "LBXATG": 10.2,
+            "LBXTSH1": 9.5,
+            "LBDTSH1S": 9.5,
+            "LBXTPO": 10.3,
+            "LBXTT3": 9.6,
+            "LBDTT3SI": 9.6,
+            "LBXTT4": 9.8
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/TRIGLY_L.xpt",
+          "size_bytes": 321840,
+          "readable": true,
+          "rows": 3996,
+          "cols": 10,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "WTSAF2YR",
+            "LBXTLG",
+            "LBDTRSI",
+            "LBDLDL",
+            "LBDLDLSI",
+            "LBDLDLM",
+            "LBDLDMSI",
+            "LBDLDLN",
+            "LBDLDNSI"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "WTSAF2YR": "float64",
+            "LBXTLG": "float64",
+            "LBDTRSI": "float64",
+            "LBDLDL": "float64",
+            "LBDLDLSI": "float64",
+            "LBDLDLM": "float64",
+            "LBDLDMSI": "float64",
+            "LBDLDLN": "float64",
+            "LBDLDNSI": "float64"
+          },
+          "missing_pct_sample": {
+            "LBXTLG": 12.0,
+            "LBDTRSI": 12.0,
+            "LBDLDL": 12.9,
+            "LBDLDLSI": 12.9,
+            "LBDLDLM": 12.9,
+            "LBDLDMSI": 12.9,
+            "LBDLDLN": 12.1,
+            "LBDLDNSI": 12.1
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "anaemia/nhanes_core/VITB12_H.xpt",
+          "size_bytes": 138880,
+          "readable": true,
+          "rows": 5736,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "SEQN",
+            "LBDB12",
+            "LBDB12SI"
+          ],
+          "dtypes": {
+            "SEQN": "float64",
+            "LBDB12": "float64",
+            "LBDB12SI": "float64"
+          },
+          "missing_pct_sample": {
+            "LBDB12": 5.0,
+            "LBDB12SI": 5.0
+          },
+          "duplicates": 0
+        }
+      ]
+    },
+    "diabetes_130_us": {
+      "name": "Diabetes 130-US Hospitals (1999-2008)",
+      "version": "UCI #296",
+      "population": "U.S. inpatient hospital encounters with diabetes (1999-2008, 130 hospitals)",
+      "limitations": "Historical inpatient cohort (1999-2008); reflects outdated prescribing (e.g. lacks modern SGLT2i/GLP-1RA usage) and hospital readmission outcomes, not outpatient diagnosis.",
+      "total_files": 2,
+      "checked_files": 2,
+      "readable_files": 2,
+      "errors": [],
+      "files": [
+        {
+          "file": "diabetes/diabetes_130_us/diabetic_data.csv",
+          "size_bytes": 19159383,
+          "readable": true,
+          "rows": 101766,
+          "cols": 50,
+          "sampled": false,
+          "columns": [
+            "encounter_id",
+            "patient_nbr",
+            "race",
+            "gender",
+            "age",
+            "weight",
+            "admission_type_id",
+            "discharge_disposition_id",
+            "admission_source_id",
+            "time_in_hospital",
+            "payer_code",
+            "medical_specialty",
+            "num_lab_procedures",
+            "num_procedures",
+            "num_medications",
+            "number_outpatient",
+            "number_emergency",
+            "number_inpatient",
+            "diag_1",
+            "diag_2",
+            "diag_3",
+            "number_diagnoses",
+            "max_glu_serum",
+            "A1Cresult",
+            "metformin",
+            "repaglinide",
+            "nateglinide",
+            "chlorpropamide",
+            "glimepiride",
+            "acetohexamide",
+            "glipizide",
+            "glyburide",
+            "tolbutamide",
+            "pioglitazone",
+            "rosiglitazone",
+            "acarbose",
+            "miglitol",
+            "troglitazone",
+            "tolazamide",
+            "examide"
+          ],
+          "dtypes": {
+            "encounter_id": "int64",
+            "patient_nbr": "int64",
+            "race": "str",
+            "gender": "str",
+            "age": "str",
+            "weight": "str",
+            "admission_type_id": "int64",
+            "discharge_disposition_id": "int64",
+            "admission_source_id": "int64",
+            "time_in_hospital": "int64",
+            "payer_code": "str",
+            "medical_specialty": "str",
+            "num_lab_procedures": "int64",
+            "num_procedures": "int64",
+            "num_medications": "int64",
+            "number_outpatient": "int64",
+            "number_emergency": "int64",
+            "number_inpatient": "int64",
+            "diag_1": "str",
+            "diag_2": "str",
+            "diag_3": "str",
+            "number_diagnoses": "int64",
+            "max_glu_serum": "str",
+            "A1Cresult": "str",
+            "metformin": "str"
+          },
+          "missing_pct_sample": {
+            "max_glu_serum": 94.7,
+            "A1Cresult": 83.3
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "diabetes/diabetes_130_us/IDS_mapping.csv",
+          "size_bytes": 2547,
+          "readable": true,
+          "rows": 67,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "admission_type_id",
+            "description"
+          ],
+          "dtypes": {
+            "admission_type_id": "str",
+            "description": "str"
+          },
+          "missing_pct_sample": {
+            "admission_type_id": 3.0,
+            "description": 7.5
+          },
+          "duplicates": 1
+        }
+      ]
+    },
+    "uci_heart_disease": {
+      "name": "UCI Heart Disease",
+      "version": "UCI #45",
+      "population": "Cleveland, Hungarian, Switzerland, and VA Long Beach cohorts (n=303 Cleveland subset commonly cited)",
+      "limitations": "Small historical 1988 angiographic cohort; skewed sex/age distribution; cannot be used for clinical diagnosis.",
+      "total_files": 22,
+      "checked_files": 22,
+      "readable_files": 22,
+      "errors": [],
+      "files": [
+        {
+          "file": "cardiovascular/uci_heart_disease/ask-detrano",
+          "size_bytes": 587,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/bak",
+          "size_bytes": 6737,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/cleve.mod",
+          "size_bytes": 23941,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/cleveland.data",
+          "size_bytes": 60669,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/costs/heart-disease.cost",
+          "size_bytes": 185,
+          "readable": true,
+          "preview_bytes": 185
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/costs/heart-disease.delay",
+          "size_bytes": 234,
+          "readable": true,
+          "preview_bytes": 234
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/costs/heart-disease.expense",
+          "size_bytes": 279,
+          "readable": true,
+          "preview_bytes": 279
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/costs/heart-disease.group",
+          "size_bytes": 94,
+          "readable": true,
+          "preview_bytes": 94
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/costs/heart-disease.README",
+          "size_bytes": 2558,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/costs/Index",
+          "size_bytes": 250,
+          "readable": true,
+          "preview_bytes": 250
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/heart-disease.names",
+          "size_bytes": 10060,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/hungarian.data",
+          "size_bytes": 62192,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/Index",
+          "size_bytes": 644,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/long-beach-va.data",
+          "size_bytes": 39892,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/new.data",
+          "size_bytes": 389771,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/processed.cleveland.data",
+          "size_bytes": 18461,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/processed.hungarian.data",
+          "size_bytes": 10263,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/processed.switzerland.data",
+          "size_bytes": 4109,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/processed.va.data",
+          "size_bytes": 6737,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/reprocessed.hungarian.data",
+          "size_bytes": 11058,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/switzerland.data",
+          "size_bytes": 24674,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/uci_heart_disease/WARNING",
+          "size_bytes": 407,
+          "readable": true,
+          "preview_bytes": 407
+        }
+      ]
+    },
+    "ptb_xl": {
+      "name": "PTB-XL ECG Dataset (Metadata & Diagnostic Statements)",
+      "version": "1.0.3",
+      "population": "21,799 clinical 12-lead ECGs from 18,869 patients (Germany, PTB)",
+      "limitations": "Metadata & 71 SCP statement definitions downloaded directly; full ~1.7 GB 100Hz/500Hz waveform archive omitted from C: to preserve disk headroom (can be fetched to D:/E: using physionet/aws s3 --no-sign-request).",
+      "total_files": 4,
+      "checked_files": 4,
+      "readable_files": 4,
+      "errors": [],
+      "files": [
+        {
+          "file": "cardiovascular/ptb_xl/example_physionet.py",
+          "size_bytes": 1340,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "cardiovascular/ptb_xl/ptbxl_database.csv",
+          "size_bytes": 6594879,
+          "readable": true,
+          "rows": 21799,
+          "cols": 28,
+          "sampled": false,
+          "columns": [
+            "ecg_id",
+            "patient_id",
+            "age",
+            "sex",
+            "height",
+            "weight",
+            "nurse",
+            "site",
+            "device",
+            "recording_date",
+            "report",
+            "scp_codes",
+            "heart_axis",
+            "infarction_stadium1",
+            "infarction_stadium2",
+            "validated_by",
+            "second_opinion",
+            "initial_autogenerated_report",
+            "validated_by_human",
+            "baseline_drift",
+            "static_noise",
+            "burst_noise",
+            "electrodes_problems",
+            "extra_beats",
+            "pacemaker",
+            "strat_fold",
+            "filename_lr",
+            "filename_hr"
+          ],
+          "dtypes": {
+            "ecg_id": "int64",
+            "patient_id": "float64",
+            "age": "float64",
+            "sex": "int64",
+            "height": "float64",
+            "weight": "float64",
+            "nurse": "float64",
+            "site": "float64",
+            "device": "str",
+            "recording_date": "str",
+            "report": "str",
+            "scp_codes": "str",
+            "heart_axis": "str",
+            "infarction_stadium1": "str",
+            "infarction_stadium2": "str",
+            "validated_by": "float64",
+            "second_opinion": "bool",
+            "initial_autogenerated_report": "bool",
+            "validated_by_human": "bool",
+            "baseline_drift": "str",
+            "static_noise": "str",
+            "burst_noise": "str",
+            "electrodes_problems": "str",
+            "extra_beats": "str",
+            "pacemaker": "str"
+          },
+          "missing_pct_sample": {
+            "height": 68.0,
+            "weight": 56.8,
+            "nurse": 6.8,
+            "site": 0.1,
+            "heart_axis": 38.8,
+            "infarction_stadium1": 74.3,
+            "infarction_stadium2": 99.5,
+            "validated_by": 43.0,
+            "baseline_drift": 92.7,
+            "static_noise": 85.0,
+            "burst_noise": 97.2,
+            "electrodes_problems": 99.9,
+            "extra_beats": 91.1,
+            "pacemaker": 98.7
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "cardiovascular/ptb_xl/scp_statements.csv",
+          "size_bytes": 9720,
+          "readable": true,
+          "rows": 71,
+          "cols": 13,
+          "sampled": false,
+          "columns": [
+            "Unnamed: 0",
+            "description",
+            "diagnostic",
+            "form",
+            "rhythm",
+            "diagnostic_class",
+            "diagnostic_subclass",
+            "Statement Category",
+            "SCP-ECG Statement Description",
+            "AHA code",
+            "aECG REFID",
+            "CDISC Code",
+            "DICOM Code"
+          ],
+          "dtypes": {
+            "Unnamed: 0": "str",
+            "description": "str",
+            "diagnostic": "float64",
+            "form": "float64",
+            "rhythm": "float64",
+            "diagnostic_class": "str",
+            "diagnostic_subclass": "str",
+            "Statement Category": "str",
+            "SCP-ECG Statement Description": "str",
+            "AHA code": "float64",
+            "aECG REFID": "str",
+            "CDISC Code": "str",
+            "DICOM Code": "str"
+          },
+          "missing_pct_sample": {
+            "diagnostic": 38.0,
+            "form": 73.2,
+            "rhythm": 83.1,
+            "diagnostic_class": 38.0,
+            "diagnostic_subclass": 38.0,
+            "AHA code": 47.9,
+            "aECG REFID": 67.6,
+            "CDISC Code": 81.7,
+            "DICOM Code": 81.7
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "cardiovascular/ptb_xl/SHA256SUMS.txt",
+          "size_bytes": 8284204,
+          "readable": true,
+          "chars": 8284204,
+          "lines": 87203
+        }
+      ]
+    },
+    "mimic_iv_ecg": {
+      "name": "MIMIC-IV-ECG Diagnostic Electrocardiogram Matched Subset",
+      "version": "1.0",
+      "population": "~800,000 diagnostic 12-lead ECGs from ~160,000 patients (BIDMC, Boston, US)",
+      "limitations": "Core waveform archive is >150 GB (exceeds C: 23.88 GB free space) and direct PhysioNet HTTP throttles the 70 MB+ record_list/machine_measurements CSVs (~50 KB/s). Downloading the compact data dictionary; full metadata/waveforms can be fetched fast via PhysioNet CLI / AWS S3 onto D: or E:. Derived ICD extensions require credentialed access.",
+      "total_files": 2,
+      "checked_files": 2,
+      "readable_files": 2,
+      "errors": [],
+      "files": [
+        {
+          "file": "cardiovascular/mimic_iv_ecg/machine_measurements_data_dictionary.csv",
+          "size_bytes": 1031,
+          "readable": true,
+          "rows": 16,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "Variable",
+            "Description\u00a0"
+          ],
+          "dtypes": {
+            "Variable": "str",
+            "Description\u00a0": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "cardiovascular/mimic_iv_ecg/mimic_ecg_demo_SHA256SUMS.txt",
+          "size_bytes": 139939,
+          "readable": true,
+          "chars": 139939,
+          "lines": 1321
+        }
+      ]
+    },
+    "uci_ckd": {
+      "name": "UCI Chronic Kidney Disease",
+      "version": "UCI #336",
+      "population": "400 patients collected in Tamil Nadu, India (2015)",
+      "limitations": "Very small sample (n=400), substantial missingness, potential case-control selection bias; not suitable for general population CKD screening.",
+      "total_files": 1,
+      "checked_files": 1,
+      "readable_files": 1,
+      "errors": [],
+      "files": [
+        {
+          "file": "kidney/uci_ckd/Chronic_Kidney_Disease.rar",
+          "size_bytes": 19260,
+          "readable": true,
+          "preview_bytes": 512
+        }
+      ]
+    },
+    "uci_ilpd": {
+      "name": "Indian Liver Patient Dataset (ILPD)",
+      "version": "UCI #225",
+      "population": "583 patient records from North East Andhra Pradesh, India",
+      "limitations": "Small sample, skewed gender distribution (~76% male), binary label lacks granular disease staging.",
+      "total_files": 1,
+      "checked_files": 1,
+      "readable_files": 1,
+      "errors": [],
+      "files": [
+        {
+          "file": "liver/uci_ilpd/Indian Liver Patient Dataset (ILPD).csv",
+          "size_bytes": 23755,
+          "readable": true,
+          "rows": 582,
+          "cols": 11,
+          "sampled": false,
+          "columns": [
+            "65",
+            "Female",
+            "0.7",
+            "0.1",
+            "187",
+            "16",
+            "18",
+            "6.8",
+            "3.3",
+            "0.9",
+            "1"
+          ],
+          "dtypes": {
+            "65": "int64",
+            "Female": "str",
+            "0.7": "float64",
+            "0.1": "float64",
+            "187": "int64",
+            "16": "int64",
+            "18": "int64",
+            "6.8": "float64",
+            "3.3": "float64",
+            "0.9": "float64",
+            "1": "int64"
+          },
+          "missing_pct_sample": {
+            "0.9": 0.7
+          },
+          "duplicates": 13
+        }
+      ]
+    },
+    "uci_thyroid": {
+      "name": "UCI Thyroid Disease",
+      "version": "UCI #102",
+      "population": "Garvan Institute (Australia) clinical thyroid screening cohorts (1987)",
+      "limitations": "Historical assay methods & reference ranges from 1987; verify against modern third-generation TSH/FT4 assay ranges.",
+      "total_files": 39,
+      "checked_files": 39,
+      "readable_files": 39,
+      "errors": [],
+      "files": [
+        {
+          "file": "thyroid/uci_thyroid/allbp.data",
+          "size_bytes": 242460,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allbp.names",
+          "size_bytes": 866,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allbp.test",
+          "size_bytes": 84030,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allhyper.data",
+          "size_bytes": 240433,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allhyper.names",
+          "size_bytes": 861,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allhyper.test",
+          "size_bytes": 83585,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allhypo.data",
+          "size_bytes": 243239,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allhypo.names",
+          "size_bytes": 894,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allhypo.test",
+          "size_bytes": 84461,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allrep.data",
+          "size_bytes": 240959,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allrep.names",
+          "size_bytes": 868,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/allrep.test",
+          "size_bytes": 83832,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/ann-Readme",
+          "size_bytes": 4421,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/ann-test.data",
+          "size_bytes": 241196,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/ann-thyroid.names",
+          "size_bytes": 4237,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/ann-train.data",
+          "size_bytes": 264725,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/costs/ann-thyroid.cost",
+          "size_bytes": 372,
+          "readable": true,
+          "preview_bytes": 372
+        },
+        {
+          "file": "thyroid/uci_thyroid/costs/ann-thyroid.delay",
+          "size_bytes": 480,
+          "readable": true,
+          "preview_bytes": 480
+        },
+        {
+          "file": "thyroid/uci_thyroid/costs/ann-thyroid.expense",
+          "size_bytes": 494,
+          "readable": true,
+          "preview_bytes": 494
+        },
+        {
+          "file": "thyroid/uci_thyroid/costs/ann-thyroid.group",
+          "size_bytes": 39,
+          "readable": true,
+          "preview_bytes": 39
+        },
+        {
+          "file": "thyroid/uci_thyroid/costs/ann-thyroid.README",
+          "size_bytes": 2143,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/costs/Index",
+          "size_bytes": 240,
+          "readable": true,
+          "preview_bytes": 240
+        },
+        {
+          "file": "thyroid/uci_thyroid/dis.data",
+          "size_bytes": 240289,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/dis.names",
+          "size_bytes": 824,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/dis.test",
+          "size_bytes": 83546,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/HELLO",
+          "size_bytes": 3184,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/hypothyroid.data",
+          "size_bytes": 219022,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/hypothyroid.names",
+          "size_bytes": 574,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/Index",
+          "size_bytes": 1190,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/new-thyroid.data",
+          "size_bytes": 4844,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/new-thyroid.names",
+          "size_bytes": 2365,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/sick-euthyroid.data",
+          "size_bytes": 220327,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/sick-euthyroid.names",
+          "size_bytes": 577,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/sick.data",
+          "size_bytes": 239515,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/sick.names",
+          "size_bytes": 818,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/sick.test",
+          "size_bytes": 83280,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/thyroid.theory",
+          "size_bytes": 46669,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/thyroid0387.data",
+          "size_bytes": 772576,
+          "readable": true,
+          "preview_bytes": 512
+        },
+        {
+          "file": "thyroid/uci_thyroid/thyroid0387.names",
+          "size_bytes": 2567,
+          "readable": true,
+          "preview_bytes": 512
+        }
+      ]
+    },
+    "mimic_iv": {
+      "name": "MIMIC-IV Clinical Database (Full \u2014 Restricted) + Open Demo v2.2",
+      "version": "Full: 3.1 (restricted) / Demo: 2.2 (open)",
+      "population": "BIDMC critical care & hospital patients (Boston, US); Demo has 100 patients",
+      "limitations": "Full MIMIC-IV requires credentialing, CITI training, and DUA; only the open-access 100-patient Demo v2.2 is downloaded here for schema/testing.",
+      "total_files": 7,
+      "checked_files": 7,
+      "readable_files": 7,
+      "errors": [],
+      "files": [
+        {
+          "file": "clinical_records/mimic_iv/demo_admissions.csv",
+          "size_bytes": 47370,
+          "readable": true,
+          "rows": 275,
+          "cols": 16,
+          "sampled": false,
+          "columns": [
+            "subject_id",
+            "hadm_id",
+            "admittime",
+            "dischtime",
+            "deathtime",
+            "admission_type",
+            "admit_provider_id",
+            "admission_location",
+            "discharge_location",
+            "insurance",
+            "language",
+            "marital_status",
+            "race",
+            "edregtime",
+            "edouttime",
+            "hospital_expire_flag"
+          ],
+          "dtypes": {
+            "subject_id": "int64",
+            "hadm_id": "int64",
+            "admittime": "str",
+            "dischtime": "str",
+            "deathtime": "str",
+            "admission_type": "str",
+            "admit_provider_id": "str",
+            "admission_location": "str",
+            "discharge_location": "str",
+            "insurance": "str",
+            "language": "str",
+            "marital_status": "str",
+            "race": "str",
+            "edregtime": "str",
+            "edouttime": "str",
+            "hospital_expire_flag": "int64"
+          },
+          "missing_pct_sample": {
+            "deathtime": 94.5,
+            "discharge_location": 15.3,
+            "marital_status": 4.4,
+            "edregtime": 33.8,
+            "edouttime": 33.8
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "clinical_records/mimic_iv/demo_d_icd_diagnoses.csv",
+          "size_bytes": 8849535,
+          "readable": true,
+          "rows": 109775,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "icd_code",
+            "icd_version",
+            "long_title"
+          ],
+          "dtypes": {
+            "icd_code": "str",
+            "icd_version": "int64",
+            "long_title": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "clinical_records/mimic_iv/demo_d_labitems.csv",
+          "size_bytes": 63564,
+          "readable": true,
+          "rows": 1622,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "itemid",
+            "label",
+            "fluid",
+            "category"
+          ],
+          "dtypes": {
+            "itemid": "int64",
+            "label": "str",
+            "fluid": "str",
+            "category": "str"
+          },
+          "missing_pct_sample": {
+            "label": 0.2
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "clinical_records/mimic_iv/demo_diagnoses_icd.csv",
+          "size_bytes": 128649,
+          "readable": true,
+          "rows": 4506,
+          "cols": 5,
+          "sampled": false,
+          "columns": [
+            "subject_id",
+            "hadm_id",
+            "seq_num",
+            "icd_code",
+            "icd_version"
+          ],
+          "dtypes": {
+            "subject_id": "int64",
+            "hadm_id": "int64",
+            "seq_num": "int64",
+            "icd_code": "str",
+            "icd_version": "int64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "clinical_records/mimic_iv/demo_labevents.csv",
+          "size_bytes": 12265209,
+          "readable": true,
+          "rows": 107727,
+          "cols": 16,
+          "sampled": false,
+          "columns": [
+            "labevent_id",
+            "subject_id",
+            "hadm_id",
+            "specimen_id",
+            "itemid",
+            "order_provider_id",
+            "charttime",
+            "storetime",
+            "value",
+            "valuenum",
+            "valueuom",
+            "ref_range_lower",
+            "ref_range_upper",
+            "flag",
+            "priority",
+            "comments"
+          ],
+          "dtypes": {
+            "labevent_id": "int64",
+            "subject_id": "int64",
+            "hadm_id": "float64",
+            "specimen_id": "int64",
+            "itemid": "int64",
+            "order_provider_id": "str",
+            "charttime": "str",
+            "storetime": "str",
+            "value": "str",
+            "valuenum": "float64",
+            "valueuom": "str",
+            "ref_range_lower": "float64",
+            "ref_range_upper": "float64",
+            "flag": "str",
+            "priority": "str",
+            "comments": "str"
+          },
+          "missing_pct_sample": {
+            "hadm_id": 26.4,
+            "order_provider_id": 84.4,
+            "storetime": 0.9,
+            "value": 8.9,
+            "valuenum": 11.6,
+            "valueuom": 15.0,
+            "ref_range_lower": 17.4,
+            "ref_range_upper": 17.4,
+            "flag": 62.6,
+            "priority": 8.7,
+            "comments": 82.9
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "clinical_records/mimic_iv/demo_patients.csv",
+          "size_bytes": 3573,
+          "readable": true,
+          "rows": 100,
+          "cols": 6,
+          "sampled": false,
+          "columns": [
+            "subject_id",
+            "gender",
+            "anchor_age",
+            "anchor_year",
+            "anchor_year_group",
+            "dod"
+          ],
+          "dtypes": {
+            "subject_id": "int64",
+            "gender": "str",
+            "anchor_age": "int64",
+            "anchor_year": "int64",
+            "anchor_year_group": "str",
+            "dod": "str"
+          },
+          "missing_pct_sample": {
+            "dod": 69.0
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "clinical_records/mimic_iv/demo_SHA256SUMS.txt",
+          "size_bytes": 2966,
+          "readable": true,
+          "chars": 2966,
+          "lines": 34
+        }
+      ]
+    },
+    "eicu_crd": {
+      "name": "eICU Collaborative Research Database (Full \u2014 Restricted) + Open Demo v2.0.1",
+      "version": "Full: 2.0 (restricted) / Demo: 2.0.1 (open)",
+      "population": "Multi-center U.S. ICU admissions (2014-2015); Demo is small open subset",
+      "limitations": "Full eICU-CRD returns HTTP 403 without PhysioNet credentialing + CITI + DUA; only open-access Demo v2.0.1 is downloaded here.",
+      "total_files": 4,
+      "checked_files": 4,
+      "readable_files": 4,
+      "errors": [],
+      "files": [
+        {
+          "file": "clinical_records/eicu_crd/demo_diagnosis.csv",
+          "size_bytes": 2578998,
+          "readable": true,
+          "rows": 24978,
+          "cols": 7,
+          "sampled": false,
+          "columns": [
+            "diagnosisid",
+            "patientunitstayid",
+            "activeupondischarge",
+            "diagnosisoffset",
+            "diagnosisstring",
+            "icd9code",
+            "diagnosispriority"
+          ],
+          "dtypes": {
+            "diagnosisid": "int64",
+            "patientunitstayid": "int64",
+            "activeupondischarge": "bool",
+            "diagnosisoffset": "int64",
+            "diagnosisstring": "str",
+            "icd9code": "str",
+            "diagnosispriority": "str"
+          },
+          "missing_pct_sample": {
+            "icd9code": 15.1
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "clinical_records/eicu_crd/demo_lab.csv",
+          "size_bytes": 26188797,
+          "readable": true,
+          "rows": 434660,
+          "cols": 10,
+          "sampled": false,
+          "columns": [
+            "labid",
+            "patientunitstayid",
+            "labresultoffset",
+            "labtypeid",
+            "labname",
+            "labresult",
+            "labresulttext",
+            "labmeasurenamesystem",
+            "labmeasurenameinterface",
+            "labresultrevisedoffset"
+          ],
+          "dtypes": {
+            "labid": "int64",
+            "patientunitstayid": "int64",
+            "labresultoffset": "int64",
+            "labtypeid": "int64",
+            "labname": "str",
+            "labresult": "float64",
+            "labresulttext": "str",
+            "labmeasurenamesystem": "str",
+            "labmeasurenameinterface": "str",
+            "labresultrevisedoffset": "int64"
+          },
+          "missing_pct_sample": {
+            "labresult": 0.6,
+            "labmeasurenamesystem": 4.3,
+            "labmeasurenameinterface": 4.3
+          },
+          "duplicates": null
+        },
+        {
+          "file": "clinical_records/eicu_crd/demo_patient.csv",
+          "size_bytes": 605609,
+          "readable": true,
+          "rows": 2520,
+          "cols": 29,
+          "sampled": false,
+          "columns": [
+            "patientunitstayid",
+            "patienthealthsystemstayid",
+            "gender",
+            "age",
+            "ethnicity",
+            "hospitalid",
+            "wardid",
+            "apacheadmissiondx",
+            "admissionheight",
+            "hospitaladmittime24",
+            "hospitaladmitoffset",
+            "hospitaladmitsource",
+            "hospitaldischargeyear",
+            "hospitaldischargetime24",
+            "hospitaldischargeoffset",
+            "hospitaldischargelocation",
+            "hospitaldischargestatus",
+            "unittype",
+            "unitadmittime24",
+            "unitadmitsource",
+            "unitvisitnumber",
+            "unitstaytype",
+            "admissionweight",
+            "dischargeweight",
+            "unitdischargetime24",
+            "unitdischargeoffset",
+            "unitdischargelocation",
+            "unitdischargestatus",
+            "uniquepid"
+          ],
+          "dtypes": {
+            "patientunitstayid": "int64",
+            "patienthealthsystemstayid": "int64",
+            "gender": "str",
+            "age": "str",
+            "ethnicity": "str",
+            "hospitalid": "int64",
+            "wardid": "int64",
+            "apacheadmissiondx": "str",
+            "admissionheight": "float64",
+            "hospitaladmittime24": "str",
+            "hospitaladmitoffset": "int64",
+            "hospitaladmitsource": "str",
+            "hospitaldischargeyear": "int64",
+            "hospitaldischargetime24": "str",
+            "hospitaldischargeoffset": "int64",
+            "hospitaldischargelocation": "str",
+            "hospitaldischargestatus": "str",
+            "unittype": "str",
+            "unitadmittime24": "str",
+            "unitadmitsource": "str",
+            "unitvisitnumber": "int64",
+            "unitstaytype": "str",
+            "admissionweight": "float64",
+            "dischargeweight": "float64",
+            "unitdischargetime24": "str"
+          },
+          "missing_pct_sample": {
+            "gender": 0.2,
+            "age": 0.2,
+            "ethnicity": 1.5,
+            "apacheadmissiondx": 11.9,
+            "admissionheight": 2.7,
+            "hospitaladmitsource": 23.6,
+            "hospitaldischargelocation": 1.3,
+            "hospitaldischargestatus": 1.1,
+            "unitadmitsource": 0.9,
+            "admissionweight": 7.9,
+            "dischargeweight": 51.0,
+            "unitdischargelocation": 0.2,
+            "unitdischargestatus": 0.1
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "clinical_records/eicu_crd/demo_SHA256SUMS.txt",
+          "size_bytes": 2805,
+          "readable": true,
+          "chars": 2805,
+          "lines": 33
+        }
+      ]
+    },
+    "mmpd": {
+      "name": "MMPD (Multi-Domain Mobile Video Physiology Dataset)",
+      "version": "EMBC 2023",
+      "population": "33 subjects, 11 hours of mobile phone rPPG video across skin tones/lighting/motion",
+      "limitations": "Actual video archive requires signed MMPD_Release_Agreement.pdf and author approval for OneDrive/Baidu link. Only the public README & release agreement PDF are fetched.",
+      "total_files": 3,
+      "checked_files": 3,
+      "readable_files": 3,
+      "errors": [],
+      "files": [
+        {
+          "file": "pulse_studio/mmpd/MMPD_Release_Agreement.extracted.txt",
+          "size_bytes": 5516,
+          "readable": true,
+          "chars": 5455,
+          "lines": 56
+        },
+        {
+          "file": "pulse_studio/mmpd/MMPD_Release_Agreement.pdf",
+          "size_bytes": 93512,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "pulse_studio/mmpd/README.md",
+          "size_bytes": 11405,
+          "readable": true,
+          "chars": 11261,
+          "lines": 205
+        }
+      ]
+    },
+    "drugcentral": {
+      "name": "DrugCentral (Official UNM Mirror \u2014 Structures & Drug-Target Interactions)",
+      "version": "2023 (mirror fallback 2021_09_01)",
+      "population": "Global FDA/EMA/PMDA approved drugs & bioactivities",
+      "limitations": "Main drugcentral.org TLS cert expired as of 2026-12-25; using official UNM mirror unmtid-shinyapps.net with valid TLS. Full PostgreSQL dump skipped to save disk space; compact TSV exports used.",
+      "total_files": 2,
+      "checked_files": 2,
+      "readable_files": 2,
+      "errors": [],
+      "files": [
+        {
+          "file": "medicines/drugcentral/drug.target.interaction.tsv",
+          "size_bytes": 4456899,
+          "readable": true,
+          "rows": 19378,
+          "cols": 20,
+          "sampled": false,
+          "columns": [
+            "DRUG_NAME",
+            "STRUCT_ID",
+            "TARGET_NAME",
+            "TARGET_CLASS",
+            "ACCESSION",
+            "GENE",
+            "SWISSPROT",
+            "ACT_VALUE",
+            "ACT_UNIT",
+            "ACT_TYPE",
+            "ACT_COMMENT",
+            "ACT_SOURCE",
+            "RELATION",
+            "MOA",
+            "MOA_SOURCE",
+            "ACT_SOURCE_URL",
+            "MOA_SOURCE_URL",
+            "ACTION_TYPE",
+            "TDL",
+            "ORGANISM"
+          ],
+          "dtypes": {
+            "DRUG_NAME": "str",
+            "STRUCT_ID": "int64",
+            "TARGET_NAME": "str",
+            "TARGET_CLASS": "str",
+            "ACCESSION": "str",
+            "GENE": "str",
+            "SWISSPROT": "str",
+            "ACT_VALUE": "float64",
+            "ACT_UNIT": "float64",
+            "ACT_TYPE": "str",
+            "ACT_COMMENT": "str",
+            "ACT_SOURCE": "str",
+            "RELATION": "str",
+            "MOA": "float64",
+            "MOA_SOURCE": "str",
+            "ACT_SOURCE_URL": "str",
+            "MOA_SOURCE_URL": "str",
+            "ACTION_TYPE": "str",
+            "TDL": "str",
+            "ORGANISM": "str"
+          },
+          "missing_pct_sample": {
+            "GENE": 2.1,
+            "ACT_VALUE": 8.3,
+            "ACT_UNIT": 100.0,
+            "ACT_TYPE": 8.3,
+            "ACT_COMMENT": 30.2,
+            "RELATION": 9.6,
+            "MOA": 85.9,
+            "MOA_SOURCE": 85.9,
+            "ACT_SOURCE_URL": 95.4,
+            "MOA_SOURCE_URL": 85.9,
+            "ACTION_TYPE": 78.5,
+            "TDL": 26.6
+          },
+          "duplicates": 229
+        },
+        {
+          "file": "medicines/drugcentral/structures.smiles.tsv",
+          "size_bytes": 1089436,
+          "readable": true,
+          "rows": 4099,
+          "cols": 6,
+          "sampled": false,
+          "columns": [
+            "SMILES",
+            "InChI",
+            "InChIKey",
+            "ID",
+            "INN",
+            "CAS_RN"
+          ],
+          "dtypes": {
+            "SMILES": "str",
+            "InChI": "str",
+            "InChIKey": "str",
+            "ID": "int64",
+            "INN": "str",
+            "CAS_RN": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        }
+      ]
+    },
+    "sider": {
+      "name": "SIDER 4.1 (Side Effect Resource)",
+      "version": "4.1",
+      "population": "Marketed drugs with MedDRA adverse reactions & indications from public labels (1,430+ drugs)",
+      "limitations": "Released 2015 (v4.1); does not cover drugs approved after 2015; ADR frequencies reflect label text extraction, not individualized risk.",
+      "total_files": 6,
+      "checked_files": 6,
+      "readable_files": 6,
+      "errors": [],
+      "files": [
+        {
+          "file": "medicines/sider/drug_atc.tsv",
+          "size_bytes": 32760,
+          "readable": true,
+          "rows": 1560,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "0",
+            "1"
+          ],
+          "dtypes": {
+            "0": "str",
+            "1": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "medicines/sider/drug_names.tsv",
+          "size_bytes": 34759,
+          "readable": true,
+          "rows": 1430,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "0",
+            "1"
+          ],
+          "dtypes": {
+            "0": "str",
+            "1": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "medicines/sider/meddra_all_indications.tsv",
+          "size_bytes": 2584040,
+          "readable": true,
+          "rows": 30835,
+          "cols": 7,
+          "sampled": false,
+          "columns": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "dtypes": {
+            "0": "str",
+            "1": "str",
+            "2": "str",
+            "3": "str",
+            "4": "str",
+            "5": "str",
+            "6": "str"
+          },
+          "missing_pct_sample": {
+            "4": 0.1,
+            "5": 0.1
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "medicines/sider/meddra_all_se.tsv",
+          "size_bytes": 19486644,
+          "readable": true,
+          "rows": 309849,
+          "cols": 6,
+          "sampled": false,
+          "columns": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "dtypes": {
+            "0": "str",
+            "1": "str",
+            "2": "str",
+            "3": "str",
+            "4": "str",
+            "5": "str"
+          },
+          "missing_pct_sample": {
+            "3": 0.3,
+            "4": 0.3
+          },
+          "duplicates": null
+        },
+        {
+          "file": "medicines/sider/meddra_freq.tsv",
+          "size_bytes": 23507946,
+          "readable": true,
+          "rows": 291632,
+          "cols": 10,
+          "sampled": false,
+          "columns": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "dtypes": {
+            "0": "str",
+            "1": "str",
+            "2": "str",
+            "3": "str",
+            "4": "str",
+            "5": "float64",
+            "6": "float64",
+            "7": "str",
+            "8": "str",
+            "9": "str"
+          },
+          "missing_pct_sample": {
+            "3": 87.0,
+            "7": 0.1,
+            "8": 0.1
+          },
+          "duplicates": null
+        },
+        {
+          "file": "medicines/sider/README",
+          "size_bytes": 3304,
+          "readable": true,
+          "preview_bytes": 512
+        }
+      ]
+    },
+    "fda_faers": {
+      "name": "FDA FAERS (Adverse Event Reporting System \u2014 Latest Quarter)",
+      "version": "2026 Q2 ASCII Extract",
+      "population": "Spontaneous post-marketing adverse event reports submitted to FDA",
+      "limitations": "Single latest quarter (2026Q2) downloaded to respect C: disk space; spontaneous reports contain duplicates, reporting bias, and DO NOT prove causality or incidence.",
+      "total_files": 18,
+      "checked_files": 18,
+      "readable_files": 18,
+      "errors": [],
+      "files": [
+        {
+          "file": "medicines/fda_faers/ASCII/ASC_NTS.pdf",
+          "size_bytes": 341968,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/DEMO26Q2.pdf",
+          "size_bytes": 195023,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/DEMO26Q2.txt",
+          "size_bytes": 58592946,
+          "readable": true,
+          "rows": 20000,
+          "cols": 25,
+          "sampled": true,
+          "columns": [
+            "primaryid",
+            "caseid",
+            "caseversion",
+            "i_f_code",
+            "event_dt",
+            "mfr_dt",
+            "init_fda_dt",
+            "fda_dt",
+            "rept_cod",
+            "auth_num",
+            "mfr_num",
+            "mfr_sndr",
+            "lit_ref",
+            "age",
+            "age_cod",
+            "age_grp",
+            "sex",
+            "e_sub",
+            "wt",
+            "wt_cod",
+            "rept_dt",
+            "to_mfr",
+            "occp_cod",
+            "reporter_country",
+            "occr_country"
+          ],
+          "dtypes": {
+            "primaryid": "int64",
+            "caseid": "int64",
+            "caseversion": "int64",
+            "i_f_code": "str",
+            "event_dt": "float64",
+            "mfr_dt": "int64",
+            "init_fda_dt": "int64",
+            "fda_dt": "int64",
+            "rept_cod": "str",
+            "auth_num": "str",
+            "mfr_num": "str",
+            "mfr_sndr": "str",
+            "lit_ref": "str",
+            "age": "float64",
+            "age_cod": "str",
+            "age_grp": "str",
+            "sex": "str",
+            "e_sub": "str",
+            "wt": "float64",
+            "wt_cod": "str",
+            "rept_dt": "int64",
+            "to_mfr": "float64",
+            "occp_cod": "str",
+            "reporter_country": "str",
+            "occr_country": "str"
+          },
+          "missing_pct_sample": {
+            "event_dt": 50.5,
+            "auth_num": 95.7,
+            "lit_ref": 93.2,
+            "age": 22.3,
+            "age_cod": 22.3,
+            "age_grp": 75.9,
+            "sex": 16.7,
+            "wt": 70.6,
+            "wt_cod": 70.6,
+            "to_mfr": 100.0,
+            "occp_cod": 67.0,
+            "occr_country": 6.5
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/DRUG26Q2.pdf",
+          "size_bytes": 1275521,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/DRUG26Q2.txt",
+          "size_bytes": 151093015,
+          "readable": true,
+          "rows": 20000,
+          "cols": 20,
+          "sampled": true,
+          "columns": [
+            "primaryid",
+            "caseid",
+            "drug_seq",
+            "role_cod",
+            "drugname",
+            "prod_ai",
+            "val_vbm",
+            "route",
+            "dose_vbm",
+            "cum_dose_chr",
+            "cum_dose_unit",
+            "dechal",
+            "rechal",
+            "lot_num",
+            "exp_dt",
+            "nda_num",
+            "dose_amt",
+            "dose_unit",
+            "dose_form",
+            "dose_freq"
+          ],
+          "dtypes": {
+            "primaryid": "int64",
+            "caseid": "int64",
+            "drug_seq": "int64",
+            "role_cod": "str",
+            "drugname": "str",
+            "prod_ai": "str",
+            "val_vbm": "int64",
+            "route": "str",
+            "dose_vbm": "str",
+            "cum_dose_chr": "float64",
+            "cum_dose_unit": "str",
+            "dechal": "str",
+            "rechal": "str",
+            "lot_num": "str",
+            "exp_dt": "float64",
+            "nda_num": "float64",
+            "dose_amt": "float64",
+            "dose_unit": "str",
+            "dose_form": "str",
+            "dose_freq": "str"
+          },
+          "missing_pct_sample": {
+            "prod_ai": 1.1,
+            "route": 45.3,
+            "dose_vbm": 16.1,
+            "cum_dose_chr": 96.2,
+            "cum_dose_unit": 96.2,
+            "dechal": 25.2,
+            "rechal": 81.3,
+            "lot_num": 85.4,
+            "exp_dt": 100.0,
+            "nda_num": 77.2,
+            "dose_amt": 57.9,
+            "dose_unit": 57.9,
+            "dose_form": 84.8,
+            "dose_freq": 70.3
+          },
+          "duplicates": 112
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/INDI26Q2.pdf",
+          "size_bytes": 103268,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/INDI26Q2.txt",
+          "size_bytes": 53387579,
+          "readable": true,
+          "rows": 20000,
+          "cols": 4,
+          "sampled": true,
+          "columns": [
+            "primaryid",
+            "caseid",
+            "indi_drug_seq",
+            "indi_pt"
+          ],
+          "dtypes": {
+            "primaryid": "int64",
+            "caseid": "int64",
+            "indi_drug_seq": "int64",
+            "indi_pt": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 794
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/OUTC26Q2.pdf",
+          "size_bytes": 118250,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/OUTC26Q2.txt",
+          "size_bytes": 6686170,
+          "readable": true,
+          "rows": 20000,
+          "cols": 3,
+          "sampled": true,
+          "columns": [
+            "primaryid",
+            "caseid",
+            "outc_cod"
+          ],
+          "dtypes": {
+            "primaryid": "int64",
+            "caseid": "int64",
+            "outc_cod": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/REAC26Q2.pdf",
+          "size_bytes": 93573,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/REAC26Q2.txt",
+          "size_bytes": 52649458,
+          "readable": true,
+          "rows": 20000,
+          "cols": 4,
+          "sampled": true,
+          "columns": [
+            "primaryid",
+            "caseid",
+            "pt",
+            "drug_rec_act"
+          ],
+          "dtypes": {
+            "primaryid": "int64",
+            "caseid": "int64",
+            "pt": "str",
+            "drug_rec_act": "str"
+          },
+          "missing_pct_sample": {
+            "drug_rec_act": 99.9
+          },
+          "duplicates": 651
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/RPSR26Q2.pdf",
+          "size_bytes": 109241,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/RPSR26Q2.txt",
+          "size_bytes": 256296,
+          "readable": true,
+          "rows": 11295,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "primaryid",
+            "caseid",
+            "rpsr_cod"
+          ],
+          "dtypes": {
+            "primaryid": "int64",
+            "caseid": "int64",
+            "rpsr_cod": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/THER26Q2.pdf",
+          "size_bytes": 102464,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "medicines/fda_faers/ASCII/THER26Q2.txt",
+          "size_bytes": 12279656,
+          "readable": true,
+          "rows": 20000,
+          "cols": 7,
+          "sampled": true,
+          "columns": [
+            "primaryid",
+            "caseid",
+            "dsg_drug_seq",
+            "start_dt",
+            "end_dt",
+            "dur",
+            "dur_cod"
+          ],
+          "dtypes": {
+            "primaryid": "int64",
+            "caseid": "int64",
+            "dsg_drug_seq": "int64",
+            "start_dt": "float64",
+            "end_dt": "float64",
+            "dur": "float64",
+            "dur_cod": "str"
+          },
+          "missing_pct_sample": {
+            "start_dt": 22.8,
+            "end_dt": 52.3,
+            "dur": 36.6,
+            "dur_cod": 36.6
+          },
+          "duplicates": 4059
+        },
+        {
+          "file": "medicines/fda_faers/Deleted/DELETE26Q2.txt",
+          "size_bytes": 37951,
+          "readable": true,
+          "chars": 37951,
+          "lines": 4218
+        },
+        {
+          "file": "medicines/fda_faers/FAQs.pdf",
+          "size_bytes": 270721,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "medicines/fda_faers/Readme.pdf",
+          "size_bytes": 131553,
+          "readable": true,
+          "magic": "%PDF-"
+        }
+      ]
+    },
+    "ifct_2017": {
+      "name": "Indian Food Composition Tables (IFCT 2017)",
+      "version": "2017",
+      "population": "528 key Indian foods sampled across 6 geographical regions of India",
+      "limitations": "PDF table layout requires careful text parsing; raw values represent uncooked/composite samples.",
+      "total_files": 2,
+      "checked_files": 2,
+      "readable_files": 2,
+      "errors": [],
+      "files": [
+        {
+          "file": "nutrition/ifct_2017/IFCT2017.extracted.txt",
+          "size_bytes": 310593,
+          "readable": true,
+          "chars": 298482,
+          "lines": 5952
+        },
+        {
+          "file": "nutrition/ifct_2017/IFCT2017.pdf",
+          "size_bytes": 12401190,
+          "readable": true,
+          "magic": "%PDF-"
+        }
+      ]
+    },
+    "usda_fdc": {
+      "name": "USDA FoodData Central (SR Legacy & Foundation Foods CSV)",
+      "version": "SR Legacy 2018-04 + Foundation Foods 2025-04-24",
+      "population": "Reference nutrient profiles for core whole & generic foods (U.S. samples)",
+      "limitations": "Branded Foods multi-GB archive omitted to protect C: disk space; Foundation + SR Legacy provide clean generic food nutrient profiles (per 100g).",
+      "total_files": 43,
+      "checked_files": 40,
+      "readable_files": 40,
+      "errors": [],
+      "files": [
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/acquisition_samples.csv",
+          "size_bytes": 148007,
+          "readable": true,
+          "rows": 7999,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "fdc_id_of_sample_food",
+            "fdc_id_of_acquisition_food"
+          ],
+          "dtypes": {
+            "fdc_id_of_sample_food": "int64",
+            "fdc_id_of_acquisition_food": "int64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/agricultural_samples.csv",
+          "size_bytes": 38059,
+          "readable": true,
+          "rows": 810,
+          "cols": 5,
+          "sampled": false,
+          "columns": [
+            "fdc_id",
+            "acquisition_date",
+            "market_class",
+            "treatment",
+            "state"
+          ],
+          "dtypes": {
+            "fdc_id": "int64",
+            "acquisition_date": "str",
+            "market_class": "str",
+            "treatment": "str",
+            "state": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/Download API Field Descriptions.xlsx",
+          "size_bytes": 36563,
+          "readable": true,
+          "rows": 4,
+          "cols": 3,
+          "sampled": true,
+          "columns": [
+            "FoodData Central Download Field Descriptions",
+            "Unnamed: 1",
+            "Unnamed: 2"
+          ],
+          "dtypes": {
+            "FoodData Central Download Field Descriptions": "str",
+            "Unnamed: 1": "str",
+            "Unnamed: 2": "str"
+          },
+          "missing_pct_sample": {
+            "FoodData Central Download Field Descriptions": 75.0,
+            "Unnamed: 1": 50.0,
+            "Unnamed: 2": 50.0
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food.csv",
+          "size_bytes": 6165174,
+          "readable": true,
+          "rows": 74175,
+          "cols": 5,
+          "sampled": false,
+          "columns": [
+            "fdc_id",
+            "data_type",
+            "description",
+            "food_category_id",
+            "publication_date"
+          ],
+          "dtypes": {
+            "fdc_id": "int64",
+            "data_type": "str",
+            "description": "str",
+            "food_category_id": "float64",
+            "publication_date": "str"
+          },
+          "missing_pct_sample": {
+            "food_category_id": 5.0
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_attribute.csv",
+          "size_bytes": 551939,
+          "readable": true,
+          "rows": 7178,
+          "cols": 6,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id",
+            "seq_num",
+            "food_attribute_type_id",
+            "name",
+            "value"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "int64",
+            "seq_num": "float64",
+            "food_attribute_type_id": "float64",
+            "name": "str",
+            "value": "str"
+          },
+          "missing_pct_sample": {
+            "seq_num": 59.8,
+            "food_attribute_type_id": 60.4,
+            "name": 0.3,
+            "value": 0.3
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_attribute_type.csv",
+          "size_bytes": 331,
+          "readable": true,
+          "rows": 5,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "id",
+            "name",
+            "description"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "name": "str",
+            "description": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_calorie_conversion_factor.csv",
+          "size_bytes": 10553,
+          "readable": true,
+          "rows": 365,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "food_nutrient_conversion_factor_id",
+            "protein_value",
+            "fat_value",
+            "carbohydrate_value"
+          ],
+          "dtypes": {
+            "food_nutrient_conversion_factor_id": "int64",
+            "protein_value": "float64",
+            "fat_value": "float64",
+            "carbohydrate_value": "float64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_category.csv",
+          "size_bytes": 997,
+          "readable": true,
+          "rows": 28,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "id",
+            "code",
+            "description"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "code": "int64",
+            "description": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_component.csv",
+          "size_bytes": 158565,
+          "readable": true,
+          "rows": 3066,
+          "cols": 8,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id",
+            "name",
+            "pct_weight",
+            "is_refuse",
+            "gram_weight",
+            "data_points",
+            "min_year_acqured"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "float64",
+            "name": "str",
+            "pct_weight": "float64",
+            "is_refuse": "str",
+            "gram_weight": "float64",
+            "data_points": "int64",
+            "min_year_acqured": "float64"
+          },
+          "missing_pct_sample": {
+            "fdc_id": 100.0,
+            "pct_weight": 72.2,
+            "min_year_acqured": 97.3
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_nutrient.csv",
+          "size_bytes": 9166952,
+          "readable": true,
+          "rows": 155243,
+          "cols": 11,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id",
+            "nutrient_id",
+            "amount",
+            "data_points",
+            "derivation_id",
+            "min",
+            "max",
+            "median",
+            "footnote",
+            "min_year_acquired"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "int64",
+            "nutrient_id": "int64",
+            "amount": "float64",
+            "data_points": "float64",
+            "derivation_id": "float64",
+            "min": "float64",
+            "max": "float64",
+            "median": "float64",
+            "footnote": "str",
+            "min_year_acquired": "float64"
+          },
+          "missing_pct_sample": {
+            "data_points": 2.3,
+            "derivation_id": 0.3,
+            "min": 90.0,
+            "max": 90.0,
+            "median": 89.6,
+            "footnote": 100.0,
+            "min_year_acquired": 80.5
+          },
+          "duplicates": null
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_nutrient_conversion_factor.csv",
+          "size_bytes": 195584,
+          "readable": true,
+          "rows": 11476,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "int64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_portion.csv",
+          "size_bytes": 700843,
+          "readable": true,
+          "rows": 10678,
+          "cols": 11,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id",
+            "seq_num",
+            "amount",
+            "measure_unit_id",
+            "portion_description",
+            "modifier",
+            "gram_weight",
+            "data_points",
+            "footnote",
+            "min_year_acquired"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "int64",
+            "seq_num": "float64",
+            "amount": "float64",
+            "measure_unit_id": "int64",
+            "portion_description": "str",
+            "modifier": "str",
+            "gram_weight": "float64",
+            "data_points": "float64",
+            "footnote": "float64",
+            "min_year_acquired": "float64"
+          },
+          "missing_pct_sample": {
+            "seq_num": 97.9,
+            "portion_description": 100.0,
+            "modifier": 18.4,
+            "data_points": 0.6,
+            "footnote": 100.0,
+            "min_year_acquired": 98.2
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_protein_conversion_factor.csv",
+          "size_bytes": 5141,
+          "readable": true,
+          "rows": 341,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "food_nutrient_conversion_factor_id",
+            "value"
+          ],
+          "dtypes": {
+            "food_nutrient_conversion_factor_id": "int64",
+            "value": "float64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/food_update_log_entry.csv",
+          "size_bytes": 4481671,
+          "readable": true,
+          "rows": 74175,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "id",
+            "description",
+            "last_updated"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "description": "str",
+            "last_updated": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/foundation_food.csv",
+          "size_bytes": 16079,
+          "readable": true,
+          "rows": 340,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "fdc_id",
+            "NDB_number",
+            "footnote"
+          ],
+          "dtypes": {
+            "fdc_id": "int64",
+            "NDB_number": "int64",
+            "footnote": "str"
+          },
+          "missing_pct_sample": {
+            "footnote": 76.2
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/input_food.csv",
+          "size_bytes": 306993,
+          "readable": true,
+          "rows": 5676,
+          "cols": 12,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id",
+            "fdc_of_input_food",
+            "seq_num",
+            "amount",
+            "ingredient_code",
+            "ingredient_description",
+            "unit",
+            "portion_code",
+            "portion_description",
+            "gram_weight",
+            "retention_code"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "int64",
+            "fdc_of_input_food": "int64",
+            "seq_num": "float64",
+            "amount": "float64",
+            "ingredient_code": "float64",
+            "ingredient_description": "float64",
+            "unit": "float64",
+            "portion_code": "float64",
+            "portion_description": "float64",
+            "gram_weight": "float64",
+            "retention_code": "float64"
+          },
+          "missing_pct_sample": {
+            "seq_num": 100.0,
+            "amount": 100.0,
+            "ingredient_code": 100.0,
+            "ingredient_description": 100.0,
+            "unit": 100.0,
+            "portion_code": 100.0,
+            "portion_description": 100.0,
+            "gram_weight": 100.0,
+            "retention_code": 100.0
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/lab_method.csv",
+          "size_bytes": 12326,
+          "readable": true,
+          "rows": 284,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "id",
+            "description",
+            "technique"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "description": "str",
+            "technique": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/lab_method_code.csv",
+          "size_bytes": 4014,
+          "readable": true,
+          "rows": 193,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "lab_method_id",
+            "code"
+          ],
+          "dtypes": {
+            "lab_method_id": "int64",
+            "code": "str"
+          },
+          "missing_pct_sample": {
+            "code": 0.5
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/lab_method_nutrient.csv",
+          "size_bytes": 7982,
+          "readable": true,
+          "rows": 568,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "lab_method_id",
+            "nutrient_id"
+          ],
+          "dtypes": {
+            "lab_method_id": "int64",
+            "nutrient_id": "int64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/market_acquisition.csv",
+          "size_bytes": 786427,
+          "readable": true,
+          "rows": 7215,
+          "cols": 13,
+          "sampled": false,
+          "columns": [
+            "fdc_id",
+            "brand_description",
+            "expiration_date",
+            "label_weight",
+            "location",
+            "acquisition_date",
+            "sales_type",
+            "sample_lot_nbr",
+            "sell_by_date",
+            "store_city",
+            "store_name",
+            "store_state",
+            "upc_code"
+          ],
+          "dtypes": {
+            "fdc_id": "int64",
+            "brand_description": "str",
+            "expiration_date": "str",
+            "label_weight": "str",
+            "location": "str",
+            "acquisition_date": "str",
+            "sales_type": "str",
+            "sample_lot_nbr": "str",
+            "sell_by_date": "str",
+            "store_city": "str",
+            "store_name": "str",
+            "store_state": "str",
+            "upc_code": "str"
+          },
+          "missing_pct_sample": {
+            "brand_description": 55.9,
+            "expiration_date": 57.4,
+            "label_weight": 81.3,
+            "location": 66.9,
+            "acquisition_date": 7.3,
+            "sales_type": 55.6,
+            "sample_lot_nbr": 65.3,
+            "sell_by_date": 96.7,
+            "store_city": 11.1,
+            "store_name": 9.1,
+            "store_state": 10.7,
+            "upc_code": 31.4
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/measure_unit.csv",
+          "size_bytes": 1955,
+          "readable": true,
+          "rows": 122,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "id",
+            "name"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "name": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/nutrient.csv",
+          "size_bytes": 21556,
+          "readable": true,
+          "rows": 477,
+          "cols": 5,
+          "sampled": false,
+          "columns": [
+            "id",
+            "name",
+            "unit_name",
+            "nutrient_nbr",
+            "rank"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "name": "str",
+            "unit_name": "str",
+            "nutrient_nbr": "float64",
+            "rank": "float64"
+          },
+          "missing_pct_sample": {
+            "nutrient_nbr": 2.5,
+            "rank": 2.3
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/sample_food.csv",
+          "size_bytes": 35448,
+          "readable": true,
+          "rows": 3717,
+          "cols": 1,
+          "sampled": false,
+          "columns": [
+            "fdc_id"
+          ],
+          "dtypes": {
+            "fdc_id": "int64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/sub_sample_food.csv",
+          "size_bytes": 1217851,
+          "readable": true,
+          "rows": 62022,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "fdc_id",
+            "fdc_id_of_sample_food"
+          ],
+          "dtypes": {
+            "fdc_id": "int64",
+            "fdc_id_of_sample_food": "int64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24/sub_sample_result.csv",
+          "size_bytes": 4720163,
+          "readable": true,
+          "rows": 121234,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "food_nutrient_id",
+            "adjusted_amount",
+            "lab_method_id",
+            "nutrient_name"
+          ],
+          "dtypes": {
+            "food_nutrient_id": "int64",
+            "adjusted_amount": "float64",
+            "lab_method_id": "int64",
+            "nutrient_name": "str"
+          },
+          "missing_pct_sample": {
+            "adjusted_amount": 28.1
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/all_downloaded_table_record_counts.csv",
+          "size_bytes": 291,
+          "readable": true,
+          "rows": 9,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "Table",
+            "Number of Records"
+          ],
+          "dtypes": {
+            "Table": "str",
+            "Number of Records": "int64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/Download & API Field Descriptions-2019-10-11-16-22.xlsx",
+          "size_bytes": 447102,
+          "readable": true,
+          "rows": 7,
+          "cols": 3,
+          "sampled": true,
+          "columns": [
+            "FoodData Central Download & API Field Descriptions",
+            "Unnamed: 1",
+            "Unnamed: 2"
+          ],
+          "dtypes": {
+            "FoodData Central Download & API Field Descriptions": "str",
+            "Unnamed: 1": "str",
+            "Unnamed: 2": "str"
+          },
+          "missing_pct_sample": {
+            "FoodData Central Download & API Field Descriptions": 85.7,
+            "Unnamed: 1": 28.6,
+            "Unnamed: 2": 28.6
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food.csv",
+          "size_bytes": 793104,
+          "readable": true,
+          "rows": 7793,
+          "cols": 5,
+          "sampled": false,
+          "columns": [
+            "fdc_id",
+            "data_type",
+            "description",
+            "food_category_id",
+            "publication_date"
+          ],
+          "dtypes": {
+            "fdc_id": "int64",
+            "data_type": "str",
+            "description": "str",
+            "food_category_id": "int64",
+            "publication_date": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_attribute.csv",
+          "size_bytes": 63688,
+          "readable": true,
+          "rows": 1074,
+          "cols": 6,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id",
+            "seq_num",
+            "food_attribute_type_id",
+            "name",
+            "value"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "int64",
+            "seq_num": "int64",
+            "food_attribute_type_id": "int64",
+            "name": "float64",
+            "value": "str"
+          },
+          "missing_pct_sample": {
+            "name": 100.0,
+            "value": 0.4
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_attribute_type.csv",
+          "size_bytes": 331,
+          "readable": true,
+          "rows": 5,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "id",
+            "name",
+            "description"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "name": "str",
+            "description": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_calorie_conversion_factor.csv",
+          "size_bytes": 129904,
+          "readable": true,
+          "rows": 4693,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "food_nutrient_conversion_factor_id",
+            "protein_value",
+            "fat_value",
+            "carbohydrate_value"
+          ],
+          "dtypes": {
+            "food_nutrient_conversion_factor_id": "int64",
+            "protein_value": "float64",
+            "fat_value": "float64",
+            "carbohydrate_value": "float64"
+          },
+          "missing_pct_sample": {
+            "protein_value": 2.3,
+            "fat_value": 0.3,
+            "carbohydrate_value": 2.5
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_category.csv",
+          "size_bytes": 997,
+          "readable": true,
+          "rows": 28,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "id",
+            "code",
+            "description"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "code": "int64",
+            "description": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_nutrient.csv",
+          "size_bytes": 36366059,
+          "readable": true,
+          "rows": 644125,
+          "cols": 11,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id",
+            "nutrient_id",
+            "amount",
+            "data_points",
+            "derivation_id",
+            "min",
+            "max",
+            "median",
+            "footnote",
+            "min_year_acquired"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "int64",
+            "nutrient_id": "int64",
+            "amount": "float64",
+            "data_points": "int64",
+            "derivation_id": "float64",
+            "min": "float64",
+            "max": "float64",
+            "median": "float64",
+            "footnote": "str",
+            "min_year_acquired": "float64"
+          },
+          "missing_pct_sample": {
+            "derivation_id": 28.2,
+            "min": 85.0,
+            "max": 85.0,
+            "median": 100.0,
+            "footnote": 100.0,
+            "min_year_acquired": 100.0
+          },
+          "duplicates": null
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_nutrient_conversion_factor.csv",
+          "size_bytes": 183104,
+          "readable": true,
+          "rows": 10770,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "int64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_nutrient_derivation.csv",
+          "size_bytes": 6853,
+          "readable": true,
+          "rows": 64,
+          "cols": 4,
+          "sampled": false,
+          "columns": [
+            "id",
+            "code",
+            "description",
+            "source_id"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "code": "str",
+            "description": "str",
+            "source_id": "int64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_nutrient_source.csv",
+          "size_bytes": 602,
+          "readable": true,
+          "rows": 10,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "id",
+            "code",
+            "description"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "code": "int64",
+            "description": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_portion.csv",
+          "size_bytes": 918790,
+          "readable": true,
+          "rows": 14449,
+          "cols": 11,
+          "sampled": false,
+          "columns": [
+            "id",
+            "fdc_id",
+            "seq_num",
+            "amount",
+            "measure_unit_id",
+            "portion_description",
+            "modifier",
+            "gram_weight",
+            "data_points",
+            "footnote",
+            "min_year_acquired"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "fdc_id": "int64",
+            "seq_num": "int64",
+            "amount": "float64",
+            "measure_unit_id": "int64",
+            "portion_description": "float64",
+            "modifier": "str",
+            "gram_weight": "float64",
+            "data_points": "float64",
+            "footnote": "float64",
+            "min_year_acquired": "float64"
+          },
+          "missing_pct_sample": {
+            "portion_description": 100.0,
+            "data_points": 75.5,
+            "footnote": 100.0,
+            "min_year_acquired": 100.0
+          },
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_protein_conversion_factor.csv",
+          "size_bytes": 90043,
+          "readable": true,
+          "rows": 6077,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "food_nutrient_conversion_factor_id",
+            "value"
+          ],
+          "dtypes": {
+            "food_nutrient_conversion_factor_id": "int64",
+            "value": "float64"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/food_update_log_entry.csv",
+          "size_bytes": 623888,
+          "readable": true,
+          "rows": 7793,
+          "cols": 3,
+          "sampled": false,
+          "columns": [
+            "id",
+            "description",
+            "last_updated"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "description": "str",
+            "last_updated": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        },
+        {
+          "file": "nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04/measure_unit.csv",
+          "size_bytes": 1955,
+          "readable": true,
+          "rows": 122,
+          "cols": 2,
+          "sampled": false,
+          "columns": [
+            "id",
+            "name"
+          ],
+          "dtypes": {
+            "id": "int64",
+            "name": "str"
+          },
+          "missing_pct_sample": {},
+          "duplicates": 0
+        }
+      ]
+    },
+    "who_guidelines": {
+      "name": "WHO Clinical & Public Health Guidelines (Anaemia/Hb, Hypertension, Diabetes, CVD HEARTS, Iodine/Thyroid)",
+      "version": "2019-2024 Official WHO IRIS Bitstreams",
+      "population": "Global normative guidance across age/sex/pregnancy groups",
+      "limitations": "Global thresholds may require local clinical context (e.g., ICMR guidance, altitude/smoking adjustments for Hb).",
+      "total_files": 10,
+      "checked_files": 10,
+      "readable_files": 10,
+      "errors": [],
+      "files": [
+        {
+          "file": "guidelines/who_guidelines/WHO_Classification_Diabetes_Mellitus_2019.extracted.txt",
+          "size_bytes": 99978,
+          "readable": true,
+          "chars": 97974,
+          "lines": 1402
+        },
+        {
+          "file": "guidelines/who_guidelines/WHO_Classification_Diabetes_Mellitus_2019.pdf",
+          "size_bytes": 1014661,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/who_guidelines/WHO_Global_Report_Hypertension_2023.extracted.txt",
+          "size_bytes": 430573,
+          "readable": true,
+          "chars": 412961,
+          "lines": 14401
+        },
+        {
+          "file": "guidelines/who_guidelines/WHO_Global_Report_Hypertension_2023.pdf",
+          "size_bytes": 8674572,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/who_guidelines/WHO_Haemoglobin_Cutoffs_Anaemia_2024.extracted.txt",
+          "size_bytes": 241378,
+          "readable": true,
+          "chars": 236822,
+          "lines": 3372
+        },
+        {
+          "file": "guidelines/who_guidelines/WHO_Haemoglobin_Cutoffs_Anaemia_2024.pdf",
+          "size_bytes": 1423282,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/who_guidelines/WHO_HEARTS_CVD_Technical_Package.extracted.txt",
+          "size_bytes": 112264,
+          "readable": true,
+          "chars": 109199,
+          "lines": 2230
+        },
+        {
+          "file": "guidelines/who_guidelines/WHO_HEARTS_CVD_Technical_Package.pdf",
+          "size_bytes": 2409007,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/who_guidelines/WHO_Iodine_Deficiency_Disorders.extracted.txt",
+          "size_bytes": 218095,
+          "readable": true,
+          "chars": 212963,
+          "lines": 4117
+        },
+        {
+          "file": "guidelines/who_guidelines/WHO_Iodine_Deficiency_Disorders.pdf",
+          "size_bytes": 743860,
+          "readable": true,
+          "magic": "%PDF-"
+        }
+      ]
+    },
+    "icmr_guidelines": {
+      "name": "ICMR Guidelines & Standard Treatment Workflows (STWs)",
+      "version": "ICMR / DHR STW releases",
+      "population": "India primary, secondary, and tertiary healthcare guidance",
+      "limitations": "Official ICMR portal restructures PDF URLs dynamically (legacy main.icmr.nic.in offline); downloader inspects public STW links and flags any manual PDFs needed.",
+      "total_files": 20,
+      "checked_files": 20,
+      "readable_files": 20,
+      "errors": [],
+      "files": [
+        {
+          "file": "guidelines/icmr_guidelines/1725952292_ent_acute_rhinosinusitis.extracted.txt",
+          "size_bytes": 5566,
+          "readable": true,
+          "chars": 5390,
+          "lines": 105
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1725952292_ent_acute_rhinosinusitis.pdf",
+          "size_bytes": 910565,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823342_cardiology_1-4.extracted.txt",
+          "size_bytes": 8484,
+          "readable": true,
+          "chars": 8110,
+          "lines": 340
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823342_cardiology_1-4.pdf",
+          "size_bytes": 329245,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823342_cardiology_1-5.extracted.txt",
+          "size_bytes": 7070,
+          "readable": true,
+          "chars": 6809,
+          "lines": 229
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823342_cardiology_1-5.pdf",
+          "size_bytes": 343498,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823342_cardiology_1-6.extracted.txt",
+          "size_bytes": 6362,
+          "readable": true,
+          "chars": 6096,
+          "lines": 190
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823342_cardiology_1-6.pdf",
+          "size_bytes": 195735,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823343_cardiology_1-1.extracted.txt",
+          "size_bytes": 6398,
+          "readable": true,
+          "chars": 5982,
+          "lines": 242
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823343_cardiology_1-1.pdf",
+          "size_bytes": 277780,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823345_cardiology_1-3.extracted.txt",
+          "size_bytes": 7544,
+          "readable": true,
+          "chars": 7116,
+          "lines": 238
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1768823345_cardiology_1-3.pdf",
+          "size_bytes": 272345,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1771492063_bradyarrthymia13_2_2.extracted.txt",
+          "size_bytes": 5292,
+          "readable": true,
+          "chars": 5095,
+          "lines": 127
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1771492063_bradyarrthymia13_2_2.pdf",
+          "size_bytes": 5982340,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1778941063_hypertensioninadults_final.extracted.txt",
+          "size_bytes": 8527,
+          "readable": true,
+          "chars": 8105,
+          "lines": 271
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1778941063_hypertensioninadults_final.pdf",
+          "size_bytes": 3297566,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1793170680_1725444938_stw_manual_v1_stw_i.extracted.txt",
+          "size_bytes": 389979,
+          "readable": true,
+          "chars": 371307,
+          "lines": 11530
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1793170680_1725444938_stw_manual_v1_stw_i.pdf",
+          "size_bytes": 39249383,
+          "readable": true,
+          "magic": "%PDF-"
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1793170714_cardiologyall.extracted.txt",
+          "size_bytes": 58270,
+          "readable": true,
+          "chars": 55628,
+          "lines": 1855
+        },
+        {
+          "file": "guidelines/icmr_guidelines/1793170714_cardiologyall.pdf",
+          "size_bytes": 11418252,
+          "readable": true,
+          "magic": "%PDF-"
+        }
+      ]
+    },
+    "icd11_mms": {
+      "name": "WHO ICD-11 MMS (Simple Tabulation)",
+      "version": "2026-01 (en)",
+      "population": "International disease classification (mortality & morbidity statistics)",
+      "limitations": "Simple tabulation gives code, title, hierarchy, and class kind without full post-coordination tooling.",
+      "total_files": 3,
+      "checked_files": 3,
+      "readable_files": 3,
+      "errors": [],
+      "files": [
+        {
+          "file": "terminology/icd11_mms/readme.txt",
+          "size_bytes": 1228,
+          "readable": true,
+          "chars": 1210,
+          "lines": 16
+        },
+        {
+          "file": "terminology/icd11_mms/SimpleTabulation-ICD-11-MMS-en.txt",
+          "size_bytes": 11661691,
+          "readable": true,
+          "chars": 11624386,
+          "lines": 37053
+        },
+        {
+          "file": "terminology/icd11_mms/SimpleTabulation-ICD-11-MMS-en.xlsx",
+          "size_bytes": 3998842,
+          "readable": true,
+          "rows": 1000,
+          "cols": 20,
+          "sampled": true,
+          "columns": [
+            "Foundation URI",
+            "Linearization URI",
+            "Code",
+            "BlockId",
+            "Title",
+            "ClassKind",
+            "DepthInKind",
+            "IsResidual",
+            "ChapterNo",
+            "BrowserLink",
+            "isLeaf",
+            "Primary tabulation",
+            "Grouping1",
+            "Grouping2",
+            "Grouping3",
+            "Grouping4",
+            "Grouping5",
+            "CodingNote",
+            "Parent",
+            "Version:2026 Jan 17 - 05:30 UTC"
+          ],
+          "dtypes": {
+            "Foundation URI": "str",
+            "Linearization URI": "str",
+            "Code": "str",
+            "BlockId": "str",
+            "Title": "str",
+            "ClassKind": "str",
+            "DepthInKind": "int64",
+            "IsResidual": "bool",
+            "ChapterNo": "int64",
+            "BrowserLink": "float64",
+            "isLeaf": "bool",
+            "Primary tabulation": "object",
+            "Grouping1": "str",
+            "Grouping2": "str",
+            "Grouping3": "str",
+            "Grouping4": "float64",
+            "Grouping5": "float64",
+            "CodingNote": "str",
+            "Parent": "str",
+            "Version:2026 Jan 17 - 05:30 UTC": "float64"
+          },
+          "missing_pct_sample": {
+            "Foundation URI": 30.2,
+            "Code": 4.1,
+            "BlockId": 96.0,
+            "BrowserLink": 100.0,
+            "Primary tabulation": 4.1,
+            "Grouping1": 2.0,
+            "Grouping2": 62.6,
+            "Grouping3": 92.4,
+            "Grouping4": 100.0,
+            "Grouping5": 100.0,
+            "CodingNote": 99.1,
+            "Parent": 0.1,
+            "Version:2026 Jan 17 - 05:30 UTC": 100.0
+          },
+          "duplicates": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 """
-SUB ROSA Medication Intelligence & Safety Service.
+Inochi Medication Intelligence & Safety Service.
 
 Deterministic medication normalization, duplicate active-ingredient detection,
 pairwise drug-drug interaction checks, allergy cross-sensitivity warnings,

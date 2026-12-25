@@ -1,4 +1,4 @@
--- SUB ROSA Complete Normalized Healthcare Database Schema (PostgreSQL / Supabase)
+-- Inochi Complete Normalized Healthcare Database Schema (PostgreSQL / Supabase)
 -- Single unified patient_id across all clinical, document, rPPG, and profile modules.
 
 create extension if not exists "pgcrypto";

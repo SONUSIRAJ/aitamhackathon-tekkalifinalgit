@@ -29,7 +29,7 @@ export function checkDueMedicineReminders(state, onDueDose) {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       const title = 'Time for your medicine';
       const body = dose.hide_name_on_lockscreen
-        ? `Scheduled dose (${dose.prescribed_dose} ${dose.dosage_unit || ''}). Open SUB ROSA to view details.`
+        ? `Scheduled dose (${dose.prescribed_dose} ${dose.dosage_unit || ''}). Open Inochi to view details.`
         : `${dose.medicine_name} (${dose.prescribed_dose} ${dose.dosage_unit || ''}) — ${dose.instructions || 'Follow prescribed instructions.'}`;
       try {
         new Notification(title, { body, tag: dedupeKey });

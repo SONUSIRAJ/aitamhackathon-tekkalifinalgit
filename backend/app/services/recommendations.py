@@ -255,7 +255,7 @@ def generate_and_persist_recommendations(patient_id: str, emergency_triggered: b
                 "supporting_patient_data": ["Active emergency warning flag"],
                 "supporting_evidence": {
                     "guideline_name": "Deterministic Emergency Triage Protocol",
-                    "source_publisher": "SUB ROSA Clinical Safety Rules",
+                    "source_publisher": "Inochi Clinical Safety Rules",
                     "guideline_version": "v1",
                 },
                 "evidence_limitations": "Automated triage rule; call local emergency services immediately.",
@@ -330,7 +330,7 @@ def generate_and_persist_recommendations(patient_id: str, emergency_triggered: b
             "supporting_patient_data": anemia_signals[:3],
             "supporting_evidence": {
                 "guideline_name": "Primary Care Anemia & CBC Evaluation Protocol",
-                "source_publisher": "SUB ROSA Clinical Reference / ICMR",
+                "source_publisher": "Inochi Clinical Reference / ICMR",
                 "guideline_version": "v1",
             },
             "evidence_limitations": "Lab sheet findings support clinician discussion; confirm indices before altering iron dosage.",

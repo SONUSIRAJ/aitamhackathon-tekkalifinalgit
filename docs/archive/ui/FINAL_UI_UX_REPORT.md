@@ -1,4 +1,4 @@
-# Final UI/UX Redesign Report — SUB ROSA
+# Final UI/UX Redesign Report — Inochi
 
 **Date:** 2026-12-16  
 **Running Local URL:** `http://127.0.0.1:8123`

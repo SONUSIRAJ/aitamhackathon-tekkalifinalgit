@@ -47,8 +47,8 @@ export function renderAuthPage(mode = 'login', { error = '' } = {}) {
             </svg>
           </div>
           <div>
-            <div class="auth-brand__name">SUB ROSA</div>
-            <div class="auth-brand__sub">Health Platform</div>
+            <div class="auth-brand__name">Inochi</div>
+            <div class="auth-brand__sub">Detect to Protect</div>
           </div>
         </div>
 

@@ -60,9 +60,24 @@ _ENGLISH_STRONG_CUES = {
 }
 
 _SWITCH_PATTERNS = {
-    "te": re.compile(r"\b(speak|reply|talk|explain|answer)\s+in\s+telugu\b|\btelugu\s*(?:lo|mein|please)\b|తెలుగులో", re.IGNORECASE),
-    "hi": re.compile(r"\b(speak|reply|talk|explain|answer)\s+in\s+hindi\b|\bhindi\s*(?:mein|me|lo|please)\b|हिन्दी\s*में|हिंदी\s*में", re.IGNORECASE),
-    "en": re.compile(r"\b(speak|reply|talk|explain|answer)\s+in\s+(?:simple\s+)?english\b|\benglish\s+please\b", re.IGNORECASE),
+    "te": re.compile(
+        r"\b(?:speak|reply|talk|explain|answer|turn|switch|change|convert|respond|write|translate)(?:\s+(?:it|this|me|to|into|the|language))*\s+(?:in(?:to)?|to)\s+telugu\b|"
+        r"\b(?:change|switch|turn|convert)\s+(?:the\s+)?language\s+(?:to|into)\s+telugu\b|"
+        r"\btelugu\s*(?:lo|mein|please|language)\b|తెలుగులో",
+        re.IGNORECASE,
+    ),
+    "hi": re.compile(
+        r"\b(?:speak|reply|talk|explain|answer|turn|switch|change|convert|respond|write|translate)(?:\s+(?:it|this|me|to|into|the|language))*\s+(?:in(?:to)?|to)\s+hindi\b|"
+        r"\b(?:change|switch|turn|convert)\s+(?:the\s+)?language\s+(?:to|into)\s+hindi\b|"
+        r"\bhindi\s*(?:mein|me|lo|please|language)\b|हिन्दी\s*में|हिंदी\s*में",
+        re.IGNORECASE,
+    ),
+    "en": re.compile(
+        r"\b(?:speak|reply|talk|explain|answer|turn|switch|change|convert|respond|write|translate)(?:\s+(?:it|this|me|to|into|the|language))*\s+(?:in(?:to)?|to)\s+(?:simple\s+)?english\b|"
+        r"\b(?:change|switch|turn|convert)\s+(?:the\s+)?language\s+(?:to|into)\s+english\b|"
+        r"\benglish\s+(?:please|language)\b",
+        re.IGNORECASE,
+    ),
 }
 
 
@@ -133,9 +148,14 @@ def detect_language(
     hi_hits = [w for w in latin_words if w in _ROMAN_HI_CUES]
     en_hits = [w for w in latin_words if w in _ENGLISH_STRONG_CUES]
 
-    # Disambiguate shared short particles ("ki", "ni") by checking stronger lexical hits
-    te_score = sum(2 if w not in {"ga", "ni", "ki", "lo"} else 1 for w in te_hits)
-    hi_score = sum(2 if w not in {"me", "ko", "se", "ka", "ki", "ke", "ho"} else 1 for w in hi_hits)
+    # Disambiguate shared/English-colliding particles ("the", "me", "ki", "ni", "to")
+    # so English phrases like "can you the language" never trigger Romanized Hindi.
+    weak_te = {"ga", "ni", "ki", "lo"}
+    weak_hi = {"the", "me", "ko", "se", "ka", "ki", "ke", "ho"}
+    te_strong = any(w not in weak_te for w in te_hits)
+    hi_strong = any(w not in weak_hi for w in hi_hits)
+    te_score = sum(2 if w not in weak_te else 1 for w in te_hits) if te_strong else 0
+    hi_score = sum(2 if w not in weak_hi else 1 for w in hi_hits) if hi_strong else 0
     en_score = len(en_hits)
 
     if te_score >= 2 and te_score >= hi_score:

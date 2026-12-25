@@ -1,5 +1,5 @@
 """
-Drug Fuzzy Matcher — SUB ROSA Prescription Scanner.
+Drug Fuzzy Matcher — Inochi Prescription Scanner.
 
 Matches OCR/LLM-extracted drug names against the local `medicine_catalog` table.
 
@@ -119,17 +119,10 @@ def match_drug(
     """
     try:
         from rapidfuzz import fuzz, process as rfprocess
+        has_rapidfuzz = True
     except ImportError:
-        logger.warning("rapidfuzz_unavailable — drug matching disabled")
-        return MatchResult(
-            input_name=name,
-            normalized_name=normalize_drug_name(name),
-            top_candidates=[],
-            best_match=None,
-            catalog_match_status="unverified_name",
-            clinical_verification_status="pending_clinician_verification",
-            safety_flag="UNVERIFIED_NAME",
-        )
+        has_rapidfuzz = False
+        logger.info("rapidfuzz_unavailable — using difflib fallback matcher")
 
     catalog = _load_catalog(db_path)
     if not catalog:
@@ -152,8 +145,19 @@ def match_drug(
         for brand in entry["brand_names"]:
             choices.append((brand.lower(), entry))
 
-    keys   = [c[0] for c in choices]
-    scored = rfprocess.extract(norm_input, keys, scorer=fuzz.WRatio, limit=top_k * 3)
+    keys = [c[0] for c in choices]
+    if has_rapidfuzz:
+        scored = rfprocess.extract(norm_input, keys, scorer=fuzz.WRatio, limit=top_k * 3)
+    else:
+        from difflib import SequenceMatcher
+        tmp = []
+        for idx, k in enumerate(keys):
+            sim = SequenceMatcher(None, norm_input, k).ratio() * 100.0
+            if norm_input and (norm_input in k or k in norm_input):
+                sim = max(sim, 88.0)
+            tmp.append((k, sim, idx))
+        tmp.sort(key=lambda x: x[1], reverse=True)
+        scored = tmp[: top_k * 3]
 
     # Deduplicate by catalog_id keeping best score
     seen:  dict[str, float] = {}

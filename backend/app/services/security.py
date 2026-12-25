@@ -1,6 +1,6 @@
 """
 Security, Authentication, Session Management, RBAC, Rate Limiting,
-Permission Expiry & Audit Logging for SUB ROSA.
+Permission Expiry & Audit Logging for Inochi.
 """
 
 import hashlib

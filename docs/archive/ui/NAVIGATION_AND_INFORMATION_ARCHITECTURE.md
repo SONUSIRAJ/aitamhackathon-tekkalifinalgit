@@ -1,4 +1,4 @@
-# Navigation & Information Architecture — SUB ROSA
+# Navigation & Information Architecture — Inochi
 
 **Date:** 2026-12-16  
 **Files:** `src/components/Sidebar.js`, `src/components/TopHeader.js`, `src/main.js`

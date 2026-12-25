@@ -98,8 +98,11 @@ export function renderAboutShowcaseSections(state) {
     <section class="ov-hero" aria-labelledby="ov-welcome-heading">
       <div>
         <h2 id="ov-welcome-heading" class="ov-hero__title">
-          Welcome to <span class="ov-hero__brand">SUB ROSA</span>
+          Welcome to <span class="ov-hero__brand">Inochi</span>
         </h2>
+        <p style="font-size:var(--text-xs);font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-teal-700);margin-block-start:6px;">
+          Detect to Protect
+        </p>
         <p class="ov-hero__desc">
           An AI-powered health companion that helps you organize medical information, understand your health and take better, informed care.
         </p>
@@ -115,11 +118,11 @@ export function renderAboutShowcaseSections(state) {
         </div>
       </div>
 
-      <!-- Genuine Miniature UI Preview of SUB ROSA Desktop & Mobile Workspace -->
+      <!-- Genuine Miniature UI Preview of Inochi Desktop & Mobile Workspace -->
       <div class="ov-preview" aria-hidden="true">
         <div class="ov-preview__desktop">
           <div class="ov-preview__bar">
-            <span>SUB ROSA</span>
+            <span>Inochi</span>
             <span class="ov-preview__dots"><span></span><span></span><span></span></span>
           </div>
           <div class="ov-preview__body">
@@ -152,7 +155,7 @@ export function renderAboutShowcaseSections(state) {
         </div>
 
         <div class="ov-preview__phone">
-          <div class="ov-preview__phone-head">SUB ROSA</div>
+          <div class="ov-preview__phone-head">Inochi</div>
           <div class="ov-preview__phone-rows">
             <span></span>
             <span></span>
@@ -187,13 +190,13 @@ export function renderAboutShowcaseSections(state) {
       </ul>
     </section>
 
-    <!-- MIDDLE ROW: WHY SUB ROSA + HOW TO USE SUB ROSA -->
+    <!-- MIDDLE ROW: WHY Inochi + HOW TO USE Inochi -->
     <div class="ov-mid-grid">
       <section class="surface-card" aria-labelledby="ov-why-heading">
         <div class="ov-card-head">
           <span class="ov-head-ico" aria-hidden="true">${icon('target', 'ui-ico', 18)}</span>
           <div>
-            <h2 id="ov-why-heading" class="card-title">Why SUB ROSA?</h2>
+            <h2 id="ov-why-heading" class="card-title">Why Inochi?</h2>
             <p class="card-subtitle">It solves common healthcare challenges in one place.</p>
           </div>
         </div>
@@ -218,7 +221,7 @@ export function renderAboutShowcaseSections(state) {
         <div class="ov-card-head">
           <span class="ov-head-ico" aria-hidden="true">${icon('playCircle', 'ui-ico', 18)}</span>
           <div>
-            <h2 id="ov-how-heading" class="card-title">How to Use SUB ROSA?</h2>
+            <h2 id="ov-how-heading" class="card-title">How to Use Inochi?</h2>
             <p class="card-subtitle">A simple 4-step process to get the most out of the platform.</p>
           </div>
         </div>
@@ -322,8 +325,8 @@ export function renderAboutSubRosaPage(state) {
     <div class="ov-shell">
       <header class="ov-page-head">
         <div>
-          <h1 class="page-hero-title">About SUB ROSA</h1>
-          <p class="card-subtitle">Quickly understand SUB ROSA and start using it.</p>
+          <h1 class="page-hero-title">About Inochi</h1>
+          <p class="card-subtitle">Detect to Protect — quickly understand Inochi and start using it.</p>
         </div>
         <a href="#/profile" class="btn btn--secondary btn--sm">
           <span>Go to My Profile</span>

@@ -1,4 +1,4 @@
-# SUB ROSA — Technology Stack
+# Inochi — Technology Stack
 
 > Aligned strictly with Page 6 (`Technology Behind the Experience`) of the reference PDF. No unrequested framework swaps or heavy dependencies.
 

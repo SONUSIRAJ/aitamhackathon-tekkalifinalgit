@@ -9,15 +9,17 @@ let activeMediaRecorder = null;
 let activeMediaStream = null;
 let activeCameraStream = null;
 let activeTtsAbort = null;
+let activeSpeakingBtn = null;
+let activeSpeakingMsgId = null;
 let activeStreamCtrl = null;
 let activeRequestId = null;
 let isGenerating = false;
 let isRecordingMic = false;
-let voiceStatusLabel = '';
 let liveStreamingText = '';
 let convSearchQuery = '';
-let selectedAiModel = 'qwen3:4b';
+let selectedAiModel = 'qwen3.5:latest';
 let connectionState = { status: 'checking', label: 'Connecting...' };
+const DEFAULT_COMPOSER_PLACEHOLDER = 'Type a message or ask anything about your health...';
 
 const HA_ICON_ALIAS = { doc: 'fileText', chevron: 'chevronRight' };
 
@@ -59,8 +61,9 @@ function applyClientEffect(store, effect) {
 export function cleanupAiAssistantPage() {
   isGenerating = false;
   isRecordingMic = false;
-  voiceStatusLabel = '';
   liveStreamingText = '';
+  activeSpeakingBtn = null;
+  activeSpeakingMsgId = null;
   if (activeStreamCtrl) {
     try { activeStreamCtrl.abort(); } catch {}
     activeStreamCtrl = null;
@@ -281,6 +284,7 @@ function renderMessageRow(m, actionsById, preferredLang) {
        </div>`
     : '';
 
+  const isThisMsgSpeaking = Boolean(m.id && activeSpeakingMsgId === m.id);
   return `
     <div class="ha-msg-row ha-msg-row--assistant">
       <div class="ha-bot-avatar" aria-hidden="true">${haIcon('bot', 17)}</div>
@@ -293,8 +297,8 @@ function renderMessageRow(m, actionsById, preferredLang) {
         ${citationsHtml}
         <div class="ha-msg-footer">
           <div class="ha-meta-right">
-            <button type="button" class="ha-listen-btn" data-speak-text="${escapeHtml(m.text)}" data-speak-lang="${escapeHtml(m.lang || preferredLang || 'en')}" aria-label="Listen to response">
-              ${haIcon('volume', 12)} Listen
+            <button type="button" class="ha-listen-btn ${isThisMsgSpeaking ? 'is-playing' : ''}" data-speak-id="${escapeHtml(m.id || '')}" data-speak-text="${escapeHtml(m.text)}" data-speak-lang="${escapeHtml(m.lang || preferredLang || 'en')}" aria-label="${isThisMsgSpeaking ? 'Stop audio playback' : 'Listen to response'}" aria-pressed="${isThisMsgSpeaking}">
+              ${isThisMsgSpeaking ? `${haIcon('stop', 12)} Stop` : `${haIcon('volume', 12)} Listen`}
             </button>
             ${m.citations?.length && m.provenance ? renderProvenanceBadge(m.provenance) : ''}
           </div>
@@ -333,7 +337,6 @@ export function renderAiAssistantPage(state) {
 
   const statusCls =
     connectionState.status === 'err' ? 'is-err' : connectionState.status === 'warn' ? 'is-warn' : '';
-  const showActiveBar = isRecordingMic || Boolean(voiceStatusLabel) || isGenerating;
   const msgs = state.assistantMessages || [];
 
   const emptyHeroHtml = msgs.length
@@ -369,8 +372,8 @@ export function renderAiAssistantPage(state) {
             ${haIcon('bot', 16)}
             <label for="assistant-model" class="visually-hidden">Local AI Model</label>
             <select id="assistant-model" class="ha-lang-select">
-              <option value="qwen3:4b" ${selectedAiModel === 'qwen3:4b' ? 'selected' : ''}>Qwen 3 4B (Fastest · Default)</option>
-              <option value="qwen3.5:latest" ${selectedAiModel === 'qwen3.5:latest' ? 'selected' : ''}>Qwen 3.5 (Deep / Heavy)</option>
+              <option value="qwen3.5:latest" ${selectedAiModel === 'qwen3.5:latest' ? 'selected' : ''}>Qwen 3.5 (Fastest · Recommended)</option>
+              <option value="qwen3:4b" ${selectedAiModel === 'qwen3:4b' ? 'selected' : ''}>Qwen 3 4B (Compact · Thinking)</option>
             </select>
           </div>
           <div class="ha-lang-wrap">
@@ -392,6 +395,7 @@ export function renderAiAssistantPage(state) {
       </header>
 
       <div class="ha-workspace">
+        <div class="ha-chat-cell">
         <section class="ha-chat-shell" aria-label="Health Assistant conversation">
           <div id="assistant-thread" class="ha-thread" role="log" aria-live="polite" aria-label="Conversation messages">
             ${emptyHeroHtml}
@@ -405,33 +409,26 @@ export function renderAiAssistantPage(state) {
               </div>` : ''}
           </div>
 
-          <div id="ha-active-bar" class="ha-active-bar" ${showActiveBar ? '' : 'hidden'}>
-            <span id="ha-active-text">${escapeHtml(voiceStatusLabel || (isGenerating ? 'Preparing response...' : ''))}</span>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button type="button" class="btn btn--sm" id="tts-stop-btn" hidden>Stop Audio</button>
-              <button type="button" class="btn btn--danger btn--sm" id="assistant-stop-btn" ${isGenerating ? '' : 'hidden'}>Stop</button>
-            </div>
-          </div>
-
           <div class="ha-composer-wrap">
             <form id="assistant-form" class="ha-composer" novalidate>
               <button type="button" class="ha-icon-btn" id="assistant-attach-btn" aria-label="Attach report, prescription, or image">
                 ${haIcon('clip', 19)}
               </button>
               <label for="assistant-input" class="visually-hidden">Type a message or ask anything about your health</label>
-              <input id="assistant-input" class="ha-composer-input" placeholder="Type a message or ask anything about your health..." autocomplete="off">
+              <input id="assistant-input" class="ha-composer-input" placeholder="${DEFAULT_COMPOSER_PLACEHOLDER}" autocomplete="off">
               <button type="button" class="ha-icon-btn" id="assistant-camera-btn" aria-label="Capture photo with camera">
                 ${haIcon('camera', 19)}
               </button>
               <button type="button" class="ha-icon-btn ${isRecordingMic ? 'is-recording' : ''}" id="voice-mic-btn" aria-label="${isRecordingMic ? 'Stop microphone recording' : 'Voice input'}" aria-pressed="${isRecordingMic}">
                 ${haIcon('mic', 19)}
               </button>
-              <button type="submit" class="ha-send-btn" id="assistant-send-btn" aria-label="Send message" ${isGenerating ? 'disabled' : ''}>
-                ${haIcon('send', 18)}
+              <button type="${isGenerating ? 'button' : 'submit'}" class="ha-send-btn ${isGenerating ? 'is-stop' : ''}" id="assistant-send-btn" data-action="${isGenerating ? 'stop' : 'send'}" aria-label="${isGenerating ? 'Stop generating' : 'Send message'}" title="${isGenerating ? 'Stop' : 'Send'}">
+                ${haIcon(isGenerating ? 'stop' : 'send', isGenerating ? 15 : 18)}
               </button>
             </form>
           </div>
         </section>
+        </div>
 
         <aside class="ha-side-rail" aria-label="Authorized Health Context and Quick Actions">
           <section class="ha-side-card" aria-labelledby="ha-ctx-heading">
@@ -482,10 +479,6 @@ export function renderAiAssistantPage(state) {
               </button>
             </div>
           </section>
-
-          <p class="ha-safety-note">
-            Every profile, reminder, appointment, settings, or wound update prepares a preview for your approval before saving. SUB ROSA does not diagnose or prescribe.
-          </p>
         </aside>
       </div>
     </div>
@@ -521,7 +514,7 @@ export function bindAiAssistantPage(root, store) {
     });
 
   root.querySelector('#assistant-model')?.addEventListener('change', (e) => {
-    selectedAiModel = e.target.value || 'qwen3:4b';
+    selectedAiModel = e.target.value || 'qwen3.5:latest';
     const lbl = document.getElementById('ha-status-label');
     if (lbl && connectionState.status === 'ok') {
       const hasRag = connectionState.label.includes('+ RAG');
@@ -547,18 +540,37 @@ export function bindAiAssistantPage(root, store) {
   };
   root.querySelector('#assistant-new-btn')?.addEventListener('click', createNewChat);
 
-  const updateActiveBar = (text, { showStopAudio = false } = {}) => {
-    voiceStatusLabel = text;
-    const bar = document.getElementById('ha-active-bar');
-    const txt = document.getElementById('ha-active-text');
-    const stopAudioBtn = document.getElementById('tts-stop-btn');
-    const stopGenBtn = document.getElementById('assistant-stop-btn');
+  const setComposerPlaceholder = (text) => {
+    const inp = document.getElementById('assistant-input');
+    if (inp) inp.placeholder = text || DEFAULT_COMPOSER_PLACEHOLDER;
+  };
+
+  const setComposerGenerating = (generating) => {
     const sendBtn = document.getElementById('assistant-send-btn');
-    if (bar) bar.hidden = !(isRecordingMic || Boolean(voiceStatusLabel) || isGenerating);
-    if (txt) txt.textContent = voiceStatusLabel || (isGenerating ? 'Preparing response...' : '');
-    if (stopAudioBtn) stopAudioBtn.hidden = !showStopAudio;
-    if (stopGenBtn) stopGenBtn.hidden = !isGenerating;
-    if (sendBtn) sendBtn.disabled = isGenerating;
+    if (!sendBtn) return;
+    if (generating) {
+      sendBtn.type = 'button';
+      sendBtn.classList.add('is-stop');
+      sendBtn.setAttribute('data-action', 'stop');
+      sendBtn.setAttribute('aria-label', 'Stop generating');
+      sendBtn.setAttribute('title', 'Stop');
+      sendBtn.innerHTML = haIcon('stop', 15);
+    } else {
+      sendBtn.type = 'submit';
+      sendBtn.classList.remove('is-stop');
+      sendBtn.setAttribute('data-action', 'send');
+      sendBtn.setAttribute('aria-label', 'Send message');
+      sendBtn.setAttribute('title', 'Send');
+      sendBtn.innerHTML = haIcon('send', 18);
+    }
+  };
+
+  const setListenButtonState = (btn, playing) => {
+    if (!btn) return;
+    btn.classList.toggle('is-playing', playing);
+    btn.setAttribute('aria-pressed', String(playing));
+    btn.setAttribute('aria-label', playing ? 'Stop audio playback' : 'Listen to response');
+    btn.innerHTML = playing ? `${haIcon('stop', 12)} Stop` : `${haIcon('volume', 12)} Listen`;
   };
 
   const stopAudioPlayback = () => {
@@ -577,20 +589,36 @@ export function bindAiAssistantPage(root, store) {
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
-    updateActiveBar('', { showStopAudio: false });
+    if (activeSpeakingBtn) {
+      setListenButtonState(activeSpeakingBtn, false);
+      activeSpeakingBtn = null;
+    }
+    if (activeSpeakingMsgId) {
+      document.querySelectorAll(`[data-speak-id="${activeSpeakingMsgId}"]`).forEach((b) => setListenButtonState(b, false));
+      activeSpeakingMsgId = null;
+    }
   };
 
-  const speakText = async (text, lang = 'en') => {
+  const speakText = async (text, lang = 'en', btn = null) => {
     if (!text?.trim()) return;
+    const msgId = btn?.getAttribute('data-speak-id') || null;
+    const isSameBtn = (btn && activeSpeakingBtn === btn) || (msgId && activeSpeakingMsgId === msgId);
+    if (isSameBtn) {
+      stopAudioPlayback();
+      return;
+    }
     stopAudioPlayback();
-    updateActiveBar('Preparing voice playback...', { showStopAudio: true });
+    activeSpeakingBtn = btn;
+    activeSpeakingMsgId = msgId;
+    setListenButtonState(btn, true);
     activeTtsAbort = new AbortController();
     try {
       const blob = await apiClient.synthesizeSpeech(text, lang, 1.0, activeTtsAbort.signal);
+      if (activeSpeakingBtn !== btn && (!msgId || activeSpeakingMsgId !== msgId)) return;
       activeAudioUrl = URL.createObjectURL(blob);
       activeAudio = new Audio(activeAudioUrl);
-      updateActiveBar('Speaking response...', { showStopAudio: true });
       activeAudio.onended = () => stopAudioPlayback();
+      activeAudio.onerror = () => stopAudioPlayback();
       await activeAudio.play();
     } catch (err) {
       if (err?.name === 'AbortError') return;
@@ -598,7 +626,7 @@ export function bindAiAssistantPage(root, store) {
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = lang === 'hi' ? 'hi-IN' : lang === 'te' ? 'te-IN' : 'en-IN';
         utter.onend = () => stopAudioPlayback();
-        updateActiveBar('Speaking response...', { showStopAudio: true });
+        utter.onerror = () => stopAudioPlayback();
         window.speechSynthesis.speak(utter);
       } else {
         stopAudioPlayback();
@@ -607,10 +635,14 @@ export function bindAiAssistantPage(root, store) {
     }
   };
 
-  root.querySelector('#tts-stop-btn')?.addEventListener('click', stopAudioPlayback);
   root.querySelectorAll('[data-speak-text]').forEach((btn) => {
+    const msgId = btn.getAttribute('data-speak-id');
+    if (msgId && activeSpeakingMsgId === msgId) {
+      activeSpeakingBtn = btn;
+      setListenButtonState(btn, true);
+    }
     btn.addEventListener('click', () => {
-      speakText(btn.getAttribute('data-speak-text'), btn.getAttribute('data-speak-lang') || 'en');
+      speakText(btn.getAttribute('data-speak-text'), btn.getAttribute('data-speak-lang') || 'en', btn);
     });
   });
 
@@ -631,7 +663,7 @@ export function bindAiAssistantPage(root, store) {
       activeMediaRecorder = new MediaRecorder(activeMediaStream);
       isRecordingMic = true;
       root.querySelector('#voice-mic-btn')?.classList.add('is-recording');
-      updateActiveBar('Listening... Tap Microphone again when done.');
+      setComposerPlaceholder('Listening... Tap Microphone again when done.');
 
       activeMediaRecorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) chunks.push(e.data);
@@ -643,14 +675,14 @@ export function bindAiAssistantPage(root, store) {
         document.getElementById('voice-mic-btn')?.classList.remove('is-recording');
         const blob = new Blob(chunks, { type: 'audio/webm' });
         if (blob.size < 200) {
-          updateActiveBar('');
+          setComposerPlaceholder('');
           return;
         }
-        updateActiveBar('Transcribing speech...');
+        setComposerPlaceholder('Transcribing speech...');
         try {
           const lang = store.getState().preferredLanguage || 'auto';
           const res = await apiClient.transcribeVoice(blob, lang);
-          updateActiveBar('');
+          setComposerPlaceholder('');
           const inp = document.getElementById('assistant-input');
           if (inp && res.text) {
             inp.value = res.text;
@@ -658,14 +690,14 @@ export function bindAiAssistantPage(root, store) {
             showToast(`Transcribed: "${res.text}"`);
           }
         } catch (err) {
-          updateActiveBar('');
+          setComposerPlaceholder('');
           showToast(err.message || 'Voice transcription unavailable.');
         }
       };
       activeMediaRecorder.start();
     } catch (err) {
       isRecordingMic = false;
-      updateActiveBar('');
+      setComposerPlaceholder('');
       showToast(`Microphone permission error: ${err.message}`);
     }
   });
@@ -1164,8 +1196,10 @@ export function bindAiAssistantPage(root, store) {
     });
   });
 
-  // Stop Streaming Button
-  root.querySelector('#assistant-stop-btn')?.addEventListener('click', async () => {
+  // Stop Streaming when Send button is in active Stop state
+  root.querySelector('#assistant-send-btn')?.addEventListener('click', async (e) => {
+    if (!isGenerating && e.currentTarget?.getAttribute('data-action') !== 'stop') return;
+    e.preventDefault();
     activeStreamCtrl?.abort();
     if (activeRequestId) {
       await apiClient.cancelAiRequest(activeRequestId).catch(() => {});
@@ -1200,7 +1234,7 @@ export function bindAiAssistantPage(root, store) {
       provenance: 'patient_provided',
       created_at: new Date().toISOString()
     });
-    updateActiveBar('Preparing response...');
+    setComposerGenerating(true);
 
     let streamedReply = '';
     let streamedCitations = [];
@@ -1321,7 +1355,7 @@ export function bindAiAssistantPage(root, store) {
       liveStreamingText = '';
       activeStreamCtrl = null;
       activeRequestId = null;
-      updateActiveBar('');
+      setComposerGenerating(false);
       const inp = document.getElementById('assistant-input');
       if (inp) inp.focus();
       const th = document.getElementById('assistant-thread');

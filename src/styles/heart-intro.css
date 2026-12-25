@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SUB ROSA — Daylight Apple Health Liquid Glass Beating Heart Stage
+   Inochi — Daylight Apple Health Liquid Glass Beating Heart Stage
    Translucent Pearl/Mint Canvas • Optical Glass Rings • Sculptural Ruby Heart
    ========================================================================== */
 
@@ -51,6 +51,21 @@
   color: #475569;
   z-index: 4;
   pointer-events: none;
+}
+
+.hi-topbar-label > span:nth-of-type(2) {
+  font-family: var(--font-brand);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: #0F172A;
+}
+
+.hi-tagline {
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
 }
 
 .hi-live-dot {

@@ -52,6 +52,16 @@ def _validate_local_base_url(url: str) -> str:
     return cleaned
 
 
+def _parse_keep_alive(value: Any) -> Any:
+    raw = str(value if value is not None else "30m").strip()
+    if not raw:
+        return "30m"
+    try:
+        return int(raw)
+    except ValueError:
+        return raw
+
+
 class OllamaProvider:
     name = "ollama"
 
@@ -62,9 +72,15 @@ class OllamaProvider:
         self.vision_model = getattr(settings, "ollama_vision_model", "") or self.default_model
         self.default_embed_model = settings.ollama_embed_model
         self.default_ctx = max(1024, int(settings.ollama_context_length))
+        self.keep_alive = _parse_keep_alive(getattr(settings, "ollama_keep_alive", "30m"))
         self.max_retries = max(0, int(settings.ollama_max_retries))
         self.default_timeout = max(5.0, float(settings.ollama_timeout_seconds))
         self._semaphore = threading.BoundedSemaphore(max(1, int(settings.ollama_num_parallel)))
+        self._pool_client = httpx.Client(
+            timeout=60.0,
+            trust_env=False,
+            limits=httpx.Limits(max_keepalive_connections=4, max_connections=8),
+        )
 
     @staticmethod
     def _is_embedding_model(model_name: str) -> bool:
@@ -151,16 +167,24 @@ class OllamaProvider:
             token_budget = max(4096, int(req.max_tokens or 1024))
             think_opt = True
 
+        options: Dict[str, Any] = {
+            "num_ctx": ctx,
+            "temperature": max(0.6, float(req.temperature)) if use_isolated_think else req.temperature,
+            "num_predict": token_budget,
+        }
+        if use_isolated_think:
+            # Official Qwen3 thinking-mode sampling avoids infinite <think> loops at low temperature.
+            options["top_p"] = 0.95
+            options["top_k"] = 20
+            options["repeat_penalty"] = 1.05
+
         payload: Dict[str, Any] = {
             "model": model,
             "messages": self._build_messages(req, use_isolated_think=use_isolated_think),
             "think": think_opt,
             "stream": stream,
-            "options": {
-                "num_ctx": ctx,
-                "temperature": req.temperature,
-                "num_predict": token_budget,
-            },
+            "keep_alive": self.keep_alive,
+            "options": options,
         }
         if req.response_format:
             payload["format"] = req.response_format
@@ -169,17 +193,16 @@ class OllamaProvider:
     def health_check(self) -> Dict[str, Any]:
         t0 = time.perf_counter()
         try:
-            with httpx.Client(timeout=3.0, trust_env=False) as client:
-                tags_resp = client.get(f"{self.base_url}/api/tags")
-                tags_resp.raise_for_status()
-                tags_data = tags_resp.json()
-                ps_data: Dict[str, Any] = {}
-                try:
-                    ps_resp = client.get(f"{self.base_url}/api/ps")
-                    if ps_resp.status_code == 200:
-                        ps_data = ps_resp.json()
-                except Exception:
-                    ps_data = {}
+            tags_resp = self._pool_client.get(f"{self.base_url}/api/tags", timeout=3.0)
+            tags_resp.raise_for_status()
+            tags_data = tags_resp.json()
+            ps_data: Dict[str, Any] = {}
+            try:
+                ps_resp = self._pool_client.get(f"{self.base_url}/api/ps", timeout=3.0)
+                if ps_resp.status_code == 200:
+                    ps_data = ps_resp.json()
+            except Exception:
+                ps_data = {}
         except Exception as exc:
             return {
                 "provider": self.name,
@@ -311,10 +334,34 @@ class OllamaProvider:
                         "Local AI produced an empty user-facing answer.",
                         detail="Empty content after stripping reasoning block.",
                     )
-                    # If reasoning exhausted num_predict (done_reason=length), allow a bounded retry.
+                    # If reasoning exhausted num_predict (done_reason=length), switch to default non-thinking model
+                    # instead of repeating the same thinking loop.
                     if data.get("done_reason") == "length" and attempt < self.max_retries:
                         last_exc = empty_err
-                        time.sleep(0.3 * (attempt + 1))
+                        if model != self.default_model and not self._is_embedding_model(self.default_model):
+                            logger.warning(
+                                "Model %s exhausted num_predict inside reasoning; retrying with %s (think=False).",
+                                model,
+                                self.default_model,
+                            )
+                            model = self.default_model
+                            fallback_req = ChatRequest(
+                                messages=request.messages,
+                                system_prompt=request.system_prompt,
+                                model=self.default_model,
+                                temperature=request.temperature,
+                                max_tokens=request.max_tokens,
+                                context_length=request.context_length,
+                                disable_thinking=True,
+                                strict_no_think=True,
+                                response_format=request.response_format,
+                                request_id=request.request_id,
+                                timeout_seconds=request.timeout_seconds,
+                                cancel_token=request.cancel_token,
+                            )
+                            payload = self._build_payload(fallback_req, stream=False)
+                        else:
+                            time.sleep(0.3 * (attempt + 1))
                         continue
                     raise empty_err
 
@@ -378,6 +425,8 @@ class OllamaProvider:
         t0 = time.perf_counter()
         first_token_ms: Optional[float] = None
         think_filter = ThinkingStreamFilter(check_unopened_closing=False)
+        emitted_any = False
+        fallback_to_default = False
 
         with self._semaphore:
             try:
@@ -403,6 +452,7 @@ class OllamaProvider:
                             raw_delta = str(msg.get("content") or "")
                             filtered = think_filter.feed(raw_delta)
                             if filtered:
+                                emitted_any = True
                                 if first_token_ms is None:
                                     first_token_ms = round((time.perf_counter() - t0) * 1000, 1)
                                 yield ChatChunk(
@@ -414,6 +464,20 @@ class OllamaProvider:
 
                             if item.get("done"):
                                 tail = think_filter.flush()
+                                if (
+                                    not emitted_any
+                                    and not tail
+                                    and item.get("done_reason") == "length"
+                                    and model != self.default_model
+                                    and not self._is_embedding_model(self.default_model)
+                                ):
+                                    logger.warning(
+                                        "Stream model %s exhausted num_predict inside reasoning; falling back to %s (think=False).",
+                                        model,
+                                        self.default_model,
+                                    )
+                                    fallback_to_default = True
+                                    break
                                 eval_count = int(item.get("eval_count") or 0)
                                 eval_ns = int(item.get("eval_duration") or 0)
                                 tps = round(eval_count / (eval_ns / 1e9), 2) if eval_count and eval_ns else None
@@ -447,16 +511,33 @@ class OllamaProvider:
                     raise GenerationCancelledError("Generation cancelled by user.") from exc
                 raise ProviderUnavailableError("Local AI streaming transport error.", detail=str(exc)) from exc
 
+        if fallback_to_default:
+            fallback_req = ChatRequest(
+                messages=request.messages,
+                system_prompt=request.system_prompt,
+                model=self.default_model,
+                temperature=request.temperature,
+                max_tokens=request.max_tokens,
+                context_length=request.context_length,
+                disable_thinking=True,
+                strict_no_think=True,
+                response_format=request.response_format,
+                request_id=request.request_id,
+                timeout_seconds=request.timeout_seconds,
+                cancel_token=request.cancel_token,
+            )
+            yield from self.stream_chat(fallback_req)
+
     def embed(self, texts: List[str], model: Optional[str] = None) -> List[List[float]]:
         if not texts:
             return []
         embed_model = model or self.default_embed_model
         try:
-            with httpx.Client(timeout=60.0, trust_env=False) as client:
-                resp = client.post(
-                    f"{self.base_url}/api/embed",
-                    json={"model": embed_model, "input": texts},
-                )
+            resp = self._pool_client.post(
+                f"{self.base_url}/api/embed",
+                json={"model": embed_model, "input": texts, "keep_alive": self.keep_alive},
+                timeout=60.0,
+            )
             if resp.status_code >= 400:
                 self._raise_for_http_error(resp.status_code, resp.text, embed_model)
             data = resp.json()
@@ -470,3 +551,32 @@ class OllamaProvider:
             raise GenerationTimeoutError("Local embedding request timed out.", detail=str(exc)) from exc
         except Exception as exc:
             raise ProviderUnavailableError("Local Ollama embedding service unreachable.", detail=str(exc)) from exc
+
+    def warmup(self, *, include_chat: bool = True, include_embed: bool = True) -> None:
+        """Pre-load the default chat model FIRST, then embeddings, so both stay co-loaded on GPU without eviction."""
+        if include_chat and self.default_model and not self._is_embedding_model(self.default_model):
+            try:
+                payload: Dict[str, Any] = {
+                    "model": self.default_model,
+                    "messages": [{"role": "user", "content": "ok"}],
+                    "stream": False,
+                    "keep_alive": self.keep_alive,
+                    "options": {
+                        "num_ctx": self.default_ctx,
+                        "num_predict": 1,
+                    },
+                }
+                if not self._prefers_isolated_think_channel(self.default_model):
+                    payload["think"] = False
+                self._pool_client.post(f"{self.base_url}/api/chat", json=payload, timeout=90.0)
+            except Exception as exc:
+                logger.debug("Ollama chat warmup skipped: %s", exc)
+        if include_embed and self.default_embed_model:
+            try:
+                self._pool_client.post(
+                    f"{self.base_url}/api/embed",
+                    json={"model": self.default_embed_model, "input": ["warmup"], "keep_alive": self.keep_alive},
+                    timeout=30.0,
+                )
+            except Exception as exc:
+                logger.debug("Ollama embed warmup skipped: %s", exc)

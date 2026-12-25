@@ -1,0 +1,30 @@
+{
+  "generated_by": "Inochi dataset setup",
+  "licenses": {
+    "nhanes_core": {"license": "Public Domain (U.S. Gov / CDC-NCHS)", "commercial_use": true, "attribution": "CDC/NCHS NHANES", "restrictions": "Cite survey cycles accurately; do not attempt re-identification."},
+    "diabetes_130_us": {"license": "CC BY 4.0", "commercial_use": true, "attribution": "Strack et al., UCI ML Repository #296", "restrictions": "Attribution required."},
+    "icmr_indiab": {"license": "ICMR Secondary Data Sharing Policy", "commercial_use": false, "attribution": "ICMR-INDIAB", "restrictions": "Formal application and approval required."},
+    "uci_heart_disease": {"license": "CC BY 4.0", "commercial_use": true, "attribution": "UCI ML Repository #45", "restrictions": "Attribution required."},
+    "ptb_xl": {"license": "CC BY 4.0", "commercial_use": true, "attribution": "Wagner et al., PhysioNet PTB-XL v1.0.3", "restrictions": "Attribution required."},
+    "mimic_iv_ecg": {"license": "ODC-By v1.0", "commercial_use": true, "attribution": "Gow et al., PhysioNet MIMIC-IV-ECG v1.0", "restrictions": "Derived ICD extensions require PhysioNet credentialing."},
+    "uci_ckd": {"license": "CC BY 4.0", "commercial_use": true, "attribution": "UCI ML Repository #336", "restrictions": "Attribution required."},
+    "uci_ilpd": {"license": "CC BY 4.0", "commercial_use": true, "attribution": "UCI ML Repository #225", "restrictions": "Attribution required."},
+    "uci_thyroid": {"license": "CC BY 4.0", "commercial_use": true, "attribution": "UCI ML Repository #102", "restrictions": "Attribution required."},
+    "mimic_iv": {"license": "PhysioNet Credentialed Health Data License 1.5.0 (Full) / ODC-By 1.0 (Demo)", "commercial_use": false, "attribution": "Johnson et al., PhysioNet MIMIC-IV", "restrictions": "No redistribution; CITI training & DUA required for full dataset."},
+    "eicu_crd": {"license": "PhysioNet Credentialed Health Data License 1.5.0 (Full) / ODC-By 1.0 (Demo)", "commercial_use": false, "attribution": "Pollard et al., PhysioNet eICU-CRD", "restrictions": "No redistribution; CITI training & DUA required for full dataset."},
+    "mmpd": {"license": "Tsinghua Academic Release Agreement", "commercial_use": false, "attribution": "Tang et al., EMBC 2023 MMPD", "restrictions": "Signed agreement required; academic research only."},
+    "vipl_hr": {"license": "ICT CAS Academic Release Agreement", "commercial_use": false, "attribution": "Niu et al., VIPL-HR", "restrictions": "Faculty-signed agreement required; academic research only."},
+    "drugcentral": {"license": "CC BY-SA 4.0", "commercial_use": true, "attribution": "Avram et al., DrugCentral", "restrictions": "Share-alike attribution."},
+    "sider": {"license": "CC BY-NC-SA 4.0", "commercial_use": false, "attribution": "Kuhn et al., SIDER 4.1 (EMBL)", "restrictions": "Non-commercial research use with attribution."},
+    "fda_faers": {"license": "Public Domain (U.S. FDA)", "commercial_use": true, "attribution": "U.S. FDA FAERS", "restrictions": "Must disclose spontaneous reporting limitations; does not establish causality."},
+    "nlem_india": {"license": "Government of India Open Publication", "commercial_use": true, "attribution": "MoHFW / NPPA India NLEM 2022", "restrictions": "Verify against latest Gazette notifications."},
+    "ifct_2017": {"license": "ICMR-NIN Open Educational Resource", "commercial_use": false, "attribution": "Longvah et al., ICMR-NIN IFCT 2017", "restrictions": "Attribute ICMR-NIN."},
+    "usda_fdc": {"license": "CC0 1.0 Public Domain", "commercial_use": true, "attribution": "USDA FoodData Central", "restrictions": "None (citation encouraged)."},
+    "who_guidelines": {"license": "CC BY-NC-SA 3.0 IGO", "commercial_use": false, "attribution": "World Health Organization", "restrictions": "Non-commercial share-alike; do not imply WHO endorsement."},
+    "icmr_guidelines": {"license": "Government of India (ICMR / DHR)", "commercial_use": false, "attribution": "ICMR / DHR STWs", "restrictions": "Educational/clinical reference attribution."},
+    "icd11_mms": {"license": "CC BY-ND 3.0 IGO", "commercial_use": true, "attribution": "WHO ICD-11 MMS 2026-01", "restrictions": "No derivatives altering official codes/definitions."},
+    "loinc": {"license": "LOINC License", "commercial_use": true, "attribution": "Regenstrief Institute LOINC", "restrictions": "Account registration & license acceptance required."},
+    "clci": {"license": "NRCeS / LOINC Terms", "commercial_use": true, "attribution": "NRCeS (C-DAC / MoHFW India) CLCI", "restrictions": "Portal registration & license acceptance required."},
+    "snomed_ct": {"license": "SNOMED CT Affiliate License", "commercial_use": true, "attribution": "SNOMED International / NRCeS India", "restrictions": "Affiliate license required (free in India via NRCeS)."}
+  }
+}

@@ -2,7 +2,7 @@ import { escapeHtml, runWithButtonLoading, showToast } from '../utils/dom.js';
 import { renderProvenanceBadge } from '../components/ProvenanceBadge.js';
 import { renderSafetyBanner } from '../components/SafetyBanner.js';
 import { closeModal, openModal } from '../components/Modal.js';
-import { PrescriptionScannerModal } from '../components/PrescriptionScannerModal.js';
+import { PrescriptionScannerModal } from '../components/PrescriptionScannerModal.js?v=2';
 import { apiClient } from '../services/apiClient.js';
 
 export function renderPrescriptionSummaryPage(state) {
@@ -87,7 +87,7 @@ export function renderPrescriptionSummaryPage(state) {
       </div>
 
       <p class="card-subtitle" style="margin-block-end:var(--space-4);">
-        Note: Browser notifications fire while SUB ROSA is open in your browser. Dependable background/offline delivery when the browser is closed requires a native mobile app or push infrastructure. Confirmation records self-reported intake only.
+        Note: Browser notifications fire while Inochi is open in your browser. Dependable background/offline delivery when the browser is closed requires a native mobile app or push infrastructure. Confirmation records self-reported intake only.
       </p>
 
       <h3 class="card-title" style="margin-block-end:var(--space-2);">Scheduled Doses &amp; Actions</h3>

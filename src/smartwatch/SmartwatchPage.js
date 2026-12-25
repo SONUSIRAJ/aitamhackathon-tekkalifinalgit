@@ -7,7 +7,7 @@ import { showToast } from '../utils/dom.js';
 import { store } from '../services/store.js';
 import { apiClient } from '../services/apiClient.js';
 import { openModal, closeModal } from '../components/Modal.js';
-import { QubeWatchController, classifySpo2Status } from './QubeWatchController.js';
+import { QubeWatchController, classifySpo2Status } from './QubeWatchController.js?v=23';
 import {
   DEFAULT_SAFETY_THRESHOLDS,
   DEFAULT_SOS_CONFIG,
@@ -39,7 +39,7 @@ import {
   renderSpo2CardHtml,
   renderThresholdsModalBodyHtml,
   renderTodaySummaryCardHtml
-} from './smartwatchViews.js';
+} from './smartwatchViews.js?v=22';
 
 const MAX_SPARKLINE_SAMPLES = 60;
 
@@ -111,6 +111,7 @@ const session = {
     resolutionTimerId: null,
     resolution: null,
     webhookStatus: 'idle',
+    unverifiedContactsSkipped: 0,
     contactDisplay: '',
     contactPhone: '',
     muted: false
@@ -221,6 +222,30 @@ function syncSpo2Slot() {
   const slot = getSlot('sw-spo2-slot');
   if (!slot) return;
   slot.innerHTML = renderSpo2CardHtml({ session });
+}
+
+function syncSpo2CountdownInPlace() {
+  const slot = getSlot('sw-spo2-slot');
+  const stopLabel = slot?.querySelector('#sw-spo2-stop-label');
+  const leftLabel = slot?.querySelector('#sw-spo2-left-label');
+  const fill = slot?.querySelector('#sw-spo2-progress-fill');
+  if (!stopLabel || !leftLabel || !fill) {
+    syncSpo2Slot();
+    return;
+  }
+  const pct = Math.max(0, Math.min(100, Math.round(((SPO2_CHECK_SECONDS - session.spo2RemainingSec) / SPO2_CHECK_SECONDS) * 100)));
+  stopLabel.textContent = `Stop (${session.spo2RemainingSec}s)`;
+  leftLabel.textContent = `${session.spo2RemainingSec}s left`;
+  fill.style.width = `${pct}%`;
+  const ringText = slot.querySelector('.sw-ring-text');
+  if (ringText) ringText.textContent = `${session.spo2RemainingSec}s`;
+  const ringFill = slot.querySelector('.sw-ring-fill');
+  if (ringFill) {
+    const circumference = Number(ringFill.getAttribute('stroke-dasharray')) || 0;
+    if (circumference > 0) {
+      ringFill.setAttribute('stroke-dashoffset', (circumference - (pct / 100) * circumference).toFixed(2));
+    }
+  }
 }
 
 function syncSummarySlot() {
@@ -546,7 +571,7 @@ function clearSosResolutionTimer() {
 
 function getPatientSosContext() {
   const st = store?.getState?.() || {};
-  const patientName = st.fullProfile?.identity?.full_name || st.patient?.fullName || 'SUB ROSA Patient';
+  const patientName = st.fullProfile?.identity?.full_name || st.patient?.fullName || 'Inochi Patient';
   const cfg = session.sosConfig || {};
   const customName = String(cfg.contactName || '').trim();
   const customPhone = String(cfg.contactPhone || '').trim();
@@ -585,12 +610,21 @@ async function dispatchSosWebhook(payload) {
       .filter(Boolean)
       .join(' — ')
       .slice(0, 240);
-    await apiClient.triggerSos({
+    const res = await apiClient.triggerSos({
       location_status: 'unavailable',
       note
     });
     if (session.sos.phase === 'escalated') {
-      session.sos.webhookStatus = 'sent';
+      const skipped = Number(res?.summary?.unverified_contacts_skipped) || 0;
+      session.sos.unverifiedContactsSkipped = skipped;
+      const deliveredCount = Array.isArray(res?.delivery_results) ? res.delivery_results.length : 0;
+      if (res?.provider_configured && deliveredCount > 0) {
+        session.sos.webhookStatus = 'sent';
+      } else if (!res?.provider_configured) {
+        session.sos.webhookStatus = 'provider_not_configured';
+      } else {
+        session.sos.webhookStatus = 'no_verified_contacts';
+      }
       syncAlertSlot();
     }
     return true;
@@ -622,8 +656,14 @@ function escalateSosNoResponse() {
   }
 
   if (watchController.canControlWatch()) {
-    watchController.sendWatchNotification('SOS SENT TO EMERGENCY CONTACT', 0x01).catch(() => {});
-    watchController.vibrate().catch(() => {});
+    watchController.sendWatchNotification('SOS SENT TO EMERGENCY CONTACT', 0x01).catch((err) => {
+      showToast(`Watch SOS message failed: ${err?.message || 'BLE write error'}`);
+    });
+    watchController.vibrate().catch((err) => {
+      showToast(`Watch SOS vibration failed: ${err?.message || 'BLE write error'}`);
+    });
+  } else {
+    showToast('SOS escalated on screen — watch control is offline.');
   }
 
   saveVitalSessionEntry({
@@ -724,7 +764,10 @@ function acknowledgeAndResetSos() {
 }
 
 function startSosPendingFlow({ source, reason, value, unit = 'BPM', callAlertText, bpmForDemo = null }) {
-  if (session.sos.phase !== 'idle') return;
+  if (session.sos.phase !== 'idle') {
+    showToast('An SOS alert is already active — cancel or acknowledge it first.');
+    return;
+  }
   clearSosCountdownTimer();
   clearSosResolutionTimer();
 
@@ -756,7 +799,12 @@ function startSosPendingFlow({ source, reason, value, unit = 'BPM', callAlertTex
   };
 
   if (watchController.canControlWatch()) {
-    watchController.sendCallAlert(callAlertText).catch(() => {});
+    watchController.sendCallAlert(callAlertText).catch((err) => {
+      watchController.vibrate().catch(() => {});
+      showToast(`Watch call alert failed (${err?.message || 'BLE write error'}); sent vibration fallback.`);
+    });
+  } else {
+    showToast('Alert active on screen — connect your watch in Full Watch mode for wrist alerts.');
   }
 
   session.sos.timerId = setInterval(() => {
@@ -1027,14 +1075,24 @@ function stopSpo2Check({ silent = false } = {}) {
     watchController.stopSpo2().catch(() => {});
   }
   if (!silent) {
-    showToast('No SpO2 packet received from watch. You can log the screen value manually.', 'warning');
+    showToast('No SpO2 packet received from watch. Check Packet Log (Dev) or log the screen value manually.', 'warning');
   }
   syncSpo2Slot();
 }
 
-function toggleSpo2Check() {
+async function toggleSpo2Check() {
   if (session.spo2Checking) {
     stopSpo2Check({ silent: true });
+    return;
+  }
+
+  if (!watchController.isConnected()) {
+    showToast('Pair your smartwatch first to measure SpO2, or click Log Manually to record a reading.', 'warning');
+    return;
+  }
+
+  if (!watchController.canControlWatch() && !watchController.getState().hasNotifyChar) {
+    showToast('This watch does not expose MOYOUNG-V2 SpO2 telemetry. Use Log Manually to record your reading.', 'warning');
     return;
   }
 
@@ -1042,8 +1100,18 @@ function toggleSpo2Check() {
   session.spo2Checking = true;
   session.spo2RemainingSec = SPO2_CHECK_SECONDS;
 
-  if (watchController.canControlWatch()) {
-    watchController.startSpo2().catch(() => {});
+  // Free the shared optical PPG sensor if a live HR session is running
+  if (session.hrMode !== 'idle') {
+    clearHrTimer();
+    session.hrMode = 'idle';
+    session.hrRemainingSec = HR_CHECK_SECONDS;
+    session.hrCheckSamples = [];
+    session.continuousSamples = [];
+    syncLiveSlot();
+    if (watchController.canControlWatch()) {
+      await watchController.stopHeartRate().catch(() => {});
+      if (!session.spo2Checking) return;
+    }
   }
 
   session.spo2TimerId = setInterval(() => {
@@ -1051,11 +1119,29 @@ function toggleSpo2Check() {
     if (session.spo2RemainingSec <= 0) {
       stopSpo2Check({ silent: false });
     } else {
-      syncSpo2Slot();
+      syncSpo2CountdownInPlace();
     }
   }, 1000);
-
   syncSpo2Slot();
+
+  if (watchController.canControlWatch()) {
+    try {
+      const res = await watchController.startSpo2();
+      if (!session.spo2Checking) return;
+      if (res?.triggered) {
+        showToast('SpO2 measurement started on watch — keep wrist still (up to 60s).');
+      }
+    } catch (err) {
+      if (!session.spo2Checking) return;
+      clearSpo2Timer();
+      session.spo2Checking = false;
+      session.spo2RemainingSec = SPO2_CHECK_SECONDS;
+      syncSpo2Slot();
+      showToast(`Failed to start SpO2 on watch: ${err?.message || 'BLE write error'}. Use Log Manually as fallback.`, 'error');
+    }
+  } else {
+    showToast('Listening for SpO2 — tap SpO2 on your watch to capture the reading.');
+  }
 }
 
 function resetLiveVitals() {
@@ -1079,12 +1165,16 @@ function resetLiveVitals() {
 
 async function dispatchReminderToWatch(rem, { source = 'Manual' } = {}) {
   let sentToWatch = false;
-  if (watchController.canControlWatch()) {
+  let sendError = '';
+  const canControl = watchController.canControlWatch();
+  if (canControl) {
     try {
-      await watchController.sendWatchNotification(`Take ${rem.medicine} (${rem.instruction})`);
+      await watchController.sendWatchNotification(`Take ${rem.medicine} (${rem.instruction})`, 0x01);
       sentToWatch = true;
-    } catch {
+    } catch (err) {
       sentToWatch = false;
+      sendError = err?.message || 'BLE write error';
+      watchController.vibrate().catch(() => {});
     }
   }
 
@@ -1102,7 +1192,9 @@ async function dispatchReminderToWatch(rem, { source = 'Manual' } = {}) {
   showToast(
     sentToWatch
       ? `Sent "${rem.medicine}" reminder to watch.`
-      : `Reminder ready on screen: ${rem.medicine} (connect watch to send to wrist).`
+      : canControl
+        ? `Reminder notification failed (${sendError}); sent vibration fallback.`
+        : `Reminder ready on screen: ${rem.medicine} (connect watch to send to wrist).`
   );
 }
 
@@ -1361,7 +1453,7 @@ export function bindSmartwatchPage(root) {
           reason: 'Simulated HR Spike (> 120 BPM)',
           value: 142,
           unit: 'BPM',
-          callAlertText: 'HR 142! TAP RED',
+          callAlertText: 'HR 142! RED',
           bpmForDemo: 142
         });
         break;
@@ -1371,36 +1463,59 @@ export function bindSmartwatchPage(root) {
           reason: 'Simulated Critical Drop (< 50 BPM)',
           value: 42,
           unit: 'BPM',
-          callAlertText: 'LOW HR 42! RED',
+          callAlertText: 'LOW HR 42!',
           bpmForDemo: 42
         });
         break;
       case 'test-message': {
-        if (watchController.getState().status !== 'connected') {
-          showToast('Connect your smartwatch first to send a test call alert.');
+        if (!watchController.isConnected()) {
+          showToast('Connect your smartwatch first to send a test message.', 'warning');
+          break;
+        }
+        if (!watchController.canControlWatch()) {
+          showToast('Connected watch does not support MOYOUNG-V2 notifications (0xFEEA/0xFEE2).', 'warning');
           break;
         }
         const msgInput = shell.querySelector('#sw-test-msg-input');
-        const text = (msgInput?.value || '').trim() || 'SUB ROSA TEST';
+        const text = (msgInput?.value || '').trim() || 'Inochi Test Message';
         watchController
-          .sendCallAlert(text)
-          .then(() => showToast(`Test call signal sent to watch: "${text.toUpperCase().slice(0, 16)}" (use Red/Green button to dismiss).`))
-          .catch((err) => showToast(`Failed to send test call signal: ${err?.message || 'watch control channel unavailable'}`));
+          .sendWatchNotification(text, 0x01)
+          .then(() => showToast(`Test message sent to watch: "${text.slice(0, 40)}" (0x41 / 0x01).`))
+          .catch((err) => showToast(`Failed to send test message: ${err?.message || 'watch control channel unavailable'}`, 'error'));
         break;
       }
-      case 'test-call-alert':
-        if (watchController.getState().status !== 'connected') {
-          showToast('Connect your smartwatch first to send a test call alert.');
+      case 'test-call-alert': {
+        if (!watchController.isConnected()) {
+          showToast('Connect your smartwatch first to send a test call alert.', 'warning');
           break;
         }
+        if (!watchController.canControlWatch()) {
+          showToast('Connected watch does not support MOYOUNG-V2 call alerts (0xFEEA/0xFEE2).', 'warning');
+          break;
+        }
+        const msgInput = shell.querySelector('#sw-test-msg-input');
+        const text = (msgInput?.value || '').trim() || 'Inochi TEST';
         watchController
-          .sendCallAlert('SUB ROSA TEST')
-          .then(() => showToast('Test call alert sent to watch (Call mode 0x41 / 0x00).'))
-          .catch((err) => showToast(`Failed to send test call alert: ${err?.message || 'watch control channel unavailable'}`));
+          .sendCallAlert(text)
+          .then(() => showToast(`Test call alert sent to watch: "${text.toUpperCase().slice(0, 16)}" (0x41 / 0x00).`))
+          .catch((err) => showToast(`Failed to send test call alert: ${err?.message || 'watch control channel unavailable'}`, 'error'));
         break;
+      }
       case 'clear-packet-log':
         watchController.clearPacketLog();
         break;
+      case 'copy-packet-log': {
+        const text = watchController.getDiagnosticsText();
+        if (navigator?.clipboard?.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast('Copied watch BLE diagnostics & packet log.'))
+            .catch(() => showToast('Unable to access clipboard — copy manually from Packet Log.'));
+        } else {
+          showToast('Clipboard API unavailable — select and copy from Packet Log.');
+        }
+        break;
+      }
       case 'check-25s':
         startOrCancelCheck25s();
         break;

@@ -1,0 +1,966 @@
+{
+  "updated_at": "2026-12-25T08:47:11.807577+00:00",
+  "free_gb_before": 23.75,
+  "datasets": {
+    "nhanes_core": {
+      "name": "CDC NHANES (CBC, Ferritin, Folate, Vitamin B12, HbA1c, Glucose, Diabetes, Kidney, Liver, Thyroid, BP, Lipids, Demographics)",
+      "categories": [
+        "diabetes",
+        "kidney",
+        "liver",
+        "thyroid",
+        "anaemia",
+        "cardiovascular"
+      ],
+      "primary_category": "anaemia",
+      "access": "public",
+      "version": "2021-2023 (_L), 2017-2018 (_J), 2013-2014 (_H), 2011-2012 (_G)",
+      "official_page": "https://wwwn.cdc.gov/nchs/nhanes/default.aspx",
+      "license": "Public Domain (U.S. Government \u2014 CDC/NCHS)",
+      "download_status": "downloaded",
+      "total_bytes": 13826880,
+      "files": [
+        {
+          "name": "DEMO_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DEMO_L.xpt",
+          "path": "raw/anaemia/nhanes_core/DEMO_L.xpt",
+          "size_bytes": 2582160,
+          "sha256": "ca4374a158b493b8b0163e1388da21d57a18d1b9cecff2aa4e2fa2bec494fe23",
+          "status": "cached"
+        },
+        {
+          "name": "CBC_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/CBC_L.xpt",
+          "path": "raw/anaemia/nhanes_core/CBC_L.xpt",
+          "size_bytes": 1609840,
+          "sha256": "4405da2a5899dcd11e3ef4dbec0b4d2fca6d736a3efa7a85afee668baa95923f",
+          "status": "cached"
+        },
+        {
+          "name": "FERTIN_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/FERTIN_L.xpt",
+          "path": "raw/anaemia/nhanes_core/FERTIN_L.xpt",
+          "size_bytes": 83360,
+          "sha256": "9d3e4d4f330553cd82d731c302a3a200d6f75cb1c1b4565a62ce9396d4cc3795",
+          "status": "cached"
+        },
+        {
+          "name": "FOLATE_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/FOLATE_L.xpt",
+          "path": "raw/anaemia/nhanes_core/FOLATE_L.xpt",
+          "size_bytes": 280560,
+          "sha256": "b106d4c3f484503309d4daa320a88753d2a54f110881691ee6f4d879e6565441",
+          "status": "cached"
+        },
+        {
+          "name": "FOLFMS_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/FOLFMS_L.xpt",
+          "path": "raw/anaemia/nhanes_core/FOLFMS_L.xpt",
+          "size_bytes": 1120080,
+          "sha256": "2a6e49bf7ee810a73f0f2b009dff8089c6c13deca8ab338ea5cbfe7fc3a39bfe",
+          "status": "cached"
+        },
+        {
+          "name": "VITB12_H.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/VITB12_H.xpt",
+          "path": "raw/anaemia/nhanes_core/VITB12_H.xpt",
+          "size_bytes": 138880,
+          "sha256": "6d280479d279379a1f67278722e3b6a1f1a3566c06dfc3a1f02c9713975633ae",
+          "status": "cached"
+        },
+        {
+          "name": "GHB_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/GHB_L.xpt",
+          "path": "raw/anaemia/nhanes_core/GHB_L.xpt",
+          "size_bytes": 174000,
+          "sha256": "67aee0353160e2392dc0a33bece99b90764a630c76d82415ac4639105ad9dd03",
+          "status": "cached"
+        },
+        {
+          "name": "GLU_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/GLU_L.xpt",
+          "path": "raw/anaemia/nhanes_core/GLU_L.xpt",
+          "size_bytes": 129200,
+          "sha256": "70f773ab37e3d8485341f32137e280e05b9279e5fe9b6f0362e4052d8fe9a201",
+          "status": "cached"
+        },
+        {
+          "name": "DIQ_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DIQ_L.xpt",
+          "path": "raw/anaemia/nhanes_core/DIQ_L.xpt",
+          "size_bytes": 847600,
+          "sha256": "9535a023673ae869afae19d842d8679e06f6a464606ac15900686b41ef05090f",
+          "status": "cached"
+        },
+        {
+          "name": "ALB_CR_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/ALB_CR_L.xpt",
+          "path": "raw/anaemia/nhanes_core/ALB_CR_L.xpt",
+          "size_bytes": 545440,
+          "sha256": "6f34b5fec046488bea4d4fd1af3b0ce79be47c69bfb5ad251f4206ec9146815f",
+          "status": "cached"
+        },
+        {
+          "name": "BIOPRO_J.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BIOPRO_J.xpt",
+          "path": "raw/anaemia/nhanes_core/BIOPRO_J.xpt",
+          "size_bytes": 2106080,
+          "sha256": "5bcd5722c1892883b96a9d7fed0befadabacae313f800fadc0133cd5dd00c4c6",
+          "status": "cached"
+        },
+        {
+          "name": "BIOPRO_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BIOPRO_L.xpt",
+          "path": "raw/anaemia/nhanes_core/BIOPRO_L.xpt",
+          "size_bytes": 2425520,
+          "sha256": "912b345aad6b71d53a3bc299a7f3bb0d5530e9fa5b6e76d2d00103979861a476",
+          "status": "cached",
+          "optional": true
+        },
+        {
+          "name": "THYROD_G.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/THYROD_G.xpt",
+          "path": "raw/anaemia/nhanes_core/THYROD_G.xpt",
+          "size_bytes": 246560,
+          "sha256": "56d43a285a0374673fe87442e86e5e7e916798a90111d9d1ce7131f11086db8a",
+          "status": "cached"
+        },
+        {
+          "name": "BPXO_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BPXO_L.xpt",
+          "path": "raw/anaemia/nhanes_core/BPXO_L.xpt",
+          "size_bytes": 696720,
+          "sha256": "189aa9bed689d2c69cf8d780b01de85073276fea5694dd52cdf696229f9054a6",
+          "status": "cached"
+        },
+        {
+          "name": "TCHOL_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/TCHOL_L.xpt",
+          "path": "raw/anaemia/nhanes_core/TCHOL_L.xpt",
+          "size_bytes": 259520,
+          "sha256": "5c3312e555bb0706fd97cbd63fcbc9e78f00bda8d2d149732d9dd368169b25d3",
+          "status": "cached"
+        },
+        {
+          "name": "HDL_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/HDL_L.xpt",
+          "path": "raw/anaemia/nhanes_core/HDL_L.xpt",
+          "size_bytes": 259520,
+          "sha256": "c1bb43df5ca366f470b411c043f4aee7ae6552a7f4bca1178bc87b24fb9a7300",
+          "status": "cached"
+        },
+        {
+          "name": "TRIGLY_L.xpt",
+          "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/TRIGLY_L.xpt",
+          "path": "raw/anaemia/nhanes_core/TRIGLY_L.xpt",
+          "size_bytes": 321840,
+          "sha256": "77679864c33b98d9b6db528f3a0ac0a15ea34bde9731c04d23bc9801277975f4",
+          "status": "cached"
+        }
+      ]
+    },
+    "diabetes_130_us": {
+      "name": "Diabetes 130-US Hospitals (1999-2008)",
+      "categories": [
+        "diabetes"
+      ],
+      "primary_category": "diabetes",
+      "access": "public",
+      "version": "UCI #296",
+      "official_page": "https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008",
+      "license": "CC BY 4.0",
+      "download_status": "downloaded",
+      "total_bytes": 3170254,
+      "files": [
+        {
+          "name": "diabetes_130_us_hospitals.zip",
+          "url": "https://archive.ics.uci.edu/static/public/296/diabetes+130-us+hospitals+for+years+1999-2008.zip",
+          "path": "raw/diabetes/diabetes_130_us/diabetes_130_us_hospitals.zip",
+          "size_bytes": 3170254,
+          "sha256": "f82ac129da2ddd2299391ff6fbae3a6a58b3edcf59ac9d7bd480c00fe453112a",
+          "status": "cached"
+        }
+      ]
+    },
+    "icmr_indiab": {
+      "name": "ICMR-INDIAB",
+      "categories": [
+        "diabetes"
+      ],
+      "primary_category": "diabetes",
+      "access": "restricted",
+      "version": "ICMR NHRDR release",
+      "official_page": "https://nhrdr.icmr.org.in/datasets/icmr-indiab",
+      "license": "ICMR Secondary Data Sharing Policy (approval required)",
+      "download_status": "awaiting_authorization",
+      "total_bytes": 0,
+      "files": []
+    },
+    "uci_heart_disease": {
+      "name": "UCI Heart Disease",
+      "categories": [
+        "cardiovascular"
+      ],
+      "primary_category": "cardiovascular",
+      "access": "public",
+      "version": "UCI #45",
+      "official_page": "https://archive.ics.uci.edu/dataset/45/heart+disease",
+      "license": "CC BY 4.0",
+      "download_status": "downloaded",
+      "total_bytes": 128894,
+      "files": [
+        {
+          "name": "uci_heart_disease.zip",
+          "url": "https://archive.ics.uci.edu/static/public/45/heart+disease.zip",
+          "path": "raw/cardiovascular/uci_heart_disease/uci_heart_disease.zip",
+          "size_bytes": 128894,
+          "sha256": "b17cd273da9ce1caa4710fce80227ea454d4dbf9fcbc8e6a9121672751563adc",
+          "status": "cached"
+        }
+      ]
+    },
+    "ptb_xl": {
+      "name": "PTB-XL ECG Dataset (Metadata & Diagnostic Statements)",
+      "categories": [
+        "cardiovascular"
+      ],
+      "primary_category": "cardiovascular",
+      "access": "public_partial_large_signals",
+      "version": "1.0.3",
+      "official_page": "https://physionet.org/content/ptb-xl/1.0.3/",
+      "license": "CC BY 4.0",
+      "download_status": "partial_metadata_downloaded",
+      "total_bytes": 14890143,
+      "files": [
+        {
+          "name": "ptbxl_database.csv",
+          "url": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/ptbxl_database.csv",
+          "path": "raw/cardiovascular/ptb_xl/ptbxl_database.csv",
+          "size_bytes": 6594879,
+          "sha256": "7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b",
+          "status": "cached",
+          "checksum_verified": true
+        },
+        {
+          "name": "scp_statements.csv",
+          "url": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/scp_statements.csv",
+          "path": "raw/cardiovascular/ptb_xl/scp_statements.csv",
+          "size_bytes": 9720,
+          "sha256": "ad05b0b1fcae83bb1230755ad9cfc7c96f303feddc08a4a9ad5bdc9ca63bac8f",
+          "status": "cached",
+          "checksum_verified": true
+        },
+        {
+          "name": "example_physionet.py",
+          "url": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/example_physionet.py",
+          "path": "raw/cardiovascular/ptb_xl/example_physionet.py",
+          "size_bytes": 1340,
+          "sha256": "8de8392559989810d368053904e442eff162d1dadb8e76788e197e24c98fe81d",
+          "status": "cached",
+          "checksum_verified": true
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "url": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/SHA256SUMS.txt",
+          "path": "raw/cardiovascular/ptb_xl/SHA256SUMS.txt",
+          "size_bytes": 8284204,
+          "sha256": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d",
+          "status": "cached"
+        }
+      ]
+    },
+    "mimic_iv_ecg": {
+      "name": "MIMIC-IV-ECG Diagnostic Electrocardiogram Matched Subset",
+      "categories": [
+        "cardiovascular"
+      ],
+      "primary_category": "cardiovascular",
+      "access": "public_partial_large_signals",
+      "version": "1.0",
+      "official_page": "https://physionet.org/content/mimic-iv-ecg/1.0/",
+      "license": "ODC-By v1.0",
+      "download_status": "partial_metadata_downloaded",
+      "total_bytes": 140970,
+      "files": [
+        {
+          "name": "machine_measurements_data_dictionary.csv",
+          "url": "https://physionet.org/files/mimic-iv-ecg/1.0/machine_measurements_data_dictionary.csv",
+          "path": "raw/cardiovascular/mimic_iv_ecg/machine_measurements_data_dictionary.csv",
+          "size_bytes": 1031,
+          "sha256": "e3c98dccfb4a30889d31f7c1bde4852e6f5c9485ca92a1722b8618722e2c006e",
+          "status": "downloaded",
+          "optional": true
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "url": "https://physionet.org/files/mimic-iv-ecg/1.0/SHA256SUMS.txt",
+          "status": "skipped_too_large",
+          "size_bytes": 176093216,
+          "error": "File size 167.9 MB exceeds cap 10 MB",
+          "optional": true
+        },
+        {
+          "name": "mimic_ecg_demo_SHA256SUMS.txt",
+          "url": "https://physionet.org/files/mimic-iv-ecg-demo/0.1/SHA256SUMS.txt",
+          "path": "raw/cardiovascular/mimic_iv_ecg/mimic_ecg_demo_SHA256SUMS.txt",
+          "size_bytes": 139939,
+          "sha256": "5ac903f8455d17f64a1e63ce9f320a77301a2926df12c72e57e96f60659a752c",
+          "status": "downloaded",
+          "optional": true
+        }
+      ]
+    },
+    "uci_ckd": {
+      "name": "UCI Chronic Kidney Disease",
+      "categories": [
+        "kidney"
+      ],
+      "primary_category": "kidney",
+      "access": "public",
+      "version": "UCI #336",
+      "official_page": "https://archive.ics.uci.edu/dataset/336/chronic+kidney+disease",
+      "license": "CC BY 4.0",
+      "download_status": "downloaded",
+      "total_bytes": 19410,
+      "files": [
+        {
+          "name": "uci_ckd.zip",
+          "url": "https://archive.ics.uci.edu/static/public/336/chronic+kidney+disease.zip",
+          "path": "raw/kidney/uci_ckd/uci_ckd.zip",
+          "size_bytes": 19410,
+          "sha256": "3f0d0e5bab0f453165acfa2c77eae695393089c5b338cb4cd98339c96a26a585",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "uci_ilpd": {
+      "name": "Indian Liver Patient Dataset (ILPD)",
+      "categories": [
+        "liver"
+      ],
+      "primary_category": "liver",
+      "access": "public",
+      "version": "UCI #225",
+      "official_page": "https://archive.ics.uci.edu/dataset/225/ilpd+(indian+liver+patient+dataset)",
+      "license": "CC BY 4.0",
+      "download_status": "downloaded",
+      "total_bytes": 23931,
+      "files": [
+        {
+          "name": "uci_ilpd.zip",
+          "url": "https://archive.ics.uci.edu/static/public/225/ilpd+indian+liver+patient+dataset.zip",
+          "path": "raw/liver/uci_ilpd/uci_ilpd.zip",
+          "size_bytes": 23931,
+          "sha256": "60e18fbfe7f84daf58c178ea280ba5fe8db7e2507aabce01b57425b3b822cf0b",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "uci_thyroid": {
+      "name": "UCI Thyroid Disease",
+      "categories": [
+        "thyroid"
+      ],
+      "primary_category": "thyroid",
+      "access": "public",
+      "version": "UCI #102",
+      "official_page": "https://archive.ics.uci.edu/dataset/102/thyroid+disease",
+      "license": "CC BY 4.0",
+      "download_status": "downloaded",
+      "total_bytes": 624990,
+      "files": [
+        {
+          "name": "uci_thyroid.zip",
+          "url": "https://archive.ics.uci.edu/static/public/102/thyroid+disease.zip",
+          "path": "raw/thyroid/uci_thyroid/uci_thyroid.zip",
+          "size_bytes": 624990,
+          "sha256": "a0982569a7442c03a20815db58f271245e7a111b10ac46f6c6b5fa6feee4c1f4",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "mimic_iv": {
+      "name": "MIMIC-IV Clinical Database (Full \u2014 Restricted) + Open Demo v2.2",
+      "categories": [
+        "clinical_records",
+        "kidney",
+        "liver"
+      ],
+      "primary_category": "clinical_records",
+      "access": "restricted_with_open_demo",
+      "version": "Full: 3.1 (restricted) / Demo: 2.2 (open)",
+      "official_page": "https://physionet.org/content/mimiciv/",
+      "license": "PhysioNet Credentialed Health Data License 1.5.0 (full); ODC-By 1.0 (demo)",
+      "download_status": "demo_downloaded_full_awaiting_authorization",
+      "total_bytes": 3830351,
+      "files": [
+        {
+          "name": "demo_patients.csv.gz",
+          "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/patients.csv.gz",
+          "path": "raw/clinical_records/mimic_iv/demo_patients.csv.gz",
+          "size_bytes": 1083,
+          "sha256": "59dcc6cd8450ddf03ad32cc7d76e41caa4c9633541715987f590c74835cf6fae",
+          "status": "downloaded",
+          "checksum_verified": true
+        },
+        {
+          "name": "demo_admissions.csv.gz",
+          "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/admissions.csv.gz",
+          "path": "raw/clinical_records/mimic_iv/demo_admissions.csv.gz",
+          "size_bytes": 11072,
+          "sha256": "910b9f160ffdf1e08ea673585393f347c773ccc87d66875c627584a903ae8493",
+          "status": "downloaded",
+          "checksum_verified": true
+        },
+        {
+          "name": "demo_diagnoses_icd.csv.gz",
+          "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/diagnoses_icd.csv.gz",
+          "path": "raw/clinical_records/mimic_iv/demo_diagnoses_icd.csv.gz",
+          "size_bytes": 24198,
+          "sha256": "958565670c0b3903c0c12825366dc2bae8561d2d55f16feac0c949dd630ed3e4",
+          "status": "downloaded",
+          "checksum_verified": true
+        },
+        {
+          "name": "demo_d_icd_diagnoses.csv.gz",
+          "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/d_icd_diagnoses.csv.gz",
+          "path": "raw/clinical_records/mimic_iv/demo_d_icd_diagnoses.csv.gz",
+          "size_bytes": 1813533,
+          "sha256": "0f715a3c4c5e44400305d4deb86ff648e499a3bfcb946f353e8b030022d3ec06",
+          "status": "downloaded",
+          "checksum_verified": true
+        },
+        {
+          "name": "demo_d_labitems.csv.gz",
+          "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/d_labitems.csv.gz",
+          "path": "raw/clinical_records/mimic_iv/demo_d_labitems.csv.gz",
+          "size_bytes": 13520,
+          "sha256": "72ea5f020469fd24543bd98ab3bd0a4f645a5a4b7802d9d52af20d736f9d76db",
+          "status": "downloaded",
+          "checksum_verified": true
+        },
+        {
+          "name": "demo_labevents.csv.gz",
+          "url": "https://physionet.org/files/mimic-iv-demo/2.2/hosp/labevents.csv.gz",
+          "path": "raw/clinical_records/mimic_iv/demo_labevents.csv.gz",
+          "size_bytes": 1963979,
+          "sha256": "d51a4cf1ea63245abe7d544b0d50a928e9ee2ec5eb9a5ce85500aed0bd6c6dfc",
+          "status": "downloaded",
+          "checksum_verified": true
+        },
+        {
+          "name": "demo_SHA256SUMS.txt",
+          "url": "https://physionet.org/files/mimic-iv-demo/2.2/SHA256SUMS.txt",
+          "path": "raw/clinical_records/mimic_iv/demo_SHA256SUMS.txt",
+          "size_bytes": 2966,
+          "sha256": "19dfd55fac45035ba8e9f4c7e59180ee5184e877504f098e517a434d2646366a",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "eicu_crd": {
+      "name": "eICU Collaborative Research Database (Full \u2014 Restricted) + Open Demo v2.0.1",
+      "categories": [
+        "clinical_records"
+      ],
+      "primary_category": "clinical_records",
+      "access": "restricted_with_open_demo",
+      "version": "Full: 2.0 (restricted) / Demo: 2.0.1 (open)",
+      "official_page": "https://physionet.org/content/eicu-crd/",
+      "license": "PhysioNet Credentialed Health Data License 1.5.0 (full); ODC-By 1.0 (demo)",
+      "download_status": "demo_downloaded_full_awaiting_authorization",
+      "total_bytes": 6229907,
+      "files": [
+        {
+          "name": "demo_patient.csv.gz",
+          "url": "https://physionet.org/files/eicu-crd-demo/2.0.1/patient.csv.gz",
+          "path": "raw/clinical_records/eicu_crd/demo_patient.csv.gz",
+          "size_bytes": 136791,
+          "sha256": "15e1eb52169828e3cfff3b67132a087298de4d0365bbb31bb294f6043bffd474",
+          "status": "downloaded",
+          "checksum_verified": true
+        },
+        {
+          "name": "demo_diagnosis.csv.gz",
+          "url": "https://physionet.org/files/eicu-crd-demo/2.0.1/diagnosis.csv.gz",
+          "path": "raw/clinical_records/eicu_crd/demo_diagnosis.csv.gz",
+          "size_bytes": 360548,
+          "sha256": "c99770c25fdeaee1eb34e490f982bd17459bc8902f951a2ae23adef65e7b1b52",
+          "status": "downloaded",
+          "checksum_verified": true
+        },
+        {
+          "name": "demo_lab.csv.gz",
+          "url": "https://physionet.org/files/eicu-crd-demo/2.0.1/lab.csv.gz",
+          "path": "raw/clinical_records/eicu_crd/demo_lab.csv.gz",
+          "size_bytes": 5729763,
+          "sha256": "e06852850abeb65211bc22ac43f17121ba41b14656fac862396449af84d8273a",
+          "status": "downloaded",
+          "checksum_verified": true
+        },
+        {
+          "name": "demo_SHA256SUMS.txt",
+          "url": "https://physionet.org/files/eicu-crd-demo/2.0.1/SHA256SUMS.txt",
+          "path": "raw/clinical_records/eicu_crd/demo_SHA256SUMS.txt",
+          "size_bytes": 2805,
+          "sha256": "eadde92e7e73248ce1c70e99fa8499c61c7239d6e7b32d1b4cf4746814870e21",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "mmpd": {
+      "name": "MMPD (Multi-Domain Mobile Video Physiology Dataset)",
+      "categories": [
+        "pulse_studio"
+      ],
+      "primary_category": "pulse_studio",
+      "access": "restricted",
+      "version": "EMBC 2023",
+      "official_page": "https://github.com/McJackTang/MMPD_rPPG_dataset",
+      "license": "Academic Research Agreement (Tsinghua University)",
+      "download_status": "agreement_downloaded_awaiting_authorization",
+      "total_bytes": 104917,
+      "files": [
+        {
+          "name": "README.md",
+          "url": "https://raw.githubusercontent.com/McJackTang/MMPD_rPPG_dataset/main/README.md",
+          "path": "raw/pulse_studio/mmpd/README.md",
+          "size_bytes": 11405,
+          "sha256": "4154b94894729403c63887691d06296f10dbe9d46d25963d8e79457d6be92904",
+          "status": "downloaded"
+        },
+        {
+          "name": "MMPD_Release_Agreement.pdf",
+          "url": "https://raw.githubusercontent.com/McJackTang/MMPD_rPPG_dataset/main/MMPD_Release_Agreement.pdf",
+          "path": "raw/pulse_studio/mmpd/MMPD_Release_Agreement.pdf",
+          "size_bytes": 93512,
+          "sha256": "8a8dec8e334b31a361e0f8c53030b038f5d5f7e3a6651bc2945f62a7fcd10a5a",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "vipl_hr": {
+      "name": "VIPL-HR / VIPL-HR-V2",
+      "categories": [
+        "pulse_studio"
+      ],
+      "primary_category": "pulse_studio",
+      "access": "restricted",
+      "version": "VIPL-HR / V2",
+      "official_page": "https://vipl.ict.ac.cn/resources/databases/202007/t20200714_634789.html",
+      "license": "Academic Research Database Release Agreement (ICT CAS \u2014 faculty signature required)",
+      "download_status": "awaiting_authorization",
+      "total_bytes": 0,
+      "files": []
+    },
+    "drugcentral": {
+      "name": "DrugCentral (Official UNM Mirror \u2014 Structures & Drug-Target Interactions)",
+      "categories": [
+        "medicines"
+      ],
+      "primary_category": "medicines",
+      "access": "public",
+      "version": "2023 (mirror fallback 2021_09_01)",
+      "official_page": "https://drugcentral.org/download",
+      "license": "CC BY-SA 4.0",
+      "download_status": "downloaded",
+      "total_bytes": 1868799,
+      "files": [
+        {
+          "name": "structures.smiles.tsv",
+          "url": "https://unmtid-shinyapps.net/download/DrugCentral/2021_09_01/structures.smiles.tsv",
+          "path": "raw/medicines/drugcentral/structures.smiles.tsv",
+          "size_bytes": 1089436,
+          "sha256": "5b81423a2ec1e2766e9666ec4a172d5a5b47045ea2cc032d1ba06085956bc1fc",
+          "status": "downloaded"
+        },
+        {
+          "name": "drug.target.interaction.tsv.gz",
+          "url": "https://unmtid-shinyapps.net/download/DrugCentral/2021_09_01/drug.target.interaction.tsv.gz",
+          "path": "raw/medicines/drugcentral/drug.target.interaction.tsv.gz",
+          "size_bytes": 779363,
+          "sha256": "160d7b3827997442def525d7499a82e12c3f97a96bc3b5bcaace1c6d12d48618",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "sider": {
+      "name": "SIDER 4.1 (Side Effect Resource)",
+      "categories": [
+        "medicines"
+      ],
+      "primary_category": "medicines",
+      "access": "public",
+      "version": "4.1",
+      "official_page": "https://sideeffects.embl.de/download/",
+      "license": "CC BY-NC-SA 4.0 (non-commercial research)",
+      "download_status": "downloaded",
+      "total_bytes": 4855128,
+      "files": [
+        {
+          "name": "README",
+          "url": "https://sideeffects.embl.de/media/download/README",
+          "path": "raw/medicines/sider/README",
+          "size_bytes": 3304,
+          "sha256": "de992e6c1475d774d9f8f8271a6c371e2f8b2c86dcf459e871dfd1a830f54c06",
+          "status": "downloaded"
+        },
+        {
+          "name": "drug_names.tsv",
+          "url": "https://sideeffects.embl.de/media/download/drug_names.tsv",
+          "path": "raw/medicines/sider/drug_names.tsv",
+          "size_bytes": 34759,
+          "sha256": "6427a3e3202c71a81dff97092957aacf0700b9c01f34b07e452a1ec47c92b007",
+          "status": "downloaded"
+        },
+        {
+          "name": "drug_atc.tsv",
+          "url": "https://sideeffects.embl.de/media/download/drug_atc.tsv",
+          "path": "raw/medicines/sider/drug_atc.tsv",
+          "size_bytes": 32760,
+          "sha256": "b457e124cc13c482bbe3afcf76c43bd53764c14d40da563785e20146c2e0f229",
+          "status": "downloaded"
+        },
+        {
+          "name": "meddra_all_se.tsv.gz",
+          "url": "https://sideeffects.embl.de/media/download/meddra_all_se.tsv.gz",
+          "path": "raw/medicines/sider/meddra_all_se.tsv.gz",
+          "size_bytes": 2381171,
+          "sha256": "119b2f5319a9398da83e5fe3419889010dbacf8d3eef590251b00c025e2b3f99",
+          "status": "downloaded"
+        },
+        {
+          "name": "meddra_all_indications.tsv.gz",
+          "url": "https://sideeffects.embl.de/media/download/meddra_all_indications.tsv.gz",
+          "path": "raw/medicines/sider/meddra_all_indications.tsv.gz",
+          "size_bytes": 344689,
+          "sha256": "3e019c1baec86a5ce056e428da803e821c2708ef22522950a738f330b5985d02",
+          "status": "downloaded"
+        },
+        {
+          "name": "meddra_freq.tsv.gz",
+          "url": "https://sideeffects.embl.de/media/download/meddra_freq.tsv.gz",
+          "path": "raw/medicines/sider/meddra_freq.tsv.gz",
+          "size_bytes": 2058445,
+          "sha256": "fcdfbf479c6b568dfca557a3eb2cdbe49c4a3291090999c0de0bd7092feaec7f",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "fda_faers": {
+      "name": "FDA FAERS (Adverse Event Reporting System \u2014 Latest Quarter)",
+      "categories": [
+        "medicines"
+      ],
+      "primary_category": "medicines",
+      "access": "public",
+      "version": "2026 Q2 ASCII Extract",
+      "official_page": "https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html",
+      "license": "Public Domain (U.S. FDA)",
+      "download_status": "downloaded",
+      "total_bytes": 63223614,
+      "files": [
+        {
+          "name": "faers_ascii_2026q2.zip",
+          "url": "https://fis.fda.gov/content/Exports/faers_ascii_2026q2.zip",
+          "path": "raw/medicines/fda_faers/faers_ascii_2026q2.zip",
+          "size_bytes": 63223614,
+          "sha256": "90213500721ecaf976ee45d8ad04aa2dbb80861d93c87fef67ccaf515919bf2a",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "nlem_india": {
+      "name": "National List of Essential Medicines (NLEM) 2022, India",
+      "categories": [
+        "medicines"
+      ],
+      "primary_category": "medicines",
+      "access": "public_discovery",
+      "version": "2022",
+      "official_page": "https://nppa.gov.in/en/national-list-of-essential-medicines-nlem-2022/",
+      "license": "Government of India Open Publication (MoHFW / NPPA)",
+      "download_status": "unavailable_portal_only",
+      "total_bytes": 0,
+      "files": []
+    },
+    "ifct_2017": {
+      "name": "Indian Food Composition Tables (IFCT 2017)",
+      "categories": [
+        "nutrition"
+      ],
+      "primary_category": "nutrition",
+      "access": "public",
+      "version": "2017",
+      "official_page": "https://www.nin.res.in/ebooks/IFCT2017.pdf",
+      "license": "ICMR-National Institute of Nutrition (India) Open Educational Resource",
+      "download_status": "downloaded",
+      "total_bytes": 12401190,
+      "files": [
+        {
+          "name": "IFCT2017.pdf",
+          "url": "https://www.nin.res.in/ebooks/IFCT2017.pdf",
+          "path": "raw/nutrition/ifct_2017/IFCT2017.pdf",
+          "size_bytes": 12401190,
+          "sha256": "7fc5a5112a57240d25bf695dca82cccd8d93ed54e8c39530e42b5ad1820d0e8c",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "usda_fdc": {
+      "name": "USDA FoodData Central (SR Legacy & Foundation Foods CSV)",
+      "categories": [
+        "nutrition"
+      ],
+      "primary_category": "nutrition",
+      "access": "public",
+      "version": "SR Legacy 2018-04 + Foundation Foods 2025-04-24",
+      "official_page": "https://fdc.nal.usda.gov/",
+      "license": "CC0 1.0 Public Domain (USDA)",
+      "download_status": "downloaded",
+      "total_bytes": 9498999,
+      "files": [
+        {
+          "name": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+          "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+          "path": "raw/nutrition/usda_fdc/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+          "size_bytes": 6074592,
+          "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+          "status": "downloaded"
+        },
+        {
+          "name": "FoodData_Central_foundation_food_csv_2025-04-24.zip",
+          "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2025-04-24.zip",
+          "path": "raw/nutrition/usda_fdc/FoodData_Central_foundation_food_csv_2025-04-24.zip",
+          "size_bytes": 3424407,
+          "sha256": "56a169d02b6db1fdad7887f10bc01001cbb06393f0fae722c4afec20d3741a2d",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "who_guidelines": {
+      "name": "WHO Clinical & Public Health Guidelines (Anaemia/Hb, Hypertension, Diabetes, CVD HEARTS, Iodine/Thyroid)",
+      "categories": [
+        "guidelines",
+        "anaemia",
+        "cardiovascular",
+        "diabetes",
+        "thyroid"
+      ],
+      "primary_category": "guidelines",
+      "access": "public",
+      "version": "2019-2024 Official WHO IRIS Bitstreams",
+      "official_page": "https://iris.who.int/",
+      "license": "CC BY-NC-SA 3.0 IGO (WHO)",
+      "download_status": "downloaded",
+      "total_bytes": 14265382,
+      "files": [
+        {
+          "name": "WHO_Haemoglobin_Cutoffs_Anaemia_2024.pdf",
+          "url": "https://iris.who.int/server/api/core/bitstreams/f9f74397-1440-478d-a63c-26f29a01552f/content",
+          "path": "raw/guidelines/who_guidelines/WHO_Haemoglobin_Cutoffs_Anaemia_2024.pdf",
+          "size_bytes": 1423282,
+          "sha256": "315a402cb68eaa892b81ae02d41997c3bd4b3bb5d767a320fac544a30dbbab23",
+          "status": "downloaded"
+        },
+        {
+          "name": "WHO_Global_Report_Hypertension_2023.pdf",
+          "url": "https://iris.who.int/server/api/core/bitstreams/d7a81217-efd0-47ce-a78d-164f0f0f8dd2/content",
+          "path": "raw/guidelines/who_guidelines/WHO_Global_Report_Hypertension_2023.pdf",
+          "size_bytes": 8674572,
+          "sha256": "67b96f51a8e8b8261319eb59f0b09b970628c74f068c28b92bcb858ce0ac502b",
+          "status": "downloaded"
+        },
+        {
+          "name": "WHO_Classification_Diabetes_Mellitus_2019.pdf",
+          "url": "https://iris.who.int/server/api/core/bitstreams/2cb3ab68-a52a-402e-ad47-8bc5a4edc834/content",
+          "path": "raw/guidelines/who_guidelines/WHO_Classification_Diabetes_Mellitus_2019.pdf",
+          "size_bytes": 1014661,
+          "sha256": "1aafed8dbb3b23411edbae4b2bd2c6b557630b98a6068997f71fc450582b3557",
+          "status": "downloaded"
+        },
+        {
+          "name": "WHO_HEARTS_CVD_Technical_Package.pdf",
+          "url": "https://iris.who.int/server/api/core/bitstreams/f671ea3b-5558-45aa-a266-c555111f9e5e/content",
+          "path": "raw/guidelines/who_guidelines/WHO_HEARTS_CVD_Technical_Package.pdf",
+          "size_bytes": 2409007,
+          "sha256": "2b88e85fe1be3eca2e10946b6fdd259bb62a5b3bb3198c9d243a21e8c6781c86",
+          "status": "downloaded"
+        },
+        {
+          "name": "WHO_Iodine_Deficiency_Disorders.pdf",
+          "url": "https://iris.who.int/server/api/core/bitstreams/82b512a6-57b8-45f3-8539-30b2f7f63564/content",
+          "path": "raw/guidelines/who_guidelines/WHO_Iodine_Deficiency_Disorders.pdf",
+          "size_bytes": 743860,
+          "sha256": "8a833844ca13697144e8ed845a009d10b3e47131bd221e7aace29455f8caf9c7",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "icmr_guidelines": {
+      "name": "ICMR Guidelines & Standard Treatment Workflows (STWs)",
+      "categories": [
+        "guidelines",
+        "diabetes",
+        "cardiovascular",
+        "anaemia"
+      ],
+      "primary_category": "guidelines",
+      "access": "public_discovery",
+      "version": "ICMR / DHR STW releases",
+      "official_page": "https://stw.icmr.org.in/",
+      "license": "Government of India (ICMR / DHR)",
+      "download_status": "downloaded",
+      "total_bytes": 62276709,
+      "files": [
+        {
+          "name": "1793170680_1725444938_stw_manual_v1_stw_i.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1793170680_1725444938_stw_manual_v1_stw_i.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1793170680_1725444938_stw_manual_v1_stw_i.pdf",
+          "size_bytes": 39249383,
+          "sha256": "f25fccbf8654cfdc9c55f56c240e248c47f7e289db945685faae70be22840169",
+          "status": "downloaded"
+        },
+        {
+          "name": "1768823343_cardiology_1-1.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823343_cardiology_1-1.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1768823343_cardiology_1-1.pdf",
+          "size_bytes": 277780,
+          "sha256": "4c1f2004ef6d22f6a73d598cc8259bd9abca573375e418ea20e0e2f5d373122e",
+          "status": "downloaded"
+        },
+        {
+          "name": "1771492063_bradyarrthymia13_2_2.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1771492063_bradyarrthymia13_2_2.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1771492063_bradyarrthymia13_2_2.pdf",
+          "size_bytes": 5982340,
+          "sha256": "02aa8512bb92c158e055152b6218b88dc9b935c61fad1eae6b93d0ab3ed1c6b2",
+          "status": "downloaded"
+        },
+        {
+          "name": "1768823345_cardiology_1-3.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823345_cardiology_1-3.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1768823345_cardiology_1-3.pdf",
+          "size_bytes": 272345,
+          "sha256": "bc975cec3871945972a0c2518f9735ed6b28e5027f0f2736506f27fc9c569a8a",
+          "status": "downloaded"
+        },
+        {
+          "name": "1768823342_cardiology_1-4.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823342_cardiology_1-4.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1768823342_cardiology_1-4.pdf",
+          "size_bytes": 329245,
+          "sha256": "4f8dcd7b654d01c71f89ce196bd4889a071413782570744536b00a3cba82d7e0",
+          "status": "downloaded"
+        },
+        {
+          "name": "1768823342_cardiology_1-6.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823342_cardiology_1-6.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1768823342_cardiology_1-6.pdf",
+          "size_bytes": 195735,
+          "sha256": "c3b903e62bdc445cad8e95f6be229925a8404d85f0b2d04a1f8833dbd4ca875f",
+          "status": "downloaded"
+        },
+        {
+          "name": "1768823342_cardiology_1-5.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1768823342_cardiology_1-5.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1768823342_cardiology_1-5.pdf",
+          "size_bytes": 343498,
+          "sha256": "98c6bed931ac43c6721026d26517b608e33079ed817c36e6dfc6920462c5f17f",
+          "status": "downloaded"
+        },
+        {
+          "name": "1778941063_hypertensioninadults_final.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1778941063_hypertensioninadults_final.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1778941063_hypertensioninadults_final.pdf",
+          "size_bytes": 3297566,
+          "sha256": "bffc8acfa65ce92ec2d9bb914f8232b397603b8c1b0a30f1906261492a0f2ab0",
+          "status": "downloaded"
+        },
+        {
+          "name": "1793170714_cardiologyall.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1793170714_cardiologyall.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1793170714_cardiologyall.pdf",
+          "size_bytes": 11418252,
+          "sha256": "b8f77f595c64b1786d51ddfa090cf4118bb1b1e670c98b41b3caffff9061e6af",
+          "status": "downloaded"
+        },
+        {
+          "name": "1725952292_ent_acute_rhinosinusitis.pdf",
+          "url": "https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952292_ent_acute_rhinosinusitis.pdf",
+          "path": "raw/guidelines/icmr_guidelines/1725952292_ent_acute_rhinosinusitis.pdf",
+          "size_bytes": 910565,
+          "sha256": "5b01c817d94102f1584784a32c865426b1b216cae1b43bd3a2a0f2c6ce6a2c76",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "icd11_mms": {
+      "name": "WHO ICD-11 MMS (Simple Tabulation)",
+      "categories": [
+        "terminology"
+      ],
+      "primary_category": "terminology",
+      "access": "public",
+      "version": "2026-01 (en)",
+      "official_page": "https://icd.who.int/browse11",
+      "license": "CC BY-ND 3.0 IGO (WHO)",
+      "download_status": "downloaded",
+      "total_bytes": 4203297,
+      "files": [
+        {
+          "name": "SimpleTabulation-ICD-11-MMS-en.zip",
+          "url": "https://icdcdn.who.int/static/releasefiles/2026-01/SimpleTabulation-ICD-11-MMS-en.zip",
+          "path": "raw/terminology/icd11_mms/SimpleTabulation-ICD-11-MMS-en.zip",
+          "size_bytes": 4203297,
+          "sha256": "77a0f14266edbd14063d17c043f25c74f99b4951532cd2e566b68c3b9a98b537",
+          "status": "downloaded"
+        }
+      ]
+    },
+    "loinc": {
+      "name": "LOINC (Logical Observation Identifiers Names and Codes)",
+      "categories": [
+        "terminology"
+      ],
+      "primary_category": "terminology",
+      "access": "restricted",
+      "version": "Latest Regenstrief release",
+      "official_page": "https://loinc.org/downloads/",
+      "license": "LOINC License (free after account registration & acceptance)",
+      "download_status": "awaiting_authorization",
+      "total_bytes": 0,
+      "files": []
+    },
+    "clci": {
+      "name": "CLCI (Common Lab Codes for India \u2014 NRCeS/C-DAC LOINC Subset)",
+      "categories": [
+        "terminology"
+      ],
+      "primary_category": "terminology",
+      "access": "restricted",
+      "version": "Latest NRCeS ABDM release",
+      "official_page": "https://www.nrces.in/",
+      "license": "NRCeS / MoHFW India Terms & LOINC License (registration required)",
+      "download_status": "awaiting_authorization",
+      "total_bytes": 0,
+      "files": []
+    },
+    "snomed_ct": {
+      "name": "SNOMED CT (International Edition & India Extension)",
+      "categories": [
+        "terminology"
+      ],
+      "primary_category": "terminology",
+      "access": "restricted",
+      "version": "RF2 Latest Release",
+      "official_page": "https://www.nrces.in/",
+      "license": "SNOMED CT Affiliate License (free in India via NRCeS National Release Centre)",
+      "download_status": "awaiting_authorization",
+      "total_bytes": 0,
+      "files": []
+    }
+  },
+  "free_gb_after": 23.57,
+  "total_downloaded_bytes": 215583765
+}

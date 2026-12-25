@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SUB ROSA — Personal Health Companion",
-  "short_name": "SUB ROSA",
-  "description": "Organize medical records, Nutrition AI guidance, early risk screening, and contactless pulse estimation.",
+  "name": "Inochi — Detect to Protect",
+  "short_name": "Inochi",
+  "description": "Detect to Protect — organize medical records, Nutrition AI guidance, early risk screening, and contactless pulse estimation.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

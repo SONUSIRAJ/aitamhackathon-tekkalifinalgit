@@ -1,5 +1,5 @@
 /**
- * SUB ROSA — Clearly Labelled Synthetic Demo Dataset
+ * Inochi — Clearly Labelled Synthetic Demo Dataset
  * Strictly fake sample data for UI/UX hackathon demonstration only.
  * Never store or add real patient records here.
  */
@@ -348,7 +348,7 @@ export function createInitialDemoState() {
         id: 'msg-1',
         sender: 'assistant',
         lang: 'en',
-        text: 'Hello! I am the SUB ROSA Multilingual Support Assistant (Demo). I can explain uploaded medical terms in plain language and help prepare questions for your doctor. I cannot diagnose conditions or prescribe treatments.'
+        text: 'Hello! I am the Inochi Multilingual Support Assistant (Demo). I can explain uploaded medical terms in plain language and help prepare questions for your doctor. I cannot diagnose conditions or prescribe treatments.'
       }
     ],
 
@@ -356,7 +356,7 @@ export function createInitialDemoState() {
       {
         id: 'sms-1',
         recipient: '+91-90000-00042',
-        message: '[SUB ROSA Demo] Reminder: Please carry your Nov CBC report to your follow-up visit and review iron tablet timing with your clinician.',
+        message: '[Inochi Demo] Reminder: Please carry your Nov CBC report to your follow-up visit and review iron tablet timing with your clinician.',
         status: 'Simulated (Care-Team Approved)',
         sentAt: '2026-11-23 15:00'
       }

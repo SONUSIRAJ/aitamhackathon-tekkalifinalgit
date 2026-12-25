@@ -59,16 +59,16 @@ class IdentifierCreate(BaseModel):
 
 
 class ContactAddressUpdate(BaseModel):
-    primary_phone: str = Field(min_length=6, max_length=32)
+    primary_phone: str = Field(default="", max_length=32)
     secondary_phone: str = Field(default="", max_length=32)
-    email: str = Field(min_length=5, max_length=160)
+    email: str = Field(default="", max_length=160)
     preferred_channel: str = Field(default="Phone & In-App", max_length=40)
     address_type: str = Field(default="Home", max_length=30)
-    line1: str = Field(min_length=2, max_length=160)
+    line1: str = Field(default="", max_length=160)
     line2: str = Field(default="", max_length=160)
-    city: str = Field(min_length=2, max_length=80)
-    state: str = Field(min_length=2, max_length=80)
-    postal_code: str = Field(min_length=3, max_length=20)
+    city: str = Field(default="", max_length=80)
+    state: str = Field(default="", max_length=80)
+    postal_code: str = Field(default="", max_length=20)
     country: str = Field(default="India", max_length=60)
 
 

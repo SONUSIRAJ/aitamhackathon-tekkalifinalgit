@@ -1,5 +1,5 @@
 /**
- * Pure presentation templates for the decluttered 3-zone SUB ROSA Smartwatch dashboard.
+ * Pure presentation templates for the decluttered 3-zone Inochi Smartwatch dashboard.
  */
 
 import { escapeHtml, icon } from '../utils/dom.js';
@@ -12,7 +12,7 @@ import {
 } from './SmartwatchSparkline.js?v=20';
 
 export const HR_CHECK_SECONDS = 25;
-export const SPO2_CHECK_SECONDS = 30;
+export const SPO2_CHECK_SECONDS = 60;
 
 export function swIcon(name, size = 16) {
   const paths = {
@@ -115,9 +115,14 @@ export function renderAlertBannerHtml(session) {
     if (sos.webhookStatus === 'sending') {
       webhookBadge = '<span class="badge badge--warning">Notifying emergency contact...</span>';
     } else if (sos.webhookStatus === 'sent') {
-      webhookBadge = '<span class="badge badge--critical">Webhook Dispatched</span>';
+      webhookBadge = '<span class="badge badge--critical">Alert Dispatched</span>';
+    } else if (sos.webhookStatus === 'provider_not_configured') {
+      const skippedNote = sos.unverifiedContactsSkipped > 0 ? ` (${escapeHtml(sos.unverifiedContactsSkipped)} unverified)` : '';
+      webhookBadge = `<span class="badge badge--warning">Saved locally — SMS/webhook not configured${skippedNote}</span>`;
+    } else if (sos.webhookStatus === 'no_verified_contacts') {
+      webhookBadge = '<span class="badge badge--warning">Saved locally — no verified contacts</span>';
     } else if (sos.webhookStatus === 'failed') {
-      webhookBadge = '<span class="badge badge--warning">Webhook offline — call directly</span>';
+      webhookBadge = '<span class="badge badge--warning">Alert offline — call directly</span>';
     }
 
     return `
@@ -280,7 +285,7 @@ export function renderConnectionBarHtml({ ctrl, browserSupported, session }) {
       !browserSupported
         ? `<div class="sw-notice-inline sw-notice-inline--info" role="status">
             ${icon('info', 'ui-ico', 15)}
-            <span>Open SUB ROSA in <strong>Chrome or Edge</strong> over HTTPS or localhost to pair a watch. Reminders and history remain usable here.</span>
+            <span>Open Inochi in <strong>Chrome or Edge</strong> over HTTPS or localhost to pair a watch. Reminders and history remain usable here.</span>
           </div>`
         : isIncompatibleWatch
           ? `<div class="sw-notice-inline sw-notice-inline--warn" role="status">
@@ -445,7 +450,7 @@ export function renderSpo2CardHtml({ session }) {
 
       <div class="sw-spo2-actions" role="group" aria-label="Blood oxygen measurement controls">
         <button type="button" class="btn ${session.spo2Checking ? 'btn--danger' : 'btn--primary'} btn--sm" data-sw-action="toggle-spo2">
-          ${session.spo2Checking ? `Stop (${escapeHtml(session.spo2RemainingSec)}s)` : 'Measure / Listen'}
+          ${session.spo2Checking ? `<span id="sw-spo2-stop-label">Stop (${escapeHtml(session.spo2RemainingSec)}s)</span>` : 'Measure / Listen'}
         </button>
         <button type="button"
                 class="btn btn--secondary btn--sm"
@@ -460,11 +465,11 @@ export function renderSpo2CardHtml({ session }) {
       session.spo2Checking
         ? `<div class="sw-progress-panel" role="status" aria-live="polite">
             <div class="sw-progress-head">
-              <span>Safe passive listening — tap SpO2 on your Qube O2 watch</span>
-              <span class="num-tabular">${escapeHtml(session.spo2RemainingSec)}s left</span>
+              <span>Measuring SpO2 — keep wrist still (or tap SpO2 on your watch)</span>
+              <span id="sw-spo2-left-label" class="num-tabular">${escapeHtml(session.spo2RemainingSec)}s left</span>
             </div>
             <div class="progress-track">
-              <div class="progress-fill" style="width:${listenPct}%;"></div>
+              <div id="sw-spo2-progress-fill" class="progress-fill" style="width:${listenPct}%;"></div>
             </div>
           </div>`
         : ''
@@ -477,7 +482,7 @@ export function renderSpo2CardHtml({ session }) {
 
       <div class="sw-spo2-info">
         <p class="sw-spo2-desc">
-          Tap SpO2 on your Qube O2 watch to sync automatically, or log the reading shown on your wrist.
+          Click Measure / Listen to start an SpO2 check on your watch (or tap SpO2 on your wrist), or log the reading shown manually.
         </p>
         <div class="sw-spo2-timestamp num-tabular">
           ${
@@ -606,10 +611,10 @@ export function renderTodaySummaryCardHtml({ session }) {
                  id="sw-test-msg-input"
                  class="field__input"
                  style="max-inline-size:220px;min-block-size:34px;padding:4px 10px;font-size:var(--text-xs);"
-                 maxlength="16"
-                 value="SUB ROSA TEST"
-                 aria-label="Test call alert text for smartwatch (max 16 chars)"
-                 placeholder="Call text (max 16 chars)">
+                 maxlength="160"
+                 value="Inochi TEST"
+                 aria-label="Test message or call alert text for smartwatch"
+                 placeholder="Message or call text">
           <button type="button" class="btn btn--primary btn--sm" data-sw-action="test-message">
             Send Test Message
           </button>
@@ -935,8 +940,12 @@ export function renderPacketLogBodyHtml(packetLog = []) {
   const list = Array.isArray(packetLog) ? packetLog : [];
   if (!list.length) {
     return `
+      <div class="sw-packet-toolbar">
+        <span class="card-subtitle" style="margin:0;">No TX/RX packets captured yet.</span>
+        <button type="button" class="btn btn--secondary btn--sm" data-sw-action="copy-packet-log">Copy Log</button>
+      </div>
       <div class="sw-packet-empty">
-        No TX/RX packets captured yet. Pair the watch and send an alert or tap RED button on the watch.
+        Pair the watch and send an alert or tap RED button on the watch.
       </div>
     `;
   }
@@ -944,7 +953,10 @@ export function renderPacketLogBodyHtml(packetLog = []) {
   return `
     <div class="sw-packet-toolbar">
       <span class="card-subtitle" style="margin:0;">Showing last <strong class="num-tabular">${escapeHtml(list.length)}</strong> frames (newest first)</span>
-      <button type="button" class="btn btn--secondary btn--sm" data-sw-action="clear-packet-log">Clear Log</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn--secondary btn--sm" data-sw-action="copy-packet-log">Copy Log</button>
+        <button type="button" class="btn btn--secondary btn--sm" data-sw-action="clear-packet-log">Clear Log</button>
+      </div>
     </div>
     <div class="sw-packet-list" role="log" aria-live="polite">
       ${list

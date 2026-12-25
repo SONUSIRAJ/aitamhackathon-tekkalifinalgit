@@ -1,5 +1,5 @@
 """
-SUB ROSA AI-Powered Nutrition Companion Service.
+Inochi AI-Powered Nutrition Companion Service.
 
 Integrates:
   - Authorised patient medical reports, lab results, conditions, and allergies (SQLite)
@@ -774,6 +774,11 @@ def recognize_food_from_image(
                             "messages": [{"role": "user", "content": prompt, "images": [b64]}],
                             "think": False,
                             "stream": False,
+                            "keep_alive": getattr(settings, "ollama_keep_alive", "30m"),
+                            "options": {
+                                "num_ctx": int(settings.ollama_context_length),
+                                "temperature": 0.1,
+                            },
                         },
                     )
                 resp.raise_for_status()
@@ -885,7 +890,7 @@ def ask_nutrition_ai(patient_id: str, message: str) -> Dict[str, Any]:
     rag_text = "\n".join(f"[{c.get('title', 'Source')}] {c.get('text', '')}" for c in rag_chunks)
 
     system_prompt = (
-        "You are SUB ROSA Nutrition AI. Answer the patient's food question clearly and concisely (max 4 short bullet points, "
+        "You are Inochi Nutrition AI. Answer the patient's food question clearly and concisely (max 4 short bullet points, "
         "no large markdown tables) using ONLY their authorised clinical context, food allergies, dietary preference, and today's food diary. "
         "Never fabricate lab results, never claim a food cures disease, and explain WHAT to eat and WHY.\n"
         f"Diet preference: {prefs['diet_type']}\n"

@@ -1,4 +1,4 @@
--- SUB ROSA Strict Row-Level Security (RLS) Policies (Supabase / PostgreSQL)
+-- Inochi Strict Row-Level Security (RLS) Policies (Supabase / PostgreSQL)
 -- Enforces patient ownership, active non-expired clinician assignment, and caregiver authorization.
 
 do $$

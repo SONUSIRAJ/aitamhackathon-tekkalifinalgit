@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SUB ROSA — Apple Liquid Glass Daylight Authentication Screen
+   Inochi — Apple Liquid Glass Daylight Authentication Screen
    Pearl Canvas (#F3F6FA) • Frosted Ceramic Glass • Clinical Blue (#0071E3)
    CSS-only restyle — preserves 100% of AuthPage.js markup, IDs, and logic.
    ========================================================================== */
@@ -125,9 +125,11 @@
 }
 
 .auth-brand__name {
-  font-size: 1.0625rem;
-  font-weight: 750;
-  letter-spacing: 0.1em;
+  font-family: var(--font-brand);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.12;
   color: #0F172A;
 }
 

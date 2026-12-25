@@ -1,5 +1,5 @@
 /**
- * SUB ROSA Frontend API Client
+ * Inochi Frontend API Client
  * Connects to unified Python FastAPI (/api/*) with session Bearer or demo role header.
  */
 
@@ -64,7 +64,22 @@ class ApiClient {
     const isJson = res.headers.get('content-type')?.includes('application/json');
     const body = isJson ? await res.json() : await res.blob();
     if (!res.ok) {
-      const detail = isJson ? body?.detail || 'Request failed' : `HTTP ${res.status}`;
+      let detail = `HTTP ${res.status}`;
+      if (isJson) {
+        const raw = body?.detail;
+        if (Array.isArray(raw)) {
+          detail = raw
+            .map((e) => {
+              const field = Array.isArray(e?.loc) ? e.loc[e.loc.length - 1] : '';
+              return field ? `${field}: ${e.msg}` : (e?.msg || 'Invalid value');
+            })
+            .join('; ');
+        } else if (typeof raw === 'string' && raw.trim()) {
+          detail = raw;
+        } else if (raw) {
+          detail = JSON.stringify(raw);
+        }
+      }
       const err = new Error(detail);
       err.status = res.status;
       throw err;
@@ -794,6 +809,10 @@ class ApiClient {
     return this.request(`/records/wounds/${encodeURIComponent(woundId)}/entries`, { method: 'POST', body: formData });
   }
 
+  deleteWound(woundId) {
+    return this.request(this.withPatientId(`/records/wounds/${encodeURIComponent(woundId)}`), { method: 'DELETE' });
+  }
+
   listFolders() {
     return this.request(this.withPatientId('/records/folders'));
   }
@@ -803,6 +822,12 @@ class ApiClient {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name })
+    });
+  }
+
+  deleteFolder(folderId) {
+    return this.request(this.withPatientId(`/records/folders/${encodeURIComponent(folderId)}`), {
+      method: 'DELETE'
     });
   }
 

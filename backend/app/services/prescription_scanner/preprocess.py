@@ -1,5 +1,5 @@
 """
-Image Preprocessing — SUB ROSA Prescription Scanner.
+Image Preprocessing — Inochi Prescription Scanner.
 
 Applies:
   1. EXIF auto-orientation  (Pillow)
@@ -46,18 +46,33 @@ def preprocess_image(original_path: str, output_dir: str) -> dict[str, str]:
     # Always copy the original first (Pillow EXIF fix is minimal)
     shutil.copy2(str(orig), str(dest))
 
+    # Keep PDFs unmodified for PDF text/image extraction downstream
+    if orig.suffix.lower() == ".pdf":
+        return {
+            "original_path":     original_path,
+            "preprocessed_path": str(dest),
+            "deskew_angle":      0.0,
+        }
+
     deskew_angle = 0.0
 
     try:
-        from PIL import Image, ImageOps
+        from PIL import Image, ImageFilter, ImageOps
         import numpy as np
 
-        # 1. EXIF orientation (Pillow)
+        # 1. EXIF orientation & gentle upscale for small images (Pillow)
         pil_img = Image.open(str(dest))
         pil_img = ImageOps.exif_transpose(pil_img)
         pil_img = pil_img.convert("RGB")
+        if pil_img.width < 900:
+            scale = min(2.0, 1200.0 / max(1, pil_img.width))
+            pil_img = pil_img.resize(
+                (int(round(pil_img.width * scale)), int(round(pil_img.height * scale))),
+                Image.Resampling.LANCZOS,
+            )
         pil_img.save(str(dest), quality=95)
 
+        used_cv = False
         try:
             import cv2
 
@@ -86,13 +101,27 @@ def preprocess_image(original_path: str, output_dir: str) -> dict[str, str]:
                 final = cv2.cvtColor(yuv, cv2.COLOR_YUV2BGR)
 
                 cv2.imwrite(str(dest), final)
-                logger.info("preprocess_done path=%s angle=%.2f", dest, angle)
+                used_cv = True
+                logger.info("preprocess_done engine=opencv path=%s angle=%.2f", dest, angle)
 
         except ImportError:
-            logger.warning("opencv_unavailable — using Pillow-only preprocessing")
+            logger.info("opencv_unavailable — using Pillow + NumPy preprocessing")
+        except Exception as exc:
+            logger.warning("opencv_preprocess_error err=%s — falling back to Pillow + NumPy", exc)
 
-    except ImportError:
-        logger.warning("pillow_unavailable — no preprocessing applied")
+        # Pure Pillow + NumPy contrast boost & mild sharpen fallback
+        if not used_cv:
+            arr = np.asarray(pil_img, dtype=np.float32)
+            p2, p98 = np.percentile(arr, (2, 98))
+            if p98 > p2 + 5.0:
+                arr = np.clip((arr - p2) * (255.0 / (p98 - p2)), 0, 255).astype(np.uint8)
+                pil_img = Image.fromarray(arr, mode="RGB")
+            pil_img = pil_img.filter(ImageFilter.UnsharpMask(radius=1.2, percent=120, threshold=3))
+            pil_img.save(str(dest), quality=95)
+            logger.info("preprocess_done engine=pillow_numpy path=%s", dest)
+
+    except Exception as exc:
+        logger.warning("preprocess_fallback_copy path=%s err=%s", dest, exc)
 
     return {
         "original_path":    original_path,

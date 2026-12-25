@@ -1,4 +1,4 @@
-# New Design System — SUB ROSA
+# New Design System — Inochi
 
 **Date:** 2026-12-16  
 **Files:** `src/styles/tokens.css`, `src/styles/layout.css`, `src/styles/components.css`

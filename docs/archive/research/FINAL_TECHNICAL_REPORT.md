@@ -1,7 +1,7 @@
 # Final Technical Report
 
 **Date:** 2026-12-16  
-**Project:** SUB ROSA ADITYA — Personal Health Intelligence & Clinical Decision Support Platform
+**Project:** Inochi ADITYA — Personal Health Intelligence & Clinical Decision Support Platform
 
 ## 1. Architecture Summary
 - **Frontend:** Vanilla JavaScript ES-module SPA (`index.html`, `src/main.js`, `src/pages/*`, `src/components/*`). React was **not** introduced, preserving the existing architecture.

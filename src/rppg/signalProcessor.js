@@ -1,5 +1,5 @@
 /**
- * SUB ROSA — Innovation 02: Isolated rPPG Signal Processor
+ * Inochi — Innovation 02: Isolated rPPG Signal Processor
  * Strictly independent from Innovation 01 document/AI workflows.
  * Uses variable-FPS resampling (30 Hz), zero-phase bandpass filtering, and
  * POS + CHROM + Green spectral consensus (4096-pt FFT) for accurate webcam BPM.

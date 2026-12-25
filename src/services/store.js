@@ -4,6 +4,7 @@ import { clearLegacySmartwatchStorage } from '../smartwatch/smartwatchStorage.js
 
 const SESSION_STORAGE_KEY = 'sub_rosa_session_v1';
 const LEGACY_DEMO_KEY = 'sub_rosa_workspace_v3';
+const PULSE_HISTORY_CLEANUP_KEY = 'sub_rosa_pulse_history_cleanup_v1';
 
 class WorkspaceStore {
   constructor() {
@@ -20,6 +21,13 @@ class WorkspaceStore {
   load() {
     try {
       localStorage.removeItem(LEGACY_DEMO_KEY);
+      if (!localStorage.getItem(PULSE_HISTORY_CLEANUP_KEY)) {
+        // One-time cleanup of any legacy cached Pulse History test entries
+        for (const k of ['sub_rosa_pulse_history', 'sub_rosa_rppg_measurements', 'rppgMeasurements']) {
+          localStorage.removeItem(k);
+        }
+        localStorage.setItem(PULSE_HISTORY_CLEANUP_KEY, '1');
+      }
     } catch {
       // Ignore storage access errors
     }

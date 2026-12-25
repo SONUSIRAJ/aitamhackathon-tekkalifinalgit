@@ -1,4 +1,4 @@
-"""Controlled Tool & Action APIs for SUB ROSA Intelligent Health Assistant."""
+"""Controlled Tool & Action APIs for Inochi Intelligent Health Assistant."""
 
 from __future__ import annotations
 

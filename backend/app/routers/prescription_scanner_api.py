@@ -1,5 +1,5 @@
 """
-Prescription Scanner API Router — SUB ROSA ADITYA Module.
+Prescription Scanner API Router — Inochi ADITYA Module.
 
 All endpoints enforce server-side authentication (`get_current_user`),
 patient-level authorization (`check_patient_access`), clinician-only
@@ -116,12 +116,17 @@ async def scan_prescription(
 
     check_patient_access(user, target_patient_id, mode="upload")
 
-    content_type = file.content_type or ""
+    content_type = (file.content_type or "").lower().split(";")[0].strip()
+    suffix_check = Path(file.filename or "").suffix.lower()
     if content_type not in ALLOWED_MIME:
-        raise HTTPException(
-            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail=f"File type '{content_type}' not supported. Use JPG, PNG, WEBP, or PDF.",
-        )
+        ext_map = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".pdf": "application/pdf"}
+        if suffix_check in ext_map:
+            content_type = ext_map[suffix_check]
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File type '{content_type}' not supported. Use JPG, PNG, WEBP, or PDF.",
+            )
 
     data = await file.read()
     if len(data) == 0:

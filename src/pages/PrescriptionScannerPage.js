@@ -1,6 +1,6 @@
 import { escapeHtml, renderSkeletonCards, showToast } from '../utils/dom.js';
 import { renderSafetyBanner } from '../components/SafetyBanner.js';
-import { PrescriptionScannerModal } from '../components/PrescriptionScannerModal.js';
+import { PrescriptionScannerModal } from '../components/PrescriptionScannerModal.js?v=2';
 import { apiClient } from '../services/apiClient.js';
 
 export function renderPrescriptionScannerPage(state) {

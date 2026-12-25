@@ -1,11 +1,12 @@
 /* ==========================================================================
-   SUB ROSA — My Profile Page Scoped Layout & Components (.mp-*)
+   Inochi — My Profile Page Scoped Layout & Components (.mp-*)
    ========================================================================== */
 
 .mp-shell {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  padding-block-start: calc(var(--topbar-height) + 12px);
 }
 
 /* 1. Hero Banner Card — Frosted Ceramic Glass */
@@ -148,6 +149,138 @@
   grid-template-columns: 1.05fr 1fr 1.05fr;
   gap: var(--space-5);
   align-items: stretch;
+}
+
+/* Balanced 2-Column Rows (Action, Medical Snapshot, Identity & Safety) */
+.mp-row-2-even {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.mp-card--stretch {
+  display: flex;
+  flex-direction: column;
+}
+
+.mp-card__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.mp-date-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-well-bg);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.mp-icon-edit-btn {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.mp-icon-edit-btn:hover {
+  background: var(--glass-well-bg);
+  border-color: var(--glass-border);
+  color: var(--color-teal-deep);
+}
+
+.mp-kv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mp-mask-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mp-vital-box--hero {
+  flex: 1 1 auto;
+  padding: var(--space-4) var(--space-5);
+}
+
+.mp-hr-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-navy-900);
+  margin-block-end: 2px;
+}
+
+.mp-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.mp-stat-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3);
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-well-bg);
+}
+
+.mp-stat-chip__num {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-navy-900);
+  line-height: 1.2;
+}
+
+.mp-stat-chip__label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.mp-summary-foot {
+  margin-block-start: auto;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.mp-ec-empty {
+  text-align: center;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 180px;
 }
 
 .mp-stack {
@@ -304,20 +437,25 @@
 .mp-notif-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 0 4px var(--space-4);
-  border: 0;
-  border-inline-start: 1px solid var(--color-border-subtle);
-  background: transparent;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.72);
   font-size: var(--text-xs);
-  color: var(--color-text-primary);
-  text-align: start;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.mp-notif-pill:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: var(--glass-border-strong);
 }
 
 .mp-notif-badge {
   display: inline-block;
-  margin-top: 2px;
-  padding: 2px 8px;
+  padding: 1px 6px;
   border-radius: var(--radius-pill);
   font-size: 0.6875rem;
   font-weight: 600;
@@ -492,14 +630,16 @@
   .mp-row-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .mp-stack {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 820px) {
+  .mp-shell {
+    padding-block-start: calc(var(--topbar-height) + 8px);
+  }
+  .mp-kv-row {
+    grid-template-columns: 136px 10px minmax(0, 1fr);
+    font-size: var(--text-xs);
+  }
   .mp-hero {
     flex-direction: column;
     align-items: flex-start;
@@ -513,6 +653,7 @@
   }
   .mp-row-3,
   .mp-row-2,
+  .mp-row-2-even,
   .mp-kv-grid,
   .mp-qr-grid,
   .mp-stack {

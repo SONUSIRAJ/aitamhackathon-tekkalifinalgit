@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: float = 180.0
     ollama_max_retries: int = 2
     ollama_disable_thinking: bool = True
+    ollama_keep_alive: str = "30m"
+    ollama_warmup_on_startup: bool = True
 
     # Cloud AI Providers (Explicitly Disabled by Default)
     cloud_ai_enabled: bool = False

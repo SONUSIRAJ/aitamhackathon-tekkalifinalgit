@@ -1,4 +1,4 @@
-# SUB ROSA — Innovation Analysis
+# Inochi — Innovation Analysis
 
 > This document covers Innovation 01, Innovation 02 (kept strictly isolated from Innovation 01), and high-value innovation opportunities. For system boundaries see [SYSTEM_ARCHITECTURE.md](./SYSTEM_ARCHITECTURE.md).
 

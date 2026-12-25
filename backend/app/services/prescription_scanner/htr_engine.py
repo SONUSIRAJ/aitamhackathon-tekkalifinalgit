@@ -1,5 +1,5 @@
 """
-Selective Handwriting Recognition (HTR) Engine — SUB ROSA Prescription Scanner.
+Selective Handwriting Recognition (HTR) Engine — Inochi Prescription Scanner.
 
 Runs TrOCR (microsoft/trocr-base-handwritten, MIT license) on individual
 image crops whose PaddleOCR confidence is below LOW_CONF_THRESHOLD.

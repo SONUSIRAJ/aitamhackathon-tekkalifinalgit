@@ -1,5 +1,5 @@
 """
-Prescription Scanner Pipeline — SUB ROSA ADITYA Module.
+Prescription Scanner Pipeline — Inochi ADITYA Module.
 
 Orchestrates the full 12-step scan:
   1. Quality gate
@@ -56,23 +56,25 @@ async def run_scan_pipeline(
     scan_id = uuid.uuid4().hex
     errors: list[str] = []
 
-    # ── 1. Quality Gate ──────────────────────────────────────────────────── #
-    from app.services.prescription_scanner.quality import (
-        assess_quality, BLOCK_THRESHOLD, WARN_THRESHOLD,
-    )
+    # ── 1. Quality Gate (never block OCR on unavailable/borderline quality) ─ #
+    from app.services.prescription_scanner.quality import assess_quality
+
     quality = assess_quality(image_path)
-    if not quality.get("passed", False):
+    if quality.get("status") == "unreadable_image":
         return {
             "scan_id":           scan_id,
             "patient_id":        patient_id,
             "quality":           quality,
-            "quality_verified":  quality.get("quality_verified", False),
-            "status":            quality.get("status", "rejected_quality"),
-            "guidance":          quality["guidance"],
+            "quality_verified":  False,
+            "status":            "rejected_quality",
+            "guidance":          quality.get("guidance") or "Could not read this image file. Please try another JPG, PNG, WEBP, or PDF.",
             "items":             [],
             "overall_confidence": 0.0,
-            "errors":            [quality["guidance"]],
+            "errors":            [quality.get("guidance") or "Unreadable image file."],
         }
+    if not quality.get("passed", False) and quality.get("guidance"):
+        # Proceed with enhanced preprocessing + OCR and attach a friendly warning instead of aborting.
+        errors.append(str(quality["guidance"]))
 
     # ── 2. Preprocessing ─────────────────────────────────────────────────── #
     prep_dir = str(UPLOAD_DIR / patient_id / "preprocessed")
@@ -253,6 +255,7 @@ async def run_scan_pipeline(
         "extraction_status":  extraction_status,
         "verification_status":"pending_review",
         "errors":             errors,
+        "has_preprocessed":   Path(prep["preprocessed_path"]).exists(),
     }
 
 
@@ -267,6 +270,7 @@ def _persist_scan(
         image_hash = hashlib.sha256(f.read()).hexdigest()
 
     ts = now_iso()
+    conn = None
     try:
         conn = sqlite3.connect(str(DB_PATH))
         conn.execute("PRAGMA foreign_keys = ON;")
@@ -347,10 +351,20 @@ def _persist_scan(
         )
 
         conn.commit()
-        conn.close()
         logger.info("scan_persisted scan_id=%s items=%d", scan_id, len(items))
     except Exception as exc:
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         logger.error("scan_persist_error scan_id=%s error=%s", scan_id, exc)
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────── #

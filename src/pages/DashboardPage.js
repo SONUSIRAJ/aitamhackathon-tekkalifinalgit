@@ -15,7 +15,7 @@ export function renderDashboardPage(state) {
       <header class="ov-page-head">
         <div>
           <h1 class="page-hero-title">Overview</h1>
-          <p class="card-subtitle">Quickly understand SUB ROSA and start using it.</p>
+          <p class="card-subtitle">Detect to Protect — quickly understand Inochi and start using it.</p>
         </div>
         <time class="ov-date-meta">${escapeHtml(todayLabel)}</time>
       </header>

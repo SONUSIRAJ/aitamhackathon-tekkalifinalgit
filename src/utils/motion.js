@@ -1,5 +1,5 @@
 /**
- * SUB ROSA — High-Impact, gsap.com-Inspired GSAP Motion System
+ * Inochi — High-Impact, gsap.com-Inspired GSAP Motion System
  * Uses global window.gsap, window.ScrollTrigger, and window.SplitText via CDN.
  * Zero npm/ES module imports for GSAP.
  *
@@ -165,7 +165,7 @@ function getSplitText() {
 
 /**
  * Determine the exact active scroll container.
- * In SUB ROSA's layout (layout.css), .app-shell uses min-block-size: 100dvh with
+ * In Inochi's layout (layout.css), .app-shell uses min-block-size: 100dvh with
  * sticky .sidebar/.topbar — so window is the true scroll container unless an
  * ancestor container explicitly has overflow-y: auto|scroll and actually scrolls.
  */
@@ -686,7 +686,7 @@ function initHeartIntroStage(gsap, ScrollTrigger, root) {
       }
     });
 
-    // Smoothly fade & glide the top bar in while retiring the quiet SUB ROSA kicker so they never overlap
+    // Smoothly fade & glide the top bar in while retiring the quiet Inochi kicker so they never overlap
     if (topbar) {
       master.fromTo(
         topbarProxy,
@@ -767,7 +767,7 @@ function initHeartIntroStage(gsap, ScrollTrigger, root) {
 }
 
 /**
- * Pinned Horizontal Scroll Showcase on About SUB ROSA (#ov-explore-features).
+ * Pinned Horizontal Scroll Showcase on About Inochi (#ov-explore-features).
  * Locks cleanly below the sticky topbar and scrubs the card track horizontally.
  */
 function initPinnedHorizontalShowcase(gsap, ScrollTrigger, root) {

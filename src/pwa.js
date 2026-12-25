@@ -21,6 +21,12 @@ export function initPwa() {
 
   let deferredPrompt = null;
   let bannerEl = null;
+  let pendingMode = null;
+
+  function isProfileRoute() {
+    const raw = window.location.hash.replace(/^#\/?/, '').trim().split('?')[0];
+    return !raw || raw === 'profile' || raw === 'overview' || raw === 'rppg-scanner' || raw === 'assistant';
+  }
 
   function clearInstallBanner() {
     if (bannerEl) {
@@ -35,6 +41,11 @@ export function initPwa() {
   }
 
   function renderInstallBanner(mode) {
+    pendingMode = mode;
+    if (isProfileRoute()) {
+      clearInstallBanner();
+      return;
+    }
     if (bannerEl || sessionStorage.getItem('subrosa_pwa_dismissed') === '1') return;
     const slot = document.getElementById('pwa-install-slot');
     bannerEl = document.createElement('div');
@@ -43,7 +54,7 @@ export function initPwa() {
 
     if (mode === 'prompt') {
       bannerEl.innerHTML = `
-        <span>Install <strong>SUB ROSA</strong> on your device for quick offline access.</span>
+        <span>Install <strong>Inochi</strong> on your device for quick offline access.</span>
         <div class="pwa-install-bar__actions">
           <button type="button" id="pwa-install-btn" class="btn btn--primary btn--sm">Install</button>
           <button type="button" id="pwa-dismiss-btn" class="btn btn--secondary btn--sm" aria-label="Dismiss install prompt">Dismiss</button>
@@ -71,14 +82,24 @@ export function initPwa() {
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       deferredPrompt = null;
+      pendingMode = null;
       clearInstallBanner();
     });
 
     bannerEl.querySelector('#pwa-dismiss-btn')?.addEventListener('click', () => {
       sessionStorage.setItem('subrosa_pwa_dismissed', '1');
+      pendingMode = null;
       clearInstallBanner();
     });
   }
+
+  window.addEventListener('hashchange', () => {
+    if (isProfileRoute()) {
+      clearInstallBanner();
+    } else if (pendingMode) {
+      renderInstallBanner(pendingMode);
+    }
+  });
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();

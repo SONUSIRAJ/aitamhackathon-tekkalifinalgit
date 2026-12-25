@@ -134,9 +134,22 @@ export function openWoundDetailModal(store, wound) {
         <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:4px;">
           <button type="submit" class="btn btn--primary btn--sm">Save Daily Photo</button>
           <a href="/api/records/wounds/${encodeURIComponent(wound.id)}/report" target="_blank" class="btn btn--secondary btn--sm">Download Progress Report</a>
+          <button type="button" class="btn btn--danger btn--sm" id="we-delete-wound">Delete Wound Record</button>
         </div>
       </form>
     `
+  });
+
+  document.getElementById('we-delete-wound')?.addEventListener('click', async () => {
+    if (!window.confirm(`Delete wound tracking record "${wound.title}" and all its photos? This cannot be undone.`)) return;
+    try {
+      await apiClient.deleteWound(wound.id);
+      closeModal();
+      await store.refreshFromBackend();
+      showToast('Wound tracking record deleted.');
+    } catch (err) {
+      showToast(err.message || 'Unable to delete wound record.');
+    }
   });
 
   document.getElementById('mr-add-wound-entry-form')?.addEventListener('submit', async (e) => {

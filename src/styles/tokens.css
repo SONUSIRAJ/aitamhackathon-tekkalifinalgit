@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SUB ROSA Design System Tokens — Daylight Apple Liquid Glass
+   Inochi Design System Tokens — Daylight Apple Liquid Glass
    Calm clinical light canvas • Translucent frosted glass • Soft refraction
    ========================================================================== */
 
@@ -118,6 +118,7 @@
 
   /* Typography */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+  --font-brand: Georgia, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --text-xs: 0.75rem;     /* 12px */

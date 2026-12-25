@@ -1,4 +1,4 @@
-"""Centralized, verified SUB ROSA feature status & project information registry.
+"""Centralized, verified Inochi feature status & project information registry.
 
 All status labels match the 5-tier audit classification:
 - Operational and tested
@@ -13,15 +13,16 @@ from __future__ import annotations
 from typing import Dict, List
 
 PROJECT_IDENTITY: Dict[str, str] = {
-    "name": "SUB ROSA",
-    "team": "Team SUB ROSA",
+    "name": "Inochi",
+    "tagline": "Detect to Protect",
+    "team": "Team Inochi",
     "institution": "MVGR College of Engineering",
     "classification": "Student Healthcare Innovation Prototype",
 }
 
 CLINICAL_LIMITATIONS: List[str] = [
-    "SUB ROSA does not independently diagnose diseases.",
-    "SUB ROSA does not prescribe or modify medicines.",
+    "Inochi does not independently diagnose diseases.",
+    "Inochi does not prescribe or modify medicines.",
     "Disease-risk screening is not a confirmed diagnosis.",
     "The cardiovascular heuristic (CVD-Heuristic-Factor-Screen-v1) is not a validated clinical probability.",
     "Medical image AI inference is unavailable until specialist models are configured and evaluated.",

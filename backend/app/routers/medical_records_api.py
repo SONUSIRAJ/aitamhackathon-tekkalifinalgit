@@ -245,6 +245,32 @@ def get_wound_photo(filename: str, user: Dict[str, str] = Depends(get_media_user
     return FileResponse(str(target))
 
 
+@router.delete("/wounds/{wound_id}")
+def delete_wound_case(
+    wound_id: str,
+    patient_id: Optional[str] = None,
+    user: Dict[str, str] = Depends(get_current_user),
+) -> dict:
+    resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
+    check_patient_access(user, resolved_pid, mode="write")
+    photo_names: List[str] = []
+    with sqlite_db.connect() as conn:
+        row = conn.execute("SELECT id FROM wound_cases WHERE id=? AND patient_id=?", (wound_id, resolved_pid)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Wound tracking case not found.")
+        for e in conn.execute("SELECT photo_url FROM wound_entries WHERE wound_id=? AND patient_id=?", (wound_id, resolved_pid)).fetchall():
+            if e["photo_url"]:
+                photo_names.append(Path(str(e["photo_url"])).name)
+        conn.execute("DELETE FROM wound_entries WHERE wound_id=? AND patient_id=?", (wound_id, resolved_pid))
+        conn.execute("DELETE FROM wound_cases WHERE id=? AND patient_id=?", (wound_id, resolved_pid))
+    for pname in photo_names:
+        target = (WOUND_PHOTO_DIR / pname).resolve()
+        if target.is_relative_to(WOUND_PHOTO_DIR.resolve()):
+            target.unlink(missing_ok=True)
+    log_audit(user["sub"], user["role"], "delete_wound_case", "wound_cases", wound_id, resolved_pid, "allowed")
+    return list_wounds(patient_id=resolved_pid, user=user)
+
+
 @router.get("/wounds/{wound_id}/report")
 def download_wound_report(
     wound_id: str,
@@ -263,7 +289,7 @@ def download_wound_report(
         ).fetchall()
 
     lines = [
-        f"SUB ROSA — Wound Progress Report ({case['id']})",
+        f"Inochi — Wound Progress Report ({case['id']})",
         f"Title: {case['title']}",
         f"Body Location: {case['body_location']}",
         f"Start Date: {case['start_date']}",
@@ -322,9 +348,50 @@ def create_folder(
 ) -> dict:
     resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
     check_patient_access(user, resolved_pid, mode="write")
-    fid = f"fld-{secrets.token_hex(4)}"
+    clean_name = sanitize_text(payload.name, 60)
+    if not clean_name:
+        raise HTTPException(status_code=400, detail="Folder name is required.")
+    reserved = {
+        "all records", "medical document", "medical documents", "lab report", "lab reports",
+        "prescription", "prescriptions", "medicine", "medicines", "medicine photo",
+        "medical history", "wound progress", "other", "other records", "auto-detect",
+    }
+    if clean_name.lower() in reserved:
+        raise HTTPException(status_code=400, detail=f'"{clean_name}" is already a built-in folder.')
     with sqlite_db.connect() as conn:
-        conn.execute("INSERT INTO record_folders VALUES (?,?,?,?)", (fid, resolved_pid, sanitize_text(payload.name, 60), now_iso()))
+        dup = conn.execute(
+            "SELECT id FROM record_folders WHERE patient_id=? AND LOWER(name)=LOWER(?)",
+            (resolved_pid, clean_name),
+        ).fetchone()
+        if dup:
+            raise HTTPException(status_code=409, detail=f'Folder "{clean_name}" already exists.')
+        fid = f"fld-{secrets.token_hex(4)}"
+        conn.execute("INSERT INTO record_folders VALUES (?,?,?,?)", (fid, resolved_pid, clean_name, now_iso()))
+    return list_folders(patient_id=resolved_pid, user=user)
+
+
+@router.delete("/folders/{folder_id}")
+def delete_folder(
+    folder_id: str,
+    patient_id: Optional[str] = None,
+    user: Dict[str, str] = Depends(get_current_user),
+) -> dict:
+    resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
+    check_patient_access(user, resolved_pid, mode="write")
+    with sqlite_db.connect() as conn:
+        row = conn.execute(
+            "SELECT id, name FROM record_folders WHERE id=? AND patient_id=?",
+            (folder_id, resolved_pid),
+        ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Folder not found.")
+        # Preserve any documents inside the deleted custom folder by returning them to Medical Document
+        conn.execute(
+            "UPDATE medical_documents SET category='Medical Document' WHERE patient_id=? AND LOWER(category)=LOWER(?)",
+            (resolved_pid, row["name"]),
+        )
+        conn.execute("DELETE FROM record_folders WHERE id=? AND patient_id=?", (folder_id, resolved_pid))
+    log_audit(user["sub"], user["role"], "delete_record_folder", "record_folders", folder_id, resolved_pid, "allowed")
     return list_folders(patient_id=resolved_pid, user=user)
 
 
@@ -337,24 +404,67 @@ def patch_document_metadata(
 ) -> dict:
     resolved_pid = resolve_patient_id_for_user(user, patient_id, DEFAULT_PATIENT_ID)
     check_patient_access(user, resolved_pid, mode="write")
+    target_cat = sanitize_text(payload.category, 60) if payload.category is not None else None
+    move_to_wound = False
+    raw_bytes = b""
+    old_path = ""
+    file_name = ""
+
     with sqlite_db.connect() as conn:
-        row = conn.execute("SELECT id FROM medical_documents WHERE id=? AND patient_id=?", (doc_id, resolved_pid)).fetchone()
+        row = conn.execute(
+            "SELECT id, file_name, mime_type, storage_object_path FROM medical_documents WHERE id=? AND patient_id=?",
+            (doc_id, resolved_pid),
+        ).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail="Document not found.")
-        if payload.file_name is not None:
-            conn.execute("UPDATE medical_documents SET file_name=? WHERE id=?", (sanitize_text(payload.file_name, 180), doc_id))
-        if payload.category is not None:
-            conn.execute("UPDATE medical_documents SET category=? WHERE id=?", (sanitize_text(payload.category, 60), doc_id))
-        if payload.summary is not None:
-            conn.execute(
-                "UPDATE document_extractions SET summary=? WHERE document_id=? AND patient_id=?",
-                (sanitize_text(payload.summary, 1000), doc_id, resolved_pid),
-            )
+
+        old_path = str(row["storage_object_path"] or "")
+        file_name = str(payload.file_name or row["file_name"] or "wound.jpg")
+        is_image = str(row["mime_type"] or "").lower().startswith("image/") or Path(file_name).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+        if target_cat and target_cat.lower() == "wound progress" and is_image and old_path and Path(old_path).exists():
+            raw_bytes = Path(old_path).read_bytes()
+            conn.execute("DELETE FROM document_extractions WHERE document_id=? AND patient_id=?", (doc_id, resolved_pid))
+            conn.execute("DELETE FROM medical_documents WHERE id=? AND patient_id=?", (doc_id, resolved_pid))
+            move_to_wound = True
+        else:
+            if payload.file_name is not None:
+                conn.execute("UPDATE medical_documents SET file_name=? WHERE id=?", (sanitize_text(payload.file_name, 180), doc_id))
+            if target_cat is not None:
+                conn.execute("UPDATE medical_documents SET category=? WHERE id=?", (target_cat, doc_id))
+            if payload.summary is not None:
+                conn.execute(
+                    "UPDATE document_extractions SET summary=? WHERE document_id=? AND patient_id=?",
+                    (sanitize_text(payload.summary, 1000), doc_id, resolved_pid),
+                )
+
+    if move_to_wound:
+        Path(old_path).unlink(missing_ok=True)
+        try:
+            from app.services.rag import rag_service
+
+            rag_service.delete_document_vectors(resolved_pid, doc_id)
+        except Exception:
+            pass
+        from app.routers.api import _create_wound_record_from_image
+        from app.services.document_processor import classify_image_with_local_vision
+
+        vmeta = classify_image_with_local_vision(raw_bytes, "", file_name) or {}
+        if not vmeta.get("title"):
+            vmeta["title"] = Path(file_name).stem or "Wound Photo"
+        wound_info = _create_wound_record_from_image(
+            patient_id=resolved_pid,
+            user=user,
+            filename=file_name,
+            data=raw_bytes,
+            vision_meta=vmeta,
+        )
+        return {"updated": doc_id, "routed_to": "wound_progress", "wound_id": wound_info["wound_id"], "wound": wound_info}
+
     try:
         reindex_patient_document_from_db(resolved_pid, doc_id)
     except Exception as exc:
         logging.getLogger("subrosa.records").warning("RAG reindex skipped after metadata patch (%s): %s", doc_id, exc)
-    return {"updated": doc_id}
+    return {"updated": doc_id, "category": target_cat}
 
 
 # ---------------------------------------------------------------------------
@@ -365,6 +475,7 @@ def patch_document_metadata(
 @router.post("/medicine-analyze")
 async def analyze_medicine_package(
     query_name: str = Form(default=""),
+    document_id: str = Form(default=""),
     patient_id: Optional[str] = Form(default=None),
     file: Optional[UploadFile] = File(default=None),
     user: Dict[str, str] = Depends(get_current_user),
@@ -374,6 +485,7 @@ async def analyze_medicine_package(
     extracted_text = ""
     photo_url = ""
     expiry_match = ""
+    ocr_target: Optional[Path] = None
 
     if file and file.filename:
         data = await file.read()
@@ -384,16 +496,37 @@ async def analyze_medicine_package(
         dest = MED_PHOTO_DIR / fname
         dest.write_bytes(data)
         photo_url = f"/api/records/medicine-photo/{fname}"
-        try:
-            from app.services.ocr_service import extract_text_from_file  # type: ignore
+        ocr_target = dest
+    elif document_id:
+        with sqlite_db.connect() as conn:
+            doc = conn.execute(
+                "SELECT storage_object_path FROM medical_documents WHERE id=? AND patient_id=?",
+                (document_id, resolved_pid),
+            ).fetchone()
+            ext_row = conn.execute(
+                "SELECT extracted_text FROM document_extractions WHERE document_id=? AND patient_id=?",
+                (document_id, resolved_pid),
+            ).fetchone()
+        if not doc:
+            raise HTTPException(status_code=404, detail="Document not found.")
+        photo_url = f"/api/documents/{document_id}/file"
+        if ext_row and (ext_row["extracted_text"] or "").strip():
+            extracted_text = str(ext_row["extracted_text"]).strip()
+        elif doc["storage_object_path"] and Path(doc["storage_object_path"]).exists():
+            ocr_target = Path(doc["storage_object_path"])
 
-            res = extract_text_from_file(dest, file.content_type or "image/jpeg")
-            extracted_text = (res.get("text") or "").strip()
-        except Exception:
+    if ocr_target is not None and not extracted_text:
+        try:
+            from app.services.prescription_scanner.ocr_engine import run_ocr
+
+            ocr_res = run_ocr(str(ocr_target))
+            extracted_text = (ocr_res.full_text or "").strip()
+        except Exception as exc:
+            logging.getLogger("subrosa.records").warning("medicine_ocr_failed err=%s", exc)
             extracted_text = ""
 
     search_blob = f"{query_name} {extracted_text}".strip()
-    m_exp = re.search(r"(?:EXP|EXPIRY|USE BY)[:\s]*([0-9]{2}[/\-][0-9]{2,4}|[A-Z]{3}[-\s][0-9]{2,4})", search_blob, re.IGNORECASE)
+    m_exp = re.search(r"(?:EXP(?:\s*\.?\s*DATE)?|EXPIRY(?:\s*DATE)?|USE\s*BY)[:.\s]*([0-9]{2}[/\-][0-9]{2,4}|[A-Z]{3}[-\s][0-9]{2,4})", search_blob, re.IGNORECASE)
     if m_exp:
         expiry_match = m_exp.group(1)
 
@@ -401,18 +534,36 @@ async def analyze_medicine_package(
     confidence = "uncertain"
     with sqlite_db.connect() as conn:
         catalog = [dict(r) for r in conn.execute("SELECT * FROM medicine_catalog").fetchall()]
-        low = search_blob.lower()
+    low = search_blob.lower()
+    low_compact = re.sub(r"[^a-z0-9]", "", low)
+    for item in catalog:
+        gname = (item.get("generic_name") or "").lower()
+        brands = [b.lower() for b in json.loads(item.get("brand_names_json") or "[]")]
+        if gname and (gname in low or re.sub(r"[^a-z0-9]", "", gname) in low_compact):
+            matched = item
+            confidence = "high"
+            break
+        if any(b and (b in low or re.sub(r"[^a-z0-9]", "", b) in low_compact) for b in brands):
+            matched = item
+            confidence = "high"
+            break
+    if matched is None and low:
+        from difflib import SequenceMatcher
+
+        tokens = [t for t in re.findall(r"[a-z]{4,}", low)]
+        best_ratio = 0.0
         for item in catalog:
-            gname = (item.get("generic_name") or "").lower()
-            brands = [b.lower() for b in json.loads(item.get("brand_names_json") or "[]")]
-            if gname and gname in low:
-                matched = item
-                confidence = "high"
-                break
-            if any(b and b in low for b in brands):
-                matched = item
-                confidence = "high"
-                break
+            candidates = [(item.get("generic_name") or "").lower()] + [b.lower() for b in json.loads(item.get("brand_names_json") or "[]")]
+            for cand in candidates:
+                if not cand:
+                    continue
+                for tok in tokens:
+                    ratio = SequenceMatcher(None, tok, cand.split()[0]).ratio()
+                    if ratio > best_ratio:
+                        best_ratio = ratio
+                        if ratio >= 0.84:
+                            matched = item
+                            confidence = "medium"
 
     if matched:
         return {
@@ -430,7 +581,7 @@ async def analyze_medicine_package(
                 "plain_summary": matched.get("plain_summary_en") or "",
                 "side_effects": json.loads(matched.get("common_side_effects_json") or "[]"),
                 "warnings": json.loads(matched.get("warnings_json") or "[]"),
-                "source_reference": matched.get("source_reference") or "SUB ROSA Medicine Catalog",
+                "source_reference": matched.get("source_reference") or "Inochi Medicine Catalog",
             },
             "safety_note": "General medicine reference only. Confirm your prescribed dose with your clinician before setting a reminder.",
         }
@@ -466,7 +617,7 @@ DEFAULT_ABOUT_MEMBERS = [
 ]
 
 DEFAULT_ENDING_INFO = (
-    "Developed at MVGR College of Engineering as a Student Healthcare Innovation Prototype (SUB ROSA v1.0). "
+    "Developed at MVGR College of Engineering as a Student Healthcare Innovation Prototype (Inochi v1.0). "
     "Built to help patients organize personal health records, understand lab reports, track wound progress, "
     "and prepare structured summaries for qualified clinician evaluation—never as a substitute for professional medical care."
 )
@@ -480,7 +631,7 @@ class AboutMemberIn(BaseModel):
 
 
 class AboutConfigIn(BaseModel):
-    team_title: str = Field(default="A Project Work by SUB ROSA Team", max_length=120)
+    team_title: str = Field(default="A Project Work by Inochi Team", max_length=120)
     institution: str = Field(default="MVGR College of Engineering", max_length=140)
     mvgr_photo_url: str = Field(default="", max_length=300)
     ending_info: str = Field(default=DEFAULT_ENDING_INFO, max_length=1000)
@@ -493,7 +644,7 @@ def get_about_config() -> dict:
         row = conn.execute("SELECT * FROM about_team_config WHERE id='default'").fetchone()
         if not row:
             return {
-                "team_title": "A Project Work by SUB ROSA Team",
+                "team_title": "A Project Work by Inochi Team",
                 "institution": "MVGR College of Engineering",
                 "mvgr_photo_url": "",
                 "ending_info": DEFAULT_ENDING_INFO,

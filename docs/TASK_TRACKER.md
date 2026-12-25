@@ -1,4 +1,4 @@
-# SUB ROSA — Task Tracker
+# Inochi — Task Tracker
 
 > Master status tracker using strict statuses: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `TESTING` | `COMPLETED`.
 
